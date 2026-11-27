@@ -24,6 +24,7 @@ NH.LIST = {
   { key = "SPELL_FAILED_NOT_READY",         text = "Not yet recovered",                     hide = true },
   { key = "SPELL_FAILED_CASTER_AURASTATE",  text = "You can't do that yet",                 hide = true },
   { key = "SPELL_FAILED_TARGET_AURASTATE",  text = "You can't do that yet",                 hide = true },
+  { key = "NH_ALREADY_IN_USE",              text = "That is already being used.",           hide = true },  -- no known global: English text
   { key = "SPELL_FAILED_MOVING",            text = "Can't do that while moving",            hide = true },
   { key = "SPELL_FAILED_INTERRUPTED",       text = "Interrupted",                           hide = true },
   { group = "Range and position" },

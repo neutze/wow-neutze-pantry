@@ -6,7 +6,7 @@ Fewer red error messages for **World of Warcraft: Forever**, without missing the
 
 Spamming a wand, a stance switch or an ability that isn't ready fills the middle of your screen with red text and the "Not enough mana!" voice. Hush hides the errors that only repeat what you already know, and keeps the ones that tell you something.
 
-- **Hidden by default:** not enough mana, rage, energy or focus; combo points; ability, spell or item not ready; another action is in progress; can't do that yet; out of range, too far away, too close, facing the wrong way, not in front, not behind, line of sight; no target, invalid target, nothing to attack; must be in a stance or form.
+- **Hidden by default:** not enough mana, rage, energy or focus; combo points; ability, spell or item not ready; another action is in progress; that is already being used; can't do that yet; out of range, too far away, too close, facing the wrong way, not in front, not behind, line of sight; no target, invalid target, nothing to attack; must be in a stance or form.
 - **Shown by default:** inventory or bag full, can't carry any more, can't do that in combat, can't equip, missing reagent, requires a spell focus, no ammo, no fish hooked.
 - Errors that aren't on the list always show. A hidden error stays silent too.
 - `/hush last` right after an error hides exactly that one (or shows it again). `/hush on`, `/hush off`, `/hush stats` (what was hidden this session), `/hush reset`.
