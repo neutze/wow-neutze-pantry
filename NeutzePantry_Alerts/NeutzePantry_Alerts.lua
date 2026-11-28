@@ -1,6 +1,8 @@
 -- Neutze's Alerts: reminders for Neutze's Pantry.
---  * Buffs: a pulsing glow on your Pantry macro when Well Fed, an elixir or a flask is missing or about to run out.
+--  * Buffs: a moving golden glow on your Pantry macro when Well Fed, an elixir or a flask is missing or about to run
+--    out (Well Fed glows even when you have no food left, so you see it ran out).
 --  * Stock: a "keep at least" number per Pantry macro; below it the button gets a steady border and a coloured count.
+--    Red also when the macro's main food is gone and it falls back to a lesser one.
 --  * Shopping list: what you're short of, in /np and with /np shop.
 --  * Vendor restock: keeps N stacks of the best drink, food and ammunition the vendor sells (hold Shift to skip).
 -- Everything is per character (NeutzePantryCharDB.alerts).
@@ -49,9 +51,12 @@ local function ButtonsFor()
       local b = _G[prefix .. i]
       local slot = b and (b.action or (b.GetAttribute and b:GetAttribute("action")))
       if b and b:IsVisible() and type(slot) == "number" and HasAction(slot) then
-        local kind, id = GetActionInfo(slot)
-        if kind == "macro" and id then
-          local name = GetMacroInfo(id)
+        local kind, id, sub = GetActionInfo(slot)
+        if kind == "macro" then
+          -- Newer clients return the spell or item the macro shows as `id` (sub "spell"/"item"), not the macro
+          -- index, so the macro is found by the name on the button first.
+          local name = GetActionText and GetActionText(slot)
+          if not (name and HasMacro(name)) then name = (id and (sub == nil or sub == "")) and GetMacroInfo(id) or nil end
           if name then map[name] = map[name] or {}; table.insert(map[name], b) end
         end
       end
@@ -80,12 +85,25 @@ local function Deco(b)
   return f
 end
 
-local COLORS = { low = {1, .55, 0}, empty = {1, .15, .15}, fallback = {.6, .6, .6} }
--- state per macro name: { stock = "low"|"empty"|"fallback"|nil, n = count, buff = true|nil }
+-- The game's own "spell is ready" glow (golden, moving), on our overlay frame so the bar's updates leave it alone.
+local function Glow(f, on)
+  if (f.glowing or false) == on then return end
+  f.glowing = on
+  local ok = false
+  if ActionButton_ShowOverlayGlow then
+    ok = pcall(on and ActionButton_ShowOverlayGlow or ActionButton_HideOverlayGlow, f)
+  elseif ActionButtonSpellAlertManager then
+    ok = pcall(ActionButtonSpellAlertManager[on and "ShowAlert" or "HideAlert"], ActionButtonSpellAlertManager, f)
+  end
+  f.glowFallback = on and not ok          -- no glow API: pulse the border instead
+end
+
+local COLORS = { low = {1, .55, 0}, empty = {1, .15, .15} }
+-- state per macro name: { stock = "low"|"empty"|nil, n = count, buff = true|nil }
 local state = {}
 A.state = state
 
--- Missing buff: pulsing gold border. Low stock: steady coloured border plus the count in the corner.
+-- Missing buff: moving golden glow. Low stock: steady coloured border plus the count in the corner.
 local function Paint()
   local map, want = ButtonsFor(), {}
   for name, s in pairs(state) do
@@ -96,16 +114,18 @@ local function Paint()
   for b in pairs(want) do Deco(b) end
   for b, f in pairs(deco) do
     local s = want[b]
-    if not s then f:Hide(); f.pulse:Stop()
+    if not s then f:Hide(); f.pulse:Stop(); Glow(f, false)
     else
       f:Show()
-      local c = s.buff and {1, .85, .2} or COLORS[s.stock]
+      Glow(f, s.buff and true or false)
+      local c = s.stock and COLORS[s.stock] or {1, .85, .2}
       f.border:SetVertexColor(c[1], c[2], c[3])
-      if s.buff then if not f.pulse:IsPlaying() then f.pulse:Play() end
+      f.border:SetShown(s.stock ~= nil or f.glowFallback)
+      if s.buff and f.glowFallback then if not f.pulse:IsPlaying() then f.pulse:Play() end
       else f.pulse:Stop(); f.border:SetAlpha(1) end
       if s.stock then
         local k = COLORS[s.stock]
-        f.count:SetText(s.stock == "fallback" and "alt" or tostring(s.n)); f.count:SetTextColor(k[1], k[2], k[3]); f.count:Show()
+        f.count:SetText(tostring(s.n)); f.count:SetTextColor(k[1], k[2], k[3]); f.count:Show()
       else f.count:Hide() end
     end
   end
@@ -145,12 +165,19 @@ local function UpdateStock(scan)
           d.last[c.macro] = e.id
         else
           local used = MacroItem(c.macro)
-          if c.key == "any" and used then have = GetItemCount(used); d.last[c.macro] = used
-          elseif used and not STOCK_KEY[c.key] then kind, fallback = "fallback", used end
+          if c.key == "any" and used then
+            -- "Best for my spec": its main food is the one it ate before. When that is gone and it falls back to
+            -- another food, the button turns red until you have the main food again, or a full target of the new one.
+            local main = d.last[c.macro]
+            have = GetItemCount(used)
+            if main and main ~= used and GetItemCount(main) == 0 and have < want then
+              kind, fallback, have = "empty", used, 0
+            else d.last[c.macro] = used end
+          elseif used and not STOCK_KEY[c.key] then kind, fallback = "empty", used end   -- eating another stat's food
         end
         if not kind and have < want then kind = (have == 0) and "empty" or "low" end
         state[c.macro] = state[c.macro] or {}
-        state[c.macro].stock, state[c.macro].n = kind, fallback and GetItemCount(fallback) or have
+        state[c.macro].stock, state[c.macro].n = kind, have
         if have < want then
           shopping[#shopping + 1] = { macro=c.macro, label=c.label, have=have, want=want, id=d.last[c.macro], fallback=fallback }
         end
@@ -227,8 +254,10 @@ local function UpdateBuffs()
   for kind, label in pairs(BUFF_SECTIONS) do
     local sec
     for _, s in ipairs(BF.sections) do if s.kind == kind then sec = s end end
-    local items = lastScan[kind]
-    if d.buff[kind] and sec and items and next(items) then
+    local items = lastScan[kind] or {}
+    -- Well Fed glows even with no food in your bags (you still want to see it ran out); elixirs and flasks only
+    -- when you carry one, so a character that never uses them isn't reminded all the time.
+    if d.buff[kind] and sec and (kind == "food" or next(items)) then
       local macros = {}
       for _, c in ipairs(sec.cats) do if HasMacro(c.macro) then macros[#macros + 1] = c end end
       if #macros > 0 then
@@ -238,9 +267,11 @@ local function UpdateBuffs()
           if hit then left = math.max(left or 0, a.left) end
         end
         if not left or left < limit then
+          local lit = false
           for _, c in ipairs(macros) do
-            if items[STOCK_KEY[c.key] or c.key] or c.key == "any" then state[c.macro] = state[c.macro] or {}; state[c.macro].buff = true end
+            if items[STOCK_KEY[c.key] or c.key] or c.key == "any" then state[c.macro] = state[c.macro] or {}; state[c.macro].buff = true; lit = true end
           end
+          if not lit then for _, c in ipairs(macros) do state[c.macro] = state[c.macro] or {}; state[c.macro].buff = true end end
           local why = left and "expiring" or "missing"
           if not InCombatLockdown() and (why ~= remindWhy[kind] or (GetTime() - (remindAt[kind] or -9999)) > 600) then
             remindAt[kind], remindWhy[kind] = GetTime(), why
@@ -484,7 +515,7 @@ SEC.custom = function(p, h)
   -- buffs
   local t = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   t:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
-  t:SetText("Remind me (pulsing macro, chat out of combat) when a buff is missing or has less than")
+  t:SetText("Remind me (glowing macro, chat out of combat) when a buff is missing or has less than")
   local box = NumBox(p, "LEFT", t, (BF.TextWidth({ GetFontString = function() return t end })) + 10, 0, function() return d.minutes end, function(n) d.minutes = n end, 26)
   local mins = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   mins:SetPoint("LEFT", box, "RIGHT", 4, 0); mins:SetText("minutes left:")
@@ -509,7 +540,7 @@ SEC.custom = function(p, h)
   height = height + 24 + 26
 
   -- stock targets
-  local s = Note(p, first, -10, "Keep at least (0 = no alert). Below it the button gets a steady border and a count: orange low, red empty, grey 'alt' = using a fallback:", "GameFontNormalSmall")
+  local s = Note(p, first, -10, "Keep at least (0 = no alert). Below it the button gets a steady border and a count: orange low, red empty or main food gone:", "GameFontNormalSmall")
   local rows, col, prev, rowStart = 0, 0, nil, nil
   local W = 190                                                   -- label 120 + box 40 + gap
   local perRow = math.max(1, math.floor(BF.CONTENT_W() / W))
