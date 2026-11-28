@@ -2,11 +2,19 @@
 
 # wow-neutze-pantry
 
-Neutze's Pantry for World of Warcraft: Forever: one core plus modules, each its own add-on. Copy the folders into `World of Warcraft/_forever_/Interface/AddOns/`.
+Small add-ons for World of Warcraft: Forever, one job each, so you install only what you need. All of them need **Neutze's Core** (folder `NeutzePantry`; the CurseForge app installs it with them). Copy the folders into `World of Warcraft/_forever_/Interface/AddOns/`.
 
-| Suite | Status |
-|---|---|
-| **Neutze's Pantry** (below) | v0.0.1 |
+| Add-on | Folder | Its one job |
+|---|---|---|
+| **Neutze's Core** | `NeutzePantry` | Shared base: options window, saved settings, bag scan, stock counts. Nothing visible on its own. |
+| **Neutze's Pantry** | `NeutzePantry_*` | Macro buttons that always use the best consumable in your bags (below). |
+| **Neutze's Glow** | `NeutzeGlow` | Lights up buttons: golden when Well Fed, an elixir, a flask, a weapon buff or a Self Buff is missing or running out, or Victory Rush is ready; a border and a count when a Pantry item runs low. Works on Neutze macros and on spells, items and your own macros on the bar (Blizzard bars, Bartender4, Dominos). Switch it off per Pantry module. |
+| **Neutze's Restock** | `NeutzeRestock` | Buys drinks, plain food, ammunition and pet food at vendors up to the stacks you set, and keeps the shopping list (`/np shop`). Shift skips. |
+| **Neutze's Best Buys** | `NeutzeBestBuys` | For every Pantry macro, the best item you can use at your level and the cheapest one, priced from Auctionator and the vendors you've visited (`/np best`). |
+| **Neutze's Self Buffs** | `NeutzeSelfBuffs` | Watches the Cozy Sleeping Bag, campfire, Battle Shout, Victory Rush and Find Herbs / Minerals / Treasure, and tells Glow (required) when one is missing or about to run out. A threshold per buff; only what fits your class, race and skills. |
+| **Neutze's Repair** | `NeutzeRepair` | Auto repair at vendors: guild bank first, then your money (default), your money first, only yours, or only the guild bank. Shift skips; prints what it cost. |
+| **Neutze's Hush** | `NeutzeHush` | Hides red error messages that only repeat what you know (`/hush`). |
+| **Neutze's Suite** | `NeutzeSuite` | No code: installs all of the above (and Companion, Stable, Macros) in one go. |
 
 ## Neutze's Pantry
 
@@ -16,7 +24,6 @@ Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has
 
 | Add-on | What you get |
 |---|---|
-| **Neutze's Pantry** (core) | The panel, bag scanning and macro updating. Required by all modules. |
 | **Neutze's Basics** | Buffet-style buttons: NPbaHP (food out of combat; healthstone, then health potion in combat; Hearthstone if no food), NPbaMP (drink; mana gem, then mana potion), food only, drink only, potions, healthstone, mana gem, bandage. |
 | **Neutze's Well Fed** | Buff food per stat (NPwfSta, NPwfAgi, ...), Mana/Health Regen, Hit, Crit, Fire Breath (Dragonbreath Chili), Speed, Armor; NPwfBest ("Best for my spec": the best food for your class and spec) and NPwfFish. Pick your class spec in `/np` (right under the Basics) (e.g. Shaman: Elemental / Enhancement / Restoration): food, elixir, flask and potion buttons are then sorted best-first for that spec, and "Best for my spec" eats the right food. When a stat runs out it falls back to your other Well Fed food, lowest leftover first, following that per-character priority. |
 | **Neutze's Elixirs** | Elixirs per stat: NPelAgi, NPelFire, NPelHP, ... |
@@ -30,11 +37,7 @@ Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has
 | **Neutze's Runes** | Demonic Rune / Dark Rune. |
 | **Neutze's Weapon Buffs** | Sharpening stones, weightstones, wizard and mana oils, rogue poisons. Left-click puts it on the main hand, right-click on the off hand. **Auto** picks by spec and weapon: casters get wizard oil (healers mana oil), everyone else a weightstone on maces and staves and a sharpening stone on edged weapons. |
 | **Neutze's Ammunition** | Loads your best arrows (bow, crossbow) or bullets (gun). |
-| **Neutze's Pet Food** | Hunters: Feed Pet with the right food for your pet's diet (or a food you pick), and the vendor keeps N stacks of it. Reminds you when your pet is not happy. |
-| **Neutze's Alerts** | Reminders. Your Pantry macro gets a **moving golden glow** when Well Fed, an elixir or a flask is missing or has under 2 minutes left (chat line out of combat; sound optional; quiet in cities). Every Pantry macro gets a per-character **keep at least** number: below it the button gets a steady border and a count (orange low, red empty or main food gone), with a chat warning on your last one. **Shopping list** in `/np` and `/np shop`. **Vendor restock**: keep 1, 2, 3 ... stacks of the best drink, plain food and ammunition (arrows or bullets for your weapon) the vendor sells; hold Shift when opening the vendor to skip. |
-| **Neutze's Repair** | Repairs all your gear at any vendor that can repair. **Who pays**: guild bank first, then your money (default), your money first, only your money, or only the guild bank. Hold Shift when opening the vendor to skip. |
-| **Neutze's Best Buys** | For every Pantry macro, the **best** item you can use at your level and the **cheapest** one, priced from Auctionator's auction house data and the vendors you've visited. `/np best` or the Best Buys page. |
-| **Neutze's Self Buffs** | Buttons for the **Cozy Sleeping Bag**, **Basic Campfire Kit**, **Battle Shout** and **Find Herbs / Minerals / Treasure**. With Alerts they glow golden when the buff is missing or under 15 minutes (adjustable), or when no tracking is on. Account-wide. |
+| **Neutze's Pet Food** | Hunters: Feed Pet with the right food for your pet's diet (or a food you pick); with Neutze's Restock the vendor keeps N stacks of it. Reminds you when your pet is not happy. |
 
 **Macro names** all start with NP and a two-letter module code, so they sort by module in your General tab: ba Basics, wf Well Fed, el Elixirs, fl Flasks, po Battle Potions, pr Protection, sc Scrolls, ju Juju & Zanza, ru Runes, wb Weapon Buffs, am Ammunition, pf Pet Food, ex Explosives, al Alchemy (Companion: NPcoPet, Stable: NPstMount). Macros from before v0.0.2 (PantryHP, AutoAP, ElixirAgility, ...) are renamed automatically the first time you log in, and they stay on your bars.
 
@@ -48,7 +51,7 @@ Items are recognised from their tooltip text (English client), so new Forever re
 ![Flasks, combat potions, explosives and alchemy items](screenshots/potions-explosives.png)
 
 ## More from Neutze's
-Pantry is the parent of the suite: these need it installed, and their options pages sit under Neutze's Pantry.
+These need Neutze's Core installed; their options pages sit under Neutze QoL.
 
 - [Neutze's Companion](https://github.com/neutze/wow-neutze-companion): one pet per character, always out. Its field also shows at the bottom of `/np`.
 - [Neutze's Stable](https://github.com/neutze/wow-neutze-stable): one mount per character, on a Mount macro. Its field also shows at the bottom of `/np`.
@@ -57,7 +60,7 @@ Pantry is the parent of the suite: these need it installed, and their options pa
 ## Install
 With the CurseForge app: search for **Neutze's** and install it for World of Warcraft: Forever.
 
-By hand: download `Neutze-v0.0.1.zip` from [Releases](https://github.com/neutze/wow-neutze-pantry/releases) and put every `NeutzePantry*` folder into `World of Warcraft/_forever_/Interface/AddOns/`. Turn off the modules you don't want in the AddOns list.
+By hand: download the zips you want from [Releases](https://github.com/neutze/wow-neutze-pantry/releases) (always Neutze's Core too) and put their folders into `World of Warcraft/_forever_/Interface/AddOns/`. Turn off the Pantry modules you don't want in the AddOns list.
 
 ## Known limits
 - English game client only: items are recognised by their tooltip text.

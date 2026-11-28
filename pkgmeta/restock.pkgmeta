@@ -1,0 +1,39 @@
+# Neutze's Restock: one CurseForge project. Built by .github/workflows/release.yml with packager -m.
+package-as: NeutzeRestock-Package
+
+move-folders:
+  NeutzeRestock-Package/NeutzeRestock: NeutzeRestock
+
+ignore:
+  - README.md
+  - .github
+  - pkgmeta
+  - screenshots
+  - art
+  - NeutzeRestock/README.md
+  - NeutzeRestock/art
+  - NeutzeBestBuys
+  - NeutzeGlow
+  - NeutzeHush
+  - NeutzePantry
+  - NeutzePantry_Alchemy
+  - NeutzePantry_Ammo
+  - NeutzePantry_Basics
+  - NeutzePantry_Dynamite
+  - NeutzePantry_Elixirs
+  - NeutzePantry_Flasks
+  - NeutzePantry_Juju
+  - NeutzePantry_PetFood
+  - NeutzePantry_Potions
+  - NeutzePantry_Protection
+  - NeutzePantry_Runes
+  - NeutzePantry_Scrolls
+  - NeutzePantry_WeaponBuffs
+  - NeutzePantry_WellFed
+  - NeutzeRepair
+  - NeutzeSelfBuffs
+  - NeutzeSuite
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

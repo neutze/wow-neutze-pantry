@@ -1,0 +1,39 @@
+# Neutze's Self Buffs: one CurseForge project. Built by .github/workflows/release.yml with packager -m.
+package-as: NeutzeSelfBuffs-Package
+
+move-folders:
+  NeutzeSelfBuffs-Package/NeutzeSelfBuffs: NeutzeSelfBuffs
+
+ignore:
+  - README.md
+  - .github
+  - pkgmeta
+  - screenshots
+  - art
+  - NeutzeSelfBuffs/README.md
+  - NeutzeSelfBuffs/art
+  - NeutzeBestBuys
+  - NeutzeGlow
+  - NeutzeHush
+  - NeutzePantry
+  - NeutzePantry_Alchemy
+  - NeutzePantry_Ammo
+  - NeutzePantry_Basics
+  - NeutzePantry_Dynamite
+  - NeutzePantry_Elixirs
+  - NeutzePantry_Flasks
+  - NeutzePantry_Juju
+  - NeutzePantry_PetFood
+  - NeutzePantry_Potions
+  - NeutzePantry_Protection
+  - NeutzePantry_Runes
+  - NeutzePantry_Scrolls
+  - NeutzePantry_WeaponBuffs
+  - NeutzePantry_WellFed
+  - NeutzeRepair
+  - NeutzeRestock
+  - NeutzeSuite
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

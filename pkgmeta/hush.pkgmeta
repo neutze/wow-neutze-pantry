@@ -1,0 +1,39 @@
+# Neutze's Hush: one CurseForge project. Built by .github/workflows/release.yml with packager -m.
+package-as: NeutzeHush-Package
+
+move-folders:
+  NeutzeHush-Package/NeutzeHush: NeutzeHush
+
+ignore:
+  - README.md
+  - .github
+  - pkgmeta
+  - screenshots
+  - art
+  - NeutzeHush/README.md
+  - NeutzeHush/art
+  - NeutzeBestBuys
+  - NeutzeGlow
+  - NeutzePantry
+  - NeutzePantry_Alchemy
+  - NeutzePantry_Ammo
+  - NeutzePantry_Basics
+  - NeutzePantry_Dynamite
+  - NeutzePantry_Elixirs
+  - NeutzePantry_Flasks
+  - NeutzePantry_Juju
+  - NeutzePantry_PetFood
+  - NeutzePantry_Potions
+  - NeutzePantry_Protection
+  - NeutzePantry_Runes
+  - NeutzePantry_Scrolls
+  - NeutzePantry_WeaponBuffs
+  - NeutzePantry_WellFed
+  - NeutzeRepair
+  - NeutzeRestock
+  - NeutzeSelfBuffs
+  - NeutzeSuite
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
