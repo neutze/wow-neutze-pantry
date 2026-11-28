@@ -356,7 +356,7 @@ table.insert(BF.onUpdate, function(scan) lastScan = scan; Refresh() end)
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "UNIT_AURA", "PLAYER_REGEN_ENABLED", "PLAYER_UPDATE_RESTING", "ACTIONBAR_SLOT_CHANGED",
                      "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR", "UPDATE_SHAPESHIFT_FORM", "UNIT_INVENTORY_CHANGED",
-                     "PLAYER_DEAD", "PLAYER_UNGHOST", "UPDATE_MACROS", "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB" }) do
+                     "PLAYER_DEAD", "PLAYER_UNGHOST", "UPDATE_MACROS", "SKILL_LINES_CHANGED" }) do
   pcall(ev.RegisterEvent, ev, e)
 end
 local queued = false
