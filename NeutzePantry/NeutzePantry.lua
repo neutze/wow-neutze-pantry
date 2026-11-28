@@ -183,6 +183,20 @@ function BF.Native(cb, label)
   end
 end
 function BF.Print(msg) print("|cff66ccffNeutze's Pantry|r: " .. msg) end
+-- Money as gold, silver and copper, each number in its coin's colour and with its coin icon ("1g 23s 45c"), never a bare copper number (Johannes, 2026-11-28).
+-- Our own: GetCoinTextureString is missing on some clients, and then the add-ons fell back to "12345c".
+local COIN = { "Interface\\MoneyFrame\\UI-GoldIcon", "Interface\\MoneyFrame\\UI-SilverIcon", "Interface\\MoneyFrame\\UI-CopperIcon" }
+local HUE = { "ffd700", "c7c7cf", "eda55f" }   -- each part also in its coin's colour
+function BF.Money(c)
+  c = math.floor(tonumber(c) or 0)
+  local neg = c < 0 and "-" or ""
+  c = math.abs(c)
+  local parts, vals = {}, { math.floor(c / 10000), math.floor(c / 100) % 100, c % 100 }
+  for i, v in ipairs(vals) do
+    if v > 0 or (i == 3 and #parts == 0) then parts[#parts + 1] = "|cff" .. HUE[i] .. v .. "|r|T" .. COIN[i] .. ":0:0:2:0|t" end
+  end
+  return neg .. table.concat(parts, " ")
+end
 
 local function Ignored(id)
   return BuffetDB and BuffetDB.ignoredItems and BuffetDB.ignoredItems[id]

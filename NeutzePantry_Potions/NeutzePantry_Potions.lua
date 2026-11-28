@@ -13,8 +13,8 @@ local ORDER = {
 }
 local POTION_KEYS = { rage = true, free = true, invul = true, speed = true, haste = true, sp = true, ap = true, agi = true,
                       str = true, armor = true, absorb = true }
-function BF.PotionOrder()
-  local _, class = UnitClass("player")
+function BF.PotionOrder(class)              -- class: another character's (Best Buys shopping for it); default yours
+  class = class or select(2, UnitClass("player"))
   if ORDER[class] then return ORDER[class] end
   local out = {}
   for i, k in ipairs(BF.Priority()) do if i <= 5 and POTION_KEYS[k] then out[#out + 1] = k end end

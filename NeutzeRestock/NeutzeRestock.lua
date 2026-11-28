@@ -196,7 +196,7 @@ local function Restock()
     local s = steps[k]
     if not s or not MerchantFrame or not MerchantFrame:IsShown() then
       buying = false
-      if total > 0 then P("spent " .. (GetCoinTextureString and GetCoinTextureString(total) or (total .. "c")) .. ".") end
+      if total > 0 then P("spent " .. BF.Money(total) .. ".") end
       return
     end
     BuyMerchantItem(s.i, s.n)

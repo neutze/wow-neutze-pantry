@@ -21,7 +21,7 @@ local function DB()
   return d
 end
 
-local function Money(c) return GetCoinTextureString and GetCoinTextureString(c) or (c .. "c") end
+local function Money(c) return BF.Money(c) end
 
 -- How much the guild bank will pay for you today (nil: not at all).
 local function GuildCanPay(cost)

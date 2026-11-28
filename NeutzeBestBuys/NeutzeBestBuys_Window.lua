@@ -105,7 +105,7 @@ local NEEDS = { explosive = "Engineering", alchdmg = "Alchemy" }   -- profession
 -- Battle potions: the first kind in Pantry's order for your class (BF.PotionOrder, Potions module) is "best for
 -- you", the next kind found the alternative (Johannes, 2026-11-28).
 local function PotionPick(sec, r, class, stats)
-  local order = BF.PotionOrder and BF.PotionOrder() or {}
+  local order = BF.PotionOrder and BF.PotionOrder(class) or {}
   local first, second
   for _, k in ipairs(order) do
     local e = r[k]
@@ -117,12 +117,98 @@ local function PotionPick(sec, r, class, stats)
   return { best = first, cheap = second }
 end
 
+-- ---------- whom you shop for (Johannes, 2026-11-28, like Sugar Daddy's character and spec menus) ----------
+-- Every character saves what Best Buys needs to know about it when it logs in and when its bags change: class,
+-- spec, professions, how many of each item it carries and its targets. On any character you can then pick another
+-- one (and one of its specs) and see its rows: shop for your hunter while on your warrior.
+local PROFS = { "Engineering", "Alchemy" }
+local function MyKey() return (UnitName("player") or "?") .. "-" .. (GetRealmName and GetRealmName() or "?") end
+local function Chars()
+  NeutzePantryDB = NeutzePantryDB or {}
+  NeutzePantryDB.bbChars = NeutzePantryDB.bbChars or {}
+  return NeutzePantryDB.bbChars
+end
+local function StatsOf(class, spec)
+  for _, sp in ipairs(BF.SPECS and BF.SPECS[class] or {}) do
+    if sp[1] == spec then local out = {}; for _, k in ipairs(sp[2]) do out[k] = true end; return out end
+  end
+end
+local function Record()
+  if not BF.HasPantry or not BF.HasPantry() then return end
+  local _, class = UnitClass("player")
+  local rec = { name = UnitName("player"), class = class, level = UnitLevel("player"), spec = BF.SpecName and BF.SpecName(),
+                seen = time(), profs = {}, counts = {}, stock = {}, targets = {} }
+  for _, n in ipairs(PROFS) do if HasProfession(n) then rec.profs[n] = true end end
+  rec.stats = SpecStats()
+  for bag = 0, 4 do
+    for slot = 1, (BF.GetNumSlots and BF.GetNumSlots(bag) or 0) do
+      local id = BF.GetItemID and BF.GetItemID(bag, slot)
+      if id then rec.counts[id] = (rec.counts[id] or 0) + BF.SlotCount(bag, slot) end
+    end
+  end
+  for _, sec in ipairs(BF.sections) do
+    for _, c in ipairs(sec.kind and sec.cats or {}) do
+      rec.targets[c.macro] = BF.Target(sec, c)
+      local st = BF.stock[c.macro]
+      if st and st.n then rec.stock[c.macro] = st.n end
+    end
+  end
+  Chars()[MyKey()] = rec
+end
+B.Record = Record
+local function WhoKey()
+  local k = DB().who
+  if k and Chars()[k] and k ~= MyKey() then return k end
+  return MyKey()
+end
+local function IsMe() return WhoKey() == MyKey() end
+local function WhoRec() return Chars()[WhoKey()] end
+-- the spec you picked in this window for that character; else the character's own
+local function WhoSpec()
+  local rec = WhoRec()
+  local pick = DB().specFor and DB().specFor[WhoKey()]
+  if pick and rec and StatsOf(rec.class, pick) then return pick end
+  return IsMe() and (BF.SpecName and BF.SpecName()) or (rec and rec.spec)
+end
+-- class, stats, profession test, have and want for the character you shop for
+local function Who()
+  local me, rec = IsMe(), WhoRec()
+  local _, myClass = UnitClass("player")
+  local class = me and myClass or rec.class
+  local spec = WhoSpec()
+  local stats = StatsOf(class, spec) or (me and SpecStats()) or (rec and rec.stats) or {}
+  local w = { me = me, class = class, spec = spec, stats = stats, rec = rec }
+  w.has = function(prof) if me then return HasProfession(prof) end return rec.profs and rec.profs[prof] or false end
+  w.want = function(sec, c) if me then return BF.Target(sec, c) end return rec.targets and rec.targets[c.macro] or 0 end
+  w.have = function(c, e)
+    if me then
+      local st = BF.stock[c.macro]
+      return st and st.n or (e and e.best and API.GetItemCount(e.best.id)) or 0
+    end
+    return (rec.stock and rec.stock[c.macro]) or (e and e.best and rec.counts and rec.counts[e.best.id]) or 0
+  end
+  return w
+end
+local CLASS_NAME = { WARRIOR = "Warrior", ROGUE = "Rogue", HUNTER = "Hunter", PALADIN = "Paladin", SHAMAN = "Shaman",
+                     DRUID = "Druid", PRIEST = "Priest", MAGE = "Mage", WARLOCK = "Warlock" }
+local function ClassColored(class, text)
+  local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+  if c and c.colorStr then return "|c" .. c.colorStr .. text .. "|r" end
+  if c then return string.format("|cff%02x%02x%02x%s|r", c.r * 255, c.g * 255, c.b * 255, text) end
+  return text
+end
+local function Ago(t)
+  local s = math.max(0, time() - (t or time()))
+  if s < 3600 then return "just now" elseif s < 86400 then return math.floor(s / 3600) .. " h ago" end
+  return math.floor(s / 86400) .. " days ago"
+end
+
 local function Rows()
   local rows, d = {}, DB()
-  local _, class = UnitClass("player")
-  local stats = SpecStats()
+  local w = Who()
+  local class, stats = w.class, w.stats
   for _, sec in ipairs(BF.sections) do
-    if sec.kind and sec.cats and (d.all or not NEEDS[sec.kind] or HasProfession(NEEDS[sec.kind])) then
+    if sec.kind and sec.cats and (d.all or not NEEDS[sec.kind] or w.has(NEEDS[sec.kind])) then
       local r = B.results[sec] or {}
       local head = { head = sec.page or sec.title }
       local any = false
@@ -130,9 +216,8 @@ local function Rows()
         local e = r[c.key] or r[BF.STOCK_KEY[c.key] or ""]
         local best = sec.kind == "potion" and c.key == "any"          -- "Best for my class": picked from the others
         if best then e = PotionPick(sec, r, class, stats) end
-        local want = BF.Target(sec, c)
-        local st = BF.stock[c.macro]
-        local have = st and st.n or (e and e.best and API.GetItemCount(e.best.id)) or 0
+        local want = w.want(sec, c)
+        local have = w.have(c, e)
         local row = { sec = sec, c = c, e = e, have = have, want = want, made = BF.HasMacro(c.macro), alt = best }
         row.short = want > 0 and have < want
         -- Only what fits your class and spec, even when the macro exists: the NP macros sit on the shared
@@ -275,7 +360,11 @@ Refresh = function()
   content:SetHeight(math.max(1, shown * ROW))
   if frame.scroll.UpdateScrollChildRect then frame.scroll:UpdateScrollChildRect() end
   local src = Auctionator and "Prices from Auctionator and the vendors you've visited." or "|cffff8040Vendor prices only: install Auctionator for auction house prices.|r"
-  status:SetText(string.format("Level %d.  %s", UnitLevel("player"), src))
+  local w = Who()
+  local who = w.me and ("Level " .. UnitLevel("player") .. ".")
+    or ("For " .. ClassColored(w.class, w.rec.name or "?") .. ", level " .. (w.rec.level or "?") .. ", bags as of " .. Ago(w.rec.seen) .. ".")
+  status:SetText(who .. "  " .. src)
+  if frame.who then frame.who:ShowChoice(); frame.spec:ShowChoice() end
   local t
   if B.Scanning() then t = "Looking at prices..."
   elseif not BF.HasPantry() then t = "Install Neutze's Pantry: Best Buys lists the best items for its macros."
@@ -320,6 +409,67 @@ end
 
 -- Blizzard's own window: the portrait frame (like the bags, the quest log or the auction house), an inset list and
 -- the buttons along the bottom. Older clients without it get the plain dialog frame.
+-- A native dropdown (WowStyle1DropdownTemplate) where the client has it; else a button that steps through the
+-- choices. choices() = { { label, on = bool, pick = fn }, ... }
+local function Menu(parent, width, text, choices, tipTitle, tip)
+  local dd
+  if C_XMLUtil and C_XMLUtil.GetTemplateInfo and C_XMLUtil.GetTemplateInfo("WowStyle1DropdownTemplate") then
+    local ok, d = pcall(CreateFrame, "DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
+    if ok and d and d.SetupMenu then
+      dd = d
+      dd:SetWidth(width)
+      dd:SetupMenu(function(_, root)
+        for _, ch in ipairs(choices()) do
+          root:CreateRadio(ch.label, function() return ch.on end, function() ch.pick() end)
+        end
+      end)
+      function dd:ShowChoice()
+        if self.OverrideText then self:OverrideText(text()) elseif self.GenerateMenu then self:GenerateMenu() end
+      end
+    end
+  end
+  if not dd then
+    dd = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    dd:SetSize(width, 22)
+    dd:SetScript("OnClick", function()
+      local list = choices()
+      for i, ch in ipairs(list) do if ch.on then return (list[i + 1] or list[1]).pick() end end
+      if list[1] then list[1].pick() end
+    end)
+    function dd:ShowChoice() self:SetText(text()) end
+    tip = tip .. " Click for the next one."
+  end
+  dd:HookScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(tipTitle, 1, 1, 1)
+    GameTooltip:AddLine(tip, nil, nil, nil, true)
+    GameTooltip:Show()
+  end)
+  dd:HookScript("OnLeave", GameTooltip_Hide)
+  return dd
+end
+
+local function WhoChoices()
+  local list, me = {}, MyKey()
+  for key, rec in pairs(Chars()) do
+    list[#list + 1] = { key = key, me = key == me, rec = rec,
+      label = ClassColored(rec.class, rec.name or key) .. " |cff909090" .. (rec.level or "") .. "|r" .. (key == me and " |cff909090(you)|r" or ""),
+      on = key == WhoKey(), pick = function() DB().who = (key ~= me) and key or nil; Refresh() end }
+  end
+  table.sort(list, function(a, b) if a.me ~= b.me then return a.me end return (a.rec.name or "") < (b.rec.name or "") end)
+  return list
+end
+local function SpecChoices()
+  local w = Who()
+  local list = {}
+  for _, sp in ipairs(BF.SPECS and BF.SPECS[w.class] or {}) do
+    local name = sp[1]
+    list[#list + 1] = { label = name, on = name == w.spec, pick = function()
+      DB().specFor = DB().specFor or {}; DB().specFor[WhoKey()] = name; Refresh() end }
+  end
+  return list
+end
+
 local function Build()
   local ok, f = pcall(CreateFrame, "Frame", "NeutzeBestBuysFrame", UIParent, "ButtonFrameTemplate")
   if not ok then ok, f = pcall(CreateFrame, "Frame", "NeutzeBestBuysFrame", UIParent, "BasicFrameTemplateWithInset") end
@@ -362,7 +512,16 @@ local function Build()
 
   -- top: what the prices come from, and the two boxes
   status = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  status:SetPoint("TOPLEFT", left, -32); status:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+  f.spec = Menu(f, 150, function() return Who().spec or "Spec" end, SpecChoices, "Spec",
+    "Which stats count for the character you shop for. Starts on its spec from Neutze's Pantry; picking one here only changes this list.")
+  f.spec:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -26)
+  f.who = Menu(f, 150, function()
+      local w = Who()
+      return (w.me and "Me: " or "For: ") .. ClassColored(w.class, w.me and (UnitName("player") or "?") or (w.rec.name or "?"))
+    end, WhoChoices, "Shopping for",
+    "The character whose list this is: its class, spec, professions, bags and targets. Your other characters show up here after they log in once with Best Buys.")
+  f.who:SetPoint("RIGHT", f.spec, "LEFT", -6, 0)
+  status:SetPoint("TOPLEFT", left, -32); status:SetPoint("RIGHT", f.who, "LEFT", -8, 0)
   status:SetJustifyH("LEFT"); status:SetWordWrap(false)
   shortBox = Check(f, "Only what I'm short of", function() return DB().short end, function(v) DB().short = v; Refresh() end)
   ahBox = Check(f, "Open with the auction house", function() return DB().withAH end, function(v) DB().withAH = v end)
@@ -428,6 +587,7 @@ local function Build()
 
   f:SetScript("OnShow", function()
     if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.IG_CHARACTER_INFO_OPEN) end
+    pcall(Record)
     shortBox:SetChecked(DB().short); ahBox:SetChecked(DB().withAH); allBox:SetChecked(DB().all)
     if not B.LastScan() then Rescan() else Refresh() end
   end)
@@ -550,7 +710,14 @@ local function Soon()
   pending = true
   C_Timer.After(0.5, function() pending = false; Refresh() end)
 end
+local recPending = false
+local function RecordSoon()
+  if recPending then return end
+  recPending = true
+  C_Timer.After(3, function() recPending = false; pcall(Record) end)
+end
 ev:SetScript("OnEvent", function(_, e)
+  if e == "PLAYER_LOGIN" or e == "BAG_UPDATE_DELAYED" then RecordSoon() end
   if e == "PLAYER_LOGIN" then SetupLaunchers()
   elseif e == "AUCTION_HOUSE_SHOW" then C_Timer.After(0.1, OpenWithAH)
   elseif e == "AUCTION_HOUSE_CLOSED" then if frame and autoOpened then frame:Hide() end

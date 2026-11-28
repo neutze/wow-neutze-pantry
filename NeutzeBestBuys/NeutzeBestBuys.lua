@@ -129,7 +129,7 @@ end
 
 local function Money(c)
   if not c then return "no price" end
-  return GetCoinTextureString and GetCoinTextureString(c) or (c .. "c")
+  return BF.Money(c)
 end
 local function Name(id) return (GetItemInfo(id)) or ("item " .. id) end
 B.Money, B.Name, B.Price = Money, Name, Price

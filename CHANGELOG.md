@@ -1,6 +1,8 @@
 # Changelog
 
 ## v0.1.0 — 2026-11-28
+- Best Buys: "Shopping for" and "Spec" menus at the top. Pick any of your characters (they show once they have logged in with Best Buys) and one of its specs: the list then uses that character's class, professions, bags and targets.
+- Every price shows as gold, silver and copper, each in its coin's colour with its coin icon (Best Buys, Junk, Repair, Restock), never as a bare copper number.
 - New: Neutze's Cursor Fix (`NeutzeCursor`, `/cursor`): brings back a stuck or vanished cursor with a "Fix cursor" key binding (no key set) and by itself after every loading screen.
 - Weapon buff "Auto" macro: no longer red while you carry the stone it uses (its item was only looked for on the last line of the macro).
 - Best Buys: only rows that fit your class and spec, even when the macro exists (no Mana or Wizard Oil, mana potions or caster elixirs on a warrior or rogue; no stones or attack power on a mage, priest or warlock). Alchemy bombs only with Alchemy, like explosives only with Engineering.
