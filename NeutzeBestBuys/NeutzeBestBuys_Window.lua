@@ -96,23 +96,10 @@ local function HasProfession(name)
 end
 local NEEDS = { explosive = "Engineering" }
 
--- Battle potions: which one is best for your class, in order; the first one found is "best for you", the next one
--- the alternative (Johannes, 2026-11-28). Classes not listed go by the stats of their spec.
-local POTION_ORDER = {
-  WARRIOR = { "rage", "str", "ap", "haste", "agi", "free", "armor" },
-  ROGUE   = { "agi", "haste", "ap", "str", "free", "speed" },
-  HUNTER  = { "agi", "ap", "haste", "free" },
-  MAGE    = { "sp", "haste", "free" },
-  WARLOCK = { "sp", "haste", "free" },
-  PRIEST  = { "sp", "haste", "free" },
-}
+-- Battle potions: the first kind in Pantry's order for your class (BF.PotionOrder, Potions module) is "best for
+-- you", the next kind found the alternative (Johannes, 2026-11-28).
 local function PotionPick(sec, r, class, stats)
-  local order = POTION_ORDER[class]
-  if not order then
-    order = {}
-    for _, k in ipairs(BF.Priority()) do if stats[k] then order[#order + 1] = k end end
-    order[#order + 1] = "haste"; order[#order + 1] = "free"
-  end
+  local order = BF.PotionOrder and BF.PotionOrder() or {}
   local first, second
   for _, k in ipairs(order) do
     local e = r[k]
@@ -133,22 +120,16 @@ local function Rows()
       local r = B.results[sec] or {}
       local head = { head = sec.page or sec.title }
       local any = false
-      if sec.kind == "potion" and not d.short then
-        local e = PotionPick(sec, r, class, stats)
-        if e then
-          rows[#rows + 1] = head; any = true
-          rows[#rows + 1] = { sec = sec, c = { label = "Best for your class", macro = "", key = "_best" }, e = e,
-                              have = API.GetItemCount(e.best.id), want = 0, made = true, alt = true }
-        end
-      end
       for _, c in ipairs(sec.cats) do
         local e = r[c.key] or r[BF.STOCK_KEY[c.key] or ""]
+        local best = sec.kind == "potion" and c.key == "any"          -- "Best for my class": picked from the others
+        if best then e = PotionPick(sec, r, class, stats) end
         local want = BF.Target(sec, c)
         local st = BF.stock[c.macro]
         local have = st and st.n or (e and e.best and API.GetItemCount(e.best.id)) or 0
-        local row = { sec = sec, c = c, e = e, have = have, want = want, made = BF.HasMacro(c.macro) }
+        local row = { sec = sec, c = c, e = e, have = have, want = want, made = BF.HasMacro(c.macro), alt = best }
         row.short = want > 0 and have < want
-        local fits = d.all or Fits(c, class, stats, sec) or (row.made and not (sec.kind == "basic" and PLAIN[c.key]))
+        local fits = d.all or best or Fits(c, class, stats, sec) or (row.made and not (sec.kind == "basic" and PLAIN[c.key]))
         if fits and (not d.short or row.short) then
           if not any then rows[#rows + 1] = head; any = true end
           rows[#rows + 1] = row
@@ -253,7 +234,7 @@ local function ShowRow(f, row, odd)
   f.bg:SetShown(not isHead and odd)
   if isHead then f.head:SetText(row.head); return end
   local c, e = row.c, row.e
-  f.macro:SetText(row.alt and ("|cffffd100" .. c.label .. "|r") or ((row.made and "|cffffffff" or "|cff909090") .. c.label .. "|r |cff707070" .. c.macro .. "|r"))
+  f.macro:SetText(row.alt and ("|cffffd100" .. c.label .. "|r |cff707070" .. c.macro .. "|r") or ((row.made and "|cffffffff" or "|cff909090") .. c.label .. "|r |cff707070" .. c.macro .. "|r"))
   SetItem(f.best, e and e.best)
   SetItem(f.cheap, e and e.cheap and e.best and e.cheap.id ~= e.best.id and e.cheap or nil)
   if e and e.best and not (e.cheap and e.cheap.id ~= e.best.id) then f.cheap.text:SetText("|cff808080same|r") end

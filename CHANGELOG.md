@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Battle Potions: new macro **NPpoBest, Best for my class**: drinks the best battle potion you carry for your class (warriors: Rage, then Strength, Attack Power, Haste, Agility, Free Action, Armor). Best Buys shows it with the same order.
 - Best Buys window: Battle Potions start with "Best for your class" (warriors: Rage, then Strength, Attack Power, Haste, ...; rogues and hunters: Agility first; casters: Spell Power) with the next best kind as the alternative. Rage potions only show for warriors and druids.
 - Glow: when you have none left (a whetstone, an elixir, ...), the button is red instead of golden, even when the buff is missing.
 - Basics: no more Hearthstone when you're out of food or drink. Health (auto) and Mana (auto) show what's missing: in combat with no healthstone, potion or gem, the empty vial; out of combat with no food, a loaf of bread (no drink: the drink icon).
