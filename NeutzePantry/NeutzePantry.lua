@@ -276,6 +276,37 @@ local function BodyFor(sec, c, best)
            or ("#showtooltip\n/run print(\"|cff66ccffNeutze's Pantry|r: no " .. c.label .. " " .. sec.noun .. " in your bags\")")
 end
 
+-- When a macro has nothing left to use, it shows an "empty" icon instead of the "?": an empty vial for potions,
+-- elixirs, flasks and oils, a plain stone for weapon stones, else the icon of the item it used last, else one that
+-- fits the module. The body then drops #showtooltip (which would bring the "?" back).
+local GetItemIcon = GetItemIcon or (C_Item and C_Item.GetItemIconByID) or function() end
+local function Tex(name)
+  local path = "Interface\\Icons\\" .. name
+  local id = GetFileIDFromPath and GetFileIDFromPath(path)
+  return (id and id > 0) and id or name
+end
+local EMPTY_VIAL, ROUGH_STONE = 3371, 2835        -- item IDs: Empty Vial, Rough Stone
+local VIAL_KINDS = { potion = true, elixir = true, flask = true, protection = true, alchdmg = true }
+local STONE_KEYS = { sharp = true, sharpcrit = true, weight = true, auto = true }
+local KIND_ICON = { food = "Spell_Misc_Food", ammo = "INV_Ammo_Arrow_01", explosive = "INV_Misc_Bomb_01",
+                    scroll = "INV_Scroll_03", juju = "INV_Misc_Bag_08", rune = "INV_Misc_Bag_08", petfood = "Spell_Misc_Food" }
+local BASIC_ICON = { hp = "Spell_Misc_Food", food = "Spell_Misc_Food", mp = "INV_Drink_07", drink = "INV_Drink_07",
+                     bandage = "INV_Misc_Bandage_15" }
+function BF.IsEmptyBody(body)
+  return type(body) == "string" and body:find("/run print", 1, true) ~= nil and not body:find("\n/use") and not body:find("\n/cast")
+end
+function BF.EmptyIcon(sec, c)
+  local k = c.key
+  if VIAL_KINDS[sec.kind] or k == "hppot" or k == "mppot" or (sec.kind == "weapon" and not STONE_KEYS[k]) then
+    return GetItemIcon(EMPTY_VIAL) or Tex("INV_Drink_06")
+  end
+  if sec.kind == "weapon" then return GetItemIcon(ROUGH_STONE) or Tex("INV_Stone_01") end
+  local last = BF.StockDB().last[c.macro]
+  if last and GetItemIcon(last) then return GetItemIcon(last) end
+  local name = (sec.kind == "basic" and BASIC_ICON[k]) or KIND_ICON[sec.kind] or "INV_Misc_Bag_08"
+  return Tex(name)
+end
+
 -- Macro names are NP + module code + item (NPwfAP = Well Fed, Attack Power), so they sort by module.
 -- Cats carry their pre-0.0.2 name in c.old (PantryHP, AutoAP, ...): a Pantry macro still under that name is
 -- renamed in place (it stays on your bars); if both names exist, the old one is deleted.
@@ -349,8 +380,13 @@ function BF.Update()
       local idx = GetMacroIndexByName(c.macro)
       if idx and idx > 0 then
         local body = BodyFor(sec, c, best[sec.kind])
-        local _, _, oldBody = GetMacroInfo(idx)
-        if oldBody ~= body then EditMacro(idx, c.macro, BF.ICON, body) end
+        local icon = BF.ICON
+        if BF.IsEmptyBody(body) then          -- nothing left: no "?" icon, an empty one (Johannes, 2026-11-28)
+          body = body:gsub("^#showtooltip[^\n]*\n", "")
+          icon = BF.EmptyIcon(sec, c)
+        end
+        local _, oldIcon, oldBody = GetMacroInfo(idx)
+        if oldBody ~= body or (icon ~= BF.ICON and oldIcon ~= icon) then EditMacro(idx, c.macro, icon, body) end
       end
     end
   end
