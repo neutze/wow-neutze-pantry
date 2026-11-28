@@ -3,6 +3,7 @@
 --  * NPsbBag:   uses the Cozy Sleeping Bag. Glows only when the bag is in your bags.
 --  * NPsbCamp:  uses the Basic Campfire Kit, same rules.
 --  * NPsbShout: casts Battle Shout (warriors). Glows only when you know the spell.
+--  * NPsbVictory: casts Victory Rush (warriors); glows whenever it can be used (after a killing blow, off cooldown).
 --  * NPsbHerbs, NPsbMinerals, NPsbTreasure: Find Herbs, Find Minerals, Find Treasure (dwarves). Only one tracking can
 --    be on at a time, so these glow together when none of them is on (no minutes).
 local BF = NeutzePantry
@@ -15,6 +16,8 @@ local BUFFS = {
     auras = { "campfire", "camp fire" }, body = "#showtooltip\n/use Basic Campfire Kit" },
   { key = "shout", macro = "NPsbShout", label = "Battle Shout", spell = "Battle Shout", class = "WARRIOR",
     auras = { "battle shout" }, body = "#showtooltip\n/cast Battle Shout" },
+  { key = "vrush", macro = "NPsbVictory", label = "Victory Rush", spell = "Victory Rush", class = "WARRIOR", ready = true,
+    body = "#showtooltip\n/cast Victory Rush" },
   { key = "herbs",    macro = "NPsbHerbs",    label = "Find Herbs",    spell = "Find Herbs",    track = true, body = "#showtooltip\n/cast Find Herbs" },
   { key = "minerals", macro = "NPsbMinerals", label = "Find Minerals", spell = "Find Minerals", track = true, body = "#showtooltip\n/cast Find Minerals" },
   { key = "treasure", macro = "NPsbTreasure", label = "Find Treasure", spell = "Find Treasure", track = true, race = "Dwarf",
@@ -82,14 +85,29 @@ local function Check(auras)
   if not anyOn then for _, m in ipairs(tracks) do out[#out + 1] = m end end
   for _, b in ipairs(BUFFS) do
     local s = d[b.key]
-    if not b.track and s.on and Usable(b) then
+    if b.ready and s.on and Usable(b) then
+      local usable = IsUsableSpell and IsUsableSpell(b.spell)
+      local start, dur = 0, 0
+      if GetSpellCooldown then start, dur = GetSpellCooldown(b.spell) end
+      if usable and ((start or 0) == 0 or (dur or 0) <= 1.5) then out[#out + 1] = b.macro end
+    elseif not b.track and not b.ready and s.on and Usable(b) then
       local left = Left(b, auras)
       if not left or left < (s.minutes or 15) * 60 then out[#out + 1] = b.macro end
     end
   end
   return out
 end
-if BF.Alerts and BF.Alerts.buffChecks then table.insert(BF.Alerts.buffChecks, Check) end
+if BF.Alerts and BF.Alerts.buffChecks then
+  table.insert(BF.Alerts.buffChecks, Check)
+  -- Victory Rush lights up for a few seconds only: refresh as soon as a spell becomes usable or comes off cooldown.
+  local ev, queued = CreateFrame("Frame"), false
+  ev:RegisterEvent("SPELL_UPDATE_USABLE"); ev:RegisterEvent("SPELL_UPDATE_COOLDOWN"); ev:RegisterEvent("PLAYER_TARGET_CHANGED")
+  ev:SetScript("OnEvent", function()
+    if queued or select(2, UnitClass("player")) ~= "WARRIOR" then return end
+    queued = true
+    C_Timer.After(0.1, function() queued = false; BF.Alerts.Refresh() end)
+  end)
+end
 
 local function MakeOrPickup(b)
   if InCombatLockdown() then return end
@@ -124,8 +142,9 @@ SEC.custom = function(p, h)
     cb:SetChecked(s.on)
     cb:SetScript("OnClick", function(self) s.on = self:GetChecked() and true or false; if BF.Alerts then BF.Alerts.Refresh() end end)
     local fs = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    fs:SetPoint("LEFT", cb, "RIGHT", 2, 0); fs:SetText(b.track and "glow when no tracking is on" or "glow under")
-    if b.track then
+    fs:SetPoint("LEFT", cb, "RIGHT", 2, 0)
+    fs:SetText(b.track and "glow when no tracking is on" or b.ready and "glow when it can be used (warriors)" or "glow under")
+    if b.track or b.ready then
       if b.race then local r = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); r:SetPoint("LEFT", fs, "RIGHT", 4, 0); r:SetText("(dwarves)") end
       prev = btn
     else

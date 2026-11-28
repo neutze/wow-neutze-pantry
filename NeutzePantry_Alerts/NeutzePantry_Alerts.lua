@@ -69,7 +69,7 @@ end
 local deco = {}                  -- button -> our overlay frame
 local function Deco(b)
   local f = deco[b]
-  if f or InCombatLockdown() then return f end   -- new overlays only out of combat
+  if f then return f end          -- a plain child frame (no secure template) may be created in combat too
   f = CreateFrame("Frame", nil, b)
   f:SetAllPoints(b); f:SetFrameLevel(b:GetFrameLevel() + 3)
   f.border = f:CreateTexture(nil, "OVERLAY")
@@ -291,9 +291,8 @@ end
 -- auras = { { name, left (seconds, math.huge when it never runs out), id }, ... }
 A.buffChecks = A.buffChecks or {}
 A.Auras = Auras
-local function ExtraBuffs()
-  local d = DB()
-  if UnitIsDeadOrGhost("player") or (IsResting() and not d.resting) or UnitOnTaxi("player") then return end
+local function ExtraBuffs()      -- also in cities and inns: that is where you light a campfire or roll out the bag
+  if UnitIsDeadOrGhost("player") or UnitOnTaxi("player") then return end
   local auras = Auras()
   for _, f in ipairs(A.buffChecks) do
     local ok, names = pcall(f, auras)
