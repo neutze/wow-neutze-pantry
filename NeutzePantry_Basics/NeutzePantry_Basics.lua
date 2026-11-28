@@ -7,6 +7,16 @@ local function pool(tag, text, conjured)
 end
 
 local function item(best, key) return best[key] and ("item:" .. best[key].id) end
+-- A macro can't be changed in combat. When your best potion runs out mid-fight, a second /use line still drinks the
+-- other potion you carry (they share one cooldown, so never both). Returns that extra line or "".
+local POTS = { hppot = true, mppot = true }
+local function backup(best, key, cond)
+  local e = POTS[key] and best[key]
+  if e and e.loId and e.loId ~= e.id then   -- the second line's "Item is not ready yet" is wiped right away
+    return "\n/use " .. (cond and ("[" .. cond .. "] ") or "") .. "item:" .. e.loId .. "\n/run UIErrorsFrame:Clear()"
+  end
+  return ""
+end
 
 BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food, drink, potions, stones", noun="item", order=70, useMax=true,
   classify = function(name, text, use, deals)
@@ -35,10 +45,11 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
       local combatKey = c.key == "hp" and { "stone", "hppot" } or { "gem", "mppot" }
       local eat = c.key == "hp" and "food" or "drink"
       local fight = item(best, combatKey[1]) or item(best, combatKey[2])
+      local extra = item(best, combatKey[1]) and "" or backup(best, combatKey[2], "combat")   -- a stone: no second line
       local rest = item(best, eat)
-      if fight and rest then return "#showtooltip\n/use [combat] " .. fight .. "; " .. rest end
+      if fight and rest then return "#showtooltip\n/use [combat] " .. fight .. "; " .. rest .. extra end
       if rest then return "#showtooltip\n/use [nocombat] " .. rest, "vial" end
-      if fight then return "#showtooltip\n/use [combat] " .. fight, eat end
+      if fight then return "#showtooltip\n/use [combat] " .. fight .. extra, eat end
       return "#showtooltip\n/use [combat] item:3371", eat
     end
     local parts = {}
@@ -51,7 +62,7 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
       add(nil, c.key)
     end
     if #parts == 0 then return nil end
-    return "#showtooltip\n/use " .. table.concat(parts, "; ")
+    return "#showtooltip\n/use " .. table.concat(parts, "; ") .. backup(best, c.key)
   end,
   cats = {
     { key="hp",      macro="NPbaHP", old="PantryHP",      label="Health (auto)", tip="Out of combat: best food. In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
