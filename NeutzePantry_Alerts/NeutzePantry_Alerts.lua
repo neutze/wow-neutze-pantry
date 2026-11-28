@@ -1,6 +1,6 @@
 -- Neutze's Alerts: reminders for Neutze's Pantry.
 --  * Buffs: a moving golden glow on your Pantry macro when Well Fed, an elixir or a flask is missing or about to run
---    out (Well Fed glows even when you have no food left, so you see it ran out).
+--    out, even when you have none left (switch each one on or off in /np).
 --  * Stock: a "keep at least" number per Pantry macro; below it the button gets a steady border and a coloured count.
 --    Red also when the macro's main food is gone and it falls back to a lesser one.
 --  * Shopping list: what you're short of, in /np and with /np shop.
@@ -256,15 +256,15 @@ local function UpdateBuffs()
     local sec
     for _, s in ipairs(BF.sections) do if s.kind == kind then sec = s end end
     local items = lastScan[kind] or {}
-    -- Well Fed glows even with no food in your bags (you still want to see it ran out); elixirs and flasks only
-    -- when you carry one, so a character that never uses them isn't reminded all the time.
-    if d.buff[kind] and sec and (kind == "food" or next(items)) then
+    -- Glows even with nothing in your bags, so you see the buff ran out. Each kind has its own switch in /np.
+    if d.buff[kind] and sec then
       local macros = {}
       for _, c in ipairs(sec.cats) do if HasMacro(c.macro) then macros[#macros + 1] = c end end
       if #macros > 0 then
         local left
         for _, a in ipairs(auras) do
           local hit = (kind == "food" and a.name == "Well Fed") or (known[kind] and (known[kind][a.id] or known[kind][a.name]))
+                      or (kind ~= "food" and a.name:find(label, 1, true))   -- "Elixir of ...", "Flask of ...", never seen in bags
           if hit then left = math.max(left or 0, a.left) end
         end
         if not left or left < limit then
