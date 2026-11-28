@@ -267,8 +267,8 @@ end
 
 local function BodyFor(sec, c, best)
   if sec.body then
-    local body = sec.body(c, best)
-    if body then return body end
+    local body, icon = sec.body(c, best)      -- icon: an empty icon the module asks for ("vial", "food", "drink")
+    if body then return body, icon end
     return "#showtooltip\n/run print(\"|cff66ccffNeutze's Pantry|r: nothing for " .. c.label .. " in your bags\")"
   end
   local b = best[c.key]
@@ -292,6 +292,12 @@ local KIND_ICON = { food = "Spell_Misc_Food", ammo = "INV_Ammo_Arrow_01", explos
                     scroll = "INV_Scroll_03", juju = "INV_Misc_Bag_08", rune = "INV_Misc_Bag_08", petfood = "Spell_Misc_Food" }
 local BASIC_ICON = { hp = "Spell_Misc_Food", food = "Spell_Misc_Food", mp = "INV_Drink_07", drink = "INV_Drink_07",
                      bandage = "INV_Misc_Bandage_15" }
+function BF.NamedIcon(name)
+  if name == "vial" then return GetItemIcon(EMPTY_VIAL) or Tex("INV_Drink_06") end
+  if name == "food" then return Tex("Spell_Misc_Food") end
+  if name == "drink" then return Tex("INV_Drink_07") end
+  return BF.ICON
+end
 function BF.IsEmptyBody(body)
   return type(body) == "string" and body:find("/run print", 1, true) ~= nil and not body:find("\n/use") and not body:find("\n/cast")
 end
@@ -381,8 +387,8 @@ function BF.Update()
     for _, c in ipairs(sec.cats or {}) do
       local idx = GetMacroIndexByName(c.macro)
       if idx and idx > 0 then
-        local body = BodyFor(sec, c, best[sec.kind])
-        local icon = BF.ICON
+        local body, wants = BodyFor(sec, c, best[sec.kind])
+        local icon = wants and BF.NamedIcon(wants) or BF.ICON
         if BF.IsEmptyBody(body) then          -- nothing left: no "?" icon, an empty one (Johannes, 2026-11-28)
           body = body:gsub("^#showtooltip[^\n]*\n", "")
           icon = BF.EmptyIcon(sec, c)

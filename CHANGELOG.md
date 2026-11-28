@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Basics: no more Hearthstone when you're out of food or drink. Health (auto) and Mana (auto) keep their healthstone / potion for combat and show it; with nothing left at all the macro shows the empty icon.
+- Basics: no more Hearthstone when you're out of food or drink. Health (auto) and Mana (auto) show what's missing: in combat with no healthstone, potion or gem, the empty vial; out of combat with no food, the Well Fed icon (no drink: the drink icon).
 - Pantry macros with nothing left no longer show the "?" icon: potions, elixirs, flasks, oils and poisons show an empty vial, weapon stones a plain stone, food the Well Fed icon, the rest the item they used last (or one that fits the module).
 - Self Buffs in combat: the client hides buffs from add-ons during a fight, and the glow used to keep the picture from before the fight, so Battle Shout kept glowing after you recast it. Now it remembers when each buff runs out, restarts the time when you cast it in combat, and follows that until the fight ends.
 - Best Buys window: only rows that fit your class and spec (no mana items for warriors and rogues, poisons only for rogues, stat food and elixirs only for your spec's stats), plus every macro you made. Explosives only show for engineers; plain food and drink don't show (potions and Well Fed food do). Each row shows the best item for you and a cheaper alternative. "Show what doesn't fit my class" shows everything.

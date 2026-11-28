@@ -26,18 +26,24 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
     end
   end,
   body = function(c, best)
+    -- No Hearthstone any more (Johannes, 2026-11-28). The auto macros say which "empty" icon fits; Core sets it as
+    -- the macro's own icon, which the button shows whenever no line of the macro applies:
+    --  * no potion / stone / gem: the food runs out of combat only, so in combat the button shows the empty vial;
+    --  * no food / drink: the potion runs in combat only, so out of combat it shows the Well Fed / drink icon;
+    --  * neither: the Well Fed / drink icon, and in combat the empty vial (an item you don't carry still shows).
+    if c.key == "hp" or c.key == "mp" then
+      local combatKey = c.key == "hp" and { "stone", "hppot" } or { "gem", "mppot" }
+      local eat = c.key == "hp" and "food" or "drink"
+      local fight = item(best, combatKey[1]) or item(best, combatKey[2])
+      local rest = item(best, eat)
+      if fight and rest then return "#showtooltip\n/use [combat] " .. fight .. "; " .. rest end
+      if rest then return "#showtooltip\n/use [nocombat] " .. rest, "vial" end
+      if fight then return "#showtooltip\n/use [combat] " .. fight, eat end
+      return "#showtooltip\n/use [combat] item:3371", eat
+    end
     local parts = {}
     local function add(cond, key) local i = item(best, key); if i then parts[#parts+1] = (cond and ("[" .. cond .. "] ") or "") .. i; return true end end
-    -- No food or drink left: no Hearthstone any more (Johannes, 2026-11-28). The macro keeps its combat item and shows
-    -- it; with nothing at all it gets the empty icon from Core.
-    local show
-    if c.key == "hp" then
-      if not add("combat", "stone") then add("combat", "hppot") end   -- healthstone first, then health potion
-      if not add(nil, "food") and parts[1] then show = parts[1]:match("item:%d+") end
-    elseif c.key == "mp" then
-      if not add("combat", "gem") then add("combat", "mppot") end     -- mana gem first, then mana potion
-      if not add(nil, "drink") and parts[1] then show = parts[1]:match("item:%d+") end
-    elseif c.key == "food" or c.key == "drink" then
+    if c.key == "food" or c.key == "drink" then
       add(nil, c.key)
     elseif c.key == "bandage" then
       local i = item(best, "bandage"); if i then return "#showtooltip\n/use [@player] " .. i end
@@ -45,7 +51,7 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
       add(nil, c.key)
     end
     if #parts == 0 then return nil end
-    return "#showtooltip" .. (show and (" " .. show) or "") .. "\n/use " .. table.concat(parts, "; ")
+    return "#showtooltip\n/use " .. table.concat(parts, "; ")
   end,
   cats = {
     { key="hp",      macro="NPbaHP", old="PantryHP",      label="Health (auto)", tip="Out of combat: best food. In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
