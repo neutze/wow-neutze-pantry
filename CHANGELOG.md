@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Best Buys window: only rows that fit your class and spec (no mana items for warriors and rogues, poisons only for rogues, stat food and elixirs only for your spec's stats), plus every macro you made. Explosives only show for engineers. Each row shows the best item for you and a cheaper alternative. "Show what doesn't fit my class" shows everything.
+- Best Buys window: only rows that fit your class and spec (no mana items for warriors and rogues, poisons only for rogues, stat food and elixirs only for your spec's stats), plus every macro you made. Explosives only show for engineers; plain food and drink don't show (potions and Well Fed food do). Each row shows the best item for you and a cheaper alternative. "Show what doesn't fit my class" shows everything.
 - Options: check boxes and radio buttons work like Blizzard's: clicking the label ticks them, and they make the options click sound.
 - Junk: one choice for plain food and drinks (no Well Fed), used for selling and for destroying: None, Low (all but the strongest food and drink) or All. New, off by default: **keep a bag slot free**. When your bags are full it destroys one junk item, the weakest plain food or drink first, else the grey stack with the lowest sell value, and says what it destroyed. If the client doesn't let add-ons destroy items, it says so once; `/np junk free` or the "Destroy one now" button does it on your click.
 - Less stutter in combat: Glow only walks your action bars again when they change (not on every rage or cooldown update) and refreshes at most five times a second, and the bag scan reads each item's tooltip once per session instead of after every loot.

@@ -52,7 +52,7 @@ B.Search = Search
 -- ---------- the rows: what fits your class and spec ----------
 -- A row shows when you made its macro, or when it fits you: no mana items for warriors and rogues, poisons only for
 -- rogues, stat food / elixirs only for the stats of your spec (the spec you picked in Neutze's Pantry), explosives
--- only for engineers.
+-- only for engineers. Plain food and drink (no Well Fed) never: only potions, Well Fed food and the rest.
 local MANA = { mp = true, drink = true, mppot = true, gem = true, mana = true, rune = true, manaoil = true, wizard = true }
 local POISON = { instant = true, deadly = true, wound = true, crippling = true, mind = true }
 local STONE = { sharp = true, sharpcrit = true, weight = true }
@@ -66,8 +66,10 @@ local function SpecStats()
   for _, k in ipairs(list) do out[k] = true end
   return out
 end
-local function Fits(c, class, stats)
+local PLAIN = { hp = true, mp = true, food = true, drink = true }   -- plain food and drink: not worth a shopping row
+local function Fits(c, class, stats, sec)
   local k = c.key
+  if sec and sec.kind == "basic" and PLAIN[k] then return false end
   if MANA[k] or k == "mp5" or k == "spi" or k == "int" then
     if class == "WARRIOR" or class == "ROGUE" then return false end
   end
@@ -109,7 +111,7 @@ local function Rows()
         local have = st and st.n or (e and e.best and API.GetItemCount(e.best.id)) or 0
         local row = { sec = sec, c = c, e = e, have = have, want = want, made = BF.HasMacro(c.macro) }
         row.short = want > 0 and have < want
-        local fits = d.all or row.made or Fits(c, class, stats)
+        local fits = d.all or Fits(c, class, stats, sec) or (row.made and not (sec.kind == "basic" and PLAIN[c.key]))
         if fits and (not d.short or row.short) then
           if not any then rows[#rows + 1] = head; any = true end
           rows[#rows + 1] = row
