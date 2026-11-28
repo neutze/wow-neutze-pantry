@@ -323,12 +323,13 @@ end
 -- Other add-ons (Self Buffs) add checks: f(auras) returns the keys that should glow: macro names,
 -- "spell:<name>" or "item:<name>" (lower case). auras = { { name, left, id }, ... }, or nil in combat (unreadable).
 A.buffChecks = A.buffChecks or {}
--- On/off switches shown on the Glow page, in two groups: "general" (everyone) and "class" (this character's class).
--- s = { label, group = "general"|"class", get(), set(on), order }. Self Buffs and Debuffs add theirs.
+-- On/off switches shown on the Glow page, in groups: "pantry" (food, elixirs, flasks, weapon buffs), "general"
+-- (sleeping bag, campfire, tracking), "race" (this character's race) and "class" (this character's class).
+-- s = { label, group, get(), set(on), order }. Self Buffs, Debuffs and Cooldowns add theirs.
 A.switches = A.switches or {}
 function A.AddSwitch(sw) A.switches[#A.switches + 1] = sw end
 for i, k in ipairs({ "food", "elixir", "flask", "weapon" }) do
-  A.AddSwitch({ label = BUFF_LABEL[k], group = "general", order = i,
+  A.AddSwitch({ label = BUFF_LABEL[k], group = "pantry", order = i,
     get = function() return DB().buff[k] end, set = function(v) DB().buff[k] = v end })
 end
 local function ExtraBuffs()      -- also in cities and inns: that is where you light a campfire or roll out the bag
@@ -408,9 +409,10 @@ SEC.custom = function(p, h)
   box:SetScript("OnEditFocusLost", apply)
   local mins = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   mins:SetPoint("LEFT", box, "RIGHT", 4, 0); mins:SetText("minutes left:")
-  -- what glows: general, then this character's class
+  -- what glows: Pantry, General, then this character's race and class
   local prev = t
-  for _, grp in ipairs({ { "general", "General" }, { "class", (UnitClass("player")) or "Class" } }) do
+  for _, grp in ipairs({ { "pantry", "Pantry" }, { "general", "General" }, { "race", (UnitRace("player")) or "Race" },
+                         { "class", (UnitClass("player")) or "Class" } }) do
     local list = {}
     for _, sw in ipairs(A.switches) do if sw.group == grp[1] then list[#list + 1] = sw end end
     table.sort(list, function(x, y) return (x.order or 50) < (y.order or 50) end)

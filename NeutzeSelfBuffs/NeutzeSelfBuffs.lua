@@ -5,7 +5,7 @@
 -- sound when it runs low or is gone (switch per buff).
 --  * Cozy Sleeping Bag (NPsbBag): only when the bag is in your bags.
 --  * Campfire (NPsbCamp): the Basic Campfire spell (Cooking) or the Basic Campfire Kit item.
---  * Battle Shout (NPsbShout, warriors): only when you know the spell.
+--  * Battle Shout (NPsbShout, warriors): only when you know the spell; glows and warns at 30 seconds left.
 --  * NPsbVictory: casts Victory Rush (warriors); glows whenever it can be used (after a killing blow, off cooldown).
 --  * NPsbHerbs, NPsbMinerals, NPsbTreasure: Find Herbs, Find Minerals, Find Treasure (dwarves). Only one tracking can
 --    be on at a time, so these glow together when none of them is on (no minutes).
@@ -22,7 +22,7 @@ local BUFFS = {
   { key = "camp",  macro = "NPsbCamp",  label = "Campfire", item = "Basic Campfire Kit", spell = "Basic Campfire", either = true,
     auras = { "campfire", "camp fire", "cozy fire" }, body = "#showtooltip\n/cast Basic Campfire",
     itemBody = "#showtooltip\n/use Basic Campfire Kit" },
-  { key = "shout", macro = "NPsbShout", label = "Battle Shout", spell = "Battle Shout", class = "WARRIOR",
+  { key = "shout", macro = "NPsbShout", label = "Battle Shout", spell = "Battle Shout", class = "WARRIOR", secs = 30,
     auras = { "battle shout" }, body = "#showtooltip\n/cast Battle Shout" },
   { key = "vrush", macro = "NPsbVictory", label = "Victory Rush", spell = "Victory Rush", class = "WARRIOR", ready = true,
     body = "#showtooltip\n/cast Victory Rush" },
@@ -146,7 +146,9 @@ local function Check(auras)
       if usable and ((start or 0) == 0 or (dur or 0) <= 1.5) then Keys(b, out) end
     elseif not b.track and not b.ready and s.on and Usable(b) then
       local left, dur = Left(b, auras)
-      local limit = (BF.Glow and BF.Glow.Threshold) and BF.Glow.Threshold(s.minutes, dur) or math.max((s.minutes or 0) * 60, 90)
+      -- minutes 0: the buff's own default (Battle Shout: 30 seconds, Johannes 2026-11-28), else the 1:30 / 5% rule
+      local limit = ((s.minutes or 0) == 0 and b.secs)
+                    or ((BF.Glow and BF.Glow.Threshold) and BF.Glow.Threshold(s.minutes, dur) or math.max((s.minutes or 0) * 60, 90))
       if not left or left < limit then
         local n = #out
         Keys(b, out)
@@ -238,7 +240,7 @@ SEC.custom = function(p, h)
     box:SetScript("OnEnterPressed", function(e) apply(e); e:ClearFocus() end)
     box:SetScript("OnEditFocusLost", apply)
     local m = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    m:SetPoint("LEFT", box, "RIGHT", 4, 0); m:SetText("minutes" .. (b.class and " (warriors)" or ""))
+    m:SetPoint("LEFT", box, "RIGHT", 4, 0); m:SetText("minutes" .. (b.secs and (" (0 = " .. b.secs .. " sec)") or "") .. (b.class and " (warriors)" or ""))
     local wcb = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
     wcb:SetSize(24, 24); wcb:SetPoint("LEFT", m, "RIGHT", 12, 0)
     if type(wcb.text) == "table" and wcb.text.SetText then wcb.text:SetText("") end

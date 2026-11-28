@@ -131,6 +131,9 @@ local function Money(c)
   return GetCoinTextureString and GetCoinTextureString(c) or (c .. "c")
 end
 local function Name(id) return (GetItemInfo(id)) or ("item " .. id) end
+B.Money, B.Name, B.Price = Money, Name, Price
+function B.LastScan() return lastScan end
+function B.Scanning() return scanning end
 
 function B.Lines()
   local lines = {}
@@ -164,7 +167,11 @@ local function PrintAll()
   for _, l in ipairs(lines) do print(l) end
 end
 
-BF.commands.best = function() P("looking at prices..."); B.Scan(PrintAll) end
+-- /np best opens the window (NeutzeBestBuys_Window.lua); /np best print writes the list to chat.
+BF.commands.best = function(rest)
+  if B.Toggle and not (rest or ""):find("print") then B.Toggle(); return end
+  P("looking at prices..."); B.Scan(PrintAll)
+end
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("MERCHANT_SHOW")
@@ -185,9 +192,13 @@ SEC.custom = function(p, h)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")
   intro:SetText("The best item you can use at your level for each Pantry macro, and the cheapest one. Prices come from "
     .. (Auctionator and "Auctionator (scan the auction house to refresh them)" or "|cffff8040vendors only (install Auctionator for auction house prices)|r")
-    .. " and from the vendors you've visited. Also /np best.")
+    .. " and from the vendors you've visited. /np best opens the shopping window, /np best print writes the list to chat.")
   local btn = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
   btn:SetSize(120, 22); btn:SetPoint("TOPLEFT", intro, "BOTTOMLEFT", 0, -8); btn:SetText("Rescan")
+  local open = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+  open:SetSize(140, 22); open:SetPoint("LEFT", btn, "RIGHT", 8, 0); open:SetText("Open the window")
+  open:SetScript("OnClick", function() if B.Show then B.Show() end end)
+  if B.OptionBoxes then B.OptionBoxes(p, open) end
   local body = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   body:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -10)
   body:SetWidth(BF.CONTENT_W()); body:SetJustifyH("LEFT")

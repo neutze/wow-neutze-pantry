@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Best Buys has a shopping window: `/np best`, the minimap button (or any LibDataBroker bar such as HidingBar) and, if you like, it opens by itself next to the auction house. One row per Pantry macro: the best item you can use at your level, the cheapest one, their prices, how many you carry against your target and what the rest costs. Click an item to search it at the auction house (Auctionator when installed), Shift-click to link it; "Search what I'm short of" searches every missing item at once. `/np best print` still writes the list to chat.
+- New add-on **Neutze's Cooldowns** (needs Glow): your class cooldowns and your race's ability glow golden when ready. Warriors: Bloodrage, Berserker Rage, Death Wish, Recklessness, Sweeping Strikes, Shield Wall, Retaliation, Last Stand (Shield Block, Intimidating and Challenging Shout off by default), Pummel and Shield Bash while your target casts, Overpower, Revenge and Execute whenever usable. Races: Shadowmeld, Stoneform, Escape Artist, Perception, Blood Fury, Will of the Forsaken, War Stomp, Berserking. By default only in combat or with an enemy targeted.
+- Glow page: the on/off boxes are grouped into **Pantry**, **General**, your **race** and your **class**.
+- Self Buffs: Battle Shout glows and warns at 30 seconds left.
 - Options pages draw on the first open: a page now waits until the options window has given it its size before it builds, and every Neutze page (also Companion, Stable, Macros, Hush) refreshes its scroll area right after it shows. Before, some pages stayed blank until you went to another page and back.
 - New add-on **Neutze's Debuffs** (warriors, needs Glow): Thunder Clap, Sunder Armor (until 5 stacks, adjustable) and Demoralizing Shout glow golden when your enemy target doesn't have them. If the client hides the target's debuffs in combat, it says so once in chat.
 - Glow page: one on/off box per glow, under **General** (Well Fed, Elixir, Flask, Weapon buff, sleeping bag, campfire, tracking) and under your **class** (for warriors: Battle Shout, Victory Rush, Thunder Clap, Sunder Armor, Demoralizing Shout). Other classes' entries don't show.

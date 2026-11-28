@@ -1,0 +1,430 @@
+-- Neutze's Best Buys, the shopping window: one row per Pantry macro with the best item you can use at your level,
+-- the cheapest one, their prices, how many you carry against your Restock target and what the rest costs.
+-- Opens with /np best, the minimap button (or any LibDataBroker display such as HidingBar) and, if you like,
+-- next to the auction house. Clicking an item searches it at the auction house (Auctionator when it's there);
+-- Shift-click puts its link in chat.
+local BF = NeutzePantry
+local B = BF and BF.BestBuys
+if not B then return end                         -- Best Buys stayed off (old Core or old folder)
+local API = BF.API
+local P = BF.Print
+local GetItemInfo = API.GetItemInfo
+local GetItemIcon = GetItemIcon or (C_Item and C_Item.GetItemIconByID) or function() return 134400 end
+
+local function DB()
+  NeutzePantryCharDB = NeutzePantryCharDB or {}
+  local d = NeutzePantryCharDB.bestbuys or {}
+  NeutzePantryCharDB.bestbuys = d
+  if d.withAH == nil then d.withAH = true end    -- open next to the auction house
+  if d.short == nil then d.short = false end     -- only rows you are short of
+  return d
+end
+local function AccountDB()
+  NeutzePantryDB = NeutzePantryDB or {}
+  local d = NeutzePantryDB.bestbuysMinimap or { angle = 200, shown = true }
+  NeutzePantryDB.bestbuysMinimap = d
+  return d
+end
+
+-- ---------- searching at the auction house ----------
+local function AHFrame()
+  if AuctionHouseFrame and AuctionHouseFrame:IsShown() then return AuctionHouseFrame end
+  if AuctionFrame and AuctionFrame:IsShown() then return AuctionFrame end
+end
+local function Search(names)
+  if #names == 0 then return end
+  if not AHFrame() then P("open the auction house to search for " .. table.concat(names, ", ") .. "."); return end
+  local api = Auctionator and Auctionator.API and Auctionator.API.v1
+  if api and api.MultiSearchExact and pcall(api.MultiSearchExact, "Neutze's Best Buys", names) then return end
+  local name = names[1]
+  local bar = AuctionHouseFrame and AuctionHouseFrame:IsShown() and AuctionHouseFrame.SearchBar
+  if bar and bar.SearchBox then
+    bar.SearchBox:SetText(name)
+    if bar.StartSearch then pcall(bar.StartSearch, bar) end
+  elseif BrowseName then
+    BrowseName:SetText(name)
+    if AuctionFrameBrowse_Search then pcall(AuctionFrameBrowse_Search) end
+  end
+end
+B.Search = Search
+
+-- ---------- the rows: every macro of every Pantry module you have ----------
+local function Rows()
+  local rows, d = {}, DB()
+  for _, sec in ipairs(BF.sections) do
+    if sec.kind and sec.cats then
+      local r = B.results[sec] or {}
+      local head = { head = sec.page or sec.title }
+      local any = false
+      for _, c in ipairs(sec.cats) do
+        local e = r[c.key] or r[BF.STOCK_KEY[c.key] or ""]
+        local want = BF.Target(sec, c)
+        local st = BF.stock[c.macro]
+        local have = st and st.n or (e and e.best and API.GetItemCount(e.best.id)) or 0
+        local row = { sec = sec, c = c, e = e, have = have, want = want, made = BF.HasMacro(c.macro) }
+        row.short = want > 0 and have < want
+        if not d.short or row.short then
+          if not any then rows[#rows + 1] = head; any = true end
+          rows[#rows + 1] = row
+        end
+      end
+    end
+  end
+  return rows
+end
+
+-- ---------- the window ----------
+local W = 720
+local COLS = { macro = 160, best = 215, cheap = 200, have = 60 }   -- the rest: "to buy"
+local frame, content, rowFrames, status, shortBox, ahBox = nil, nil, {}, nil, nil, nil
+local autoOpened = false
+local Refresh
+
+local function Quality(id)
+  local q = select(3, GetItemInfo(id))
+  local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+  return c and c.hex or "|cffffffff"
+end
+
+local function ItemCell(parent, width)
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(width, 20)
+  b.icon = b:CreateTexture(nil, "ARTWORK")
+  b.icon:SetSize(18, 18); b.icon:SetPoint("LEFT", 0, 0)
+  b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  b.text:SetPoint("LEFT", b.icon, "RIGHT", 4, 0); b.text:SetPoint("RIGHT", b, "RIGHT", -2, 0)
+  b.text:SetJustifyH("LEFT"); b.text:SetWordWrap(false)
+  b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+  b:RegisterForClicks("LeftButtonUp")
+  b:SetScript("OnEnter", function(self)
+    if not self.id then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    if GameTooltip.SetItemByID then GameTooltip:SetItemByID(self.id) else GameTooltip:SetHyperlink("item:" .. self.id) end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("Price: " .. B.Money(self.price) .. (self.src and (" (" .. self.src .. ")") or ""), 1, 1, 1)
+    GameTooltip:AddLine("Click: search it at the auction house. Shift-click: link it in chat.", .7, .7, .7, true)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", GameTooltip_Hide)
+  b:SetScript("OnClick", function(self)
+    if not self.id then return end
+    if IsShiftKeyDown() then
+      local link = select(2, GetItemInfo(self.id))
+      if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+      return
+    end
+    Search({ (GetItemInfo(self.id)) or ("item:" .. self.id) })
+  end)
+  return b
+end
+
+local function SetItem(cell, e)
+  cell.id, cell.price, cell.src = e and e.id, e and e.price, e and e.src
+  if not e then cell.icon:SetTexture(nil); cell.text:SetText("|cff808080nothing found|r"); cell:EnableMouse(false); return end
+  cell:EnableMouse(true)
+  cell.icon:SetTexture(GetItemIcon(e.id) or 134400)
+  local price = e.price and B.Money(e.price) or "|cff808080no price|r"
+  local src = e.src == "vendor" and " |cff80c0ffvendor|r" or ""
+  cell.text:SetText(Quality(e.id) .. B.Name(e.id) .. "|r  " .. price .. src)
+end
+
+local function RowFrame(i)
+  local f = rowFrames[i]
+  if f then return f end
+  f = CreateFrame("Frame", nil, content)
+  f:SetSize(W - 50, 22)
+  f:SetPoint("TOPLEFT", content, "TOPLEFT", 4, -(i - 1) * 22)
+  f.bg = f:CreateTexture(nil, "BACKGROUND"); f.bg:SetAllPoints(); f.bg:SetColorTexture(1, 1, 1, 0.04)
+  f.head = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  f.head:SetPoint("LEFT", 2, -2)
+  f.macro = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  f.macro:SetPoint("LEFT", 6, 0); f.macro:SetWidth(COLS.macro - 8); f.macro:SetJustifyH("LEFT"); f.macro:SetWordWrap(false)
+  f.best = ItemCell(f, COLS.best - 6); f.best:SetPoint("LEFT", COLS.macro, 0)
+  f.cheap = ItemCell(f, COLS.cheap - 6); f.cheap:SetPoint("LEFT", COLS.macro + COLS.best, 0)
+  f.have = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  f.have:SetPoint("LEFT", COLS.macro + COLS.best + COLS.cheap, 0); f.have:SetWidth(COLS.have); f.have:SetJustifyH("CENTER")
+  f.buy = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  f.buy:SetPoint("LEFT", f.have, "RIGHT", 4, 0); f.buy:SetPoint("RIGHT", f, "RIGHT", -2, 0); f.buy:SetJustifyH("LEFT")
+  f.buy:SetWordWrap(false)
+  rowFrames[i] = f
+  return f
+end
+
+local function ShowRow(f, row, odd)
+  local isHead = row.head ~= nil
+  f.head:SetShown(isHead)
+  for _, k in ipairs({ "macro", "best", "cheap", "have", "buy" }) do f[k]:SetShown(not isHead) end
+  f.bg:SetShown(not isHead and odd)
+  if isHead then f.head:SetText(row.head); return end
+  local c, e = row.c, row.e
+  f.macro:SetText((row.made and "|cffffffff" or "|cff909090") .. c.label .. "|r |cff707070" .. c.macro .. "|r")
+  SetItem(f.best, e and e.best)
+  SetItem(f.cheap, e and e.cheap and e.best and e.cheap.id ~= e.best.id and e.cheap or nil)
+  if e and e.best and not (e.cheap and e.cheap.id ~= e.best.id) then f.cheap.text:SetText("|cff808080same|r") end
+  if row.want > 0 then
+    f.have:SetText((row.short and (row.have == 0 and "|cffff4040" or "|cffffb040") or "|cff40ff40") .. row.have .. " / " .. row.want .. "|r")
+  else
+    f.have:SetText("|cff909090" .. row.have .. "|r")
+  end
+  local n = row.short and (row.want - row.have) or 0
+  local price = e and e.best and e.best.price
+  if n > 0 then f.buy:SetText(n .. (price and (" = " .. B.Money(n * price)) or ""))
+  else f.buy:SetText("") end
+end
+
+Refresh = function()
+  if not (frame and frame:IsShown()) then return end
+  local rows = Rows()
+  local shown, total, missing = 0, 0, 0
+  for i, row in ipairs(rows) do
+    local f = RowFrame(i)
+    ShowRow(f, row, i % 2 == 0)
+    f:Show()
+    shown = i
+    if row.short and row.e and row.e.best then
+      missing = missing + 1
+      if row.e.best.price then total = total + (row.want - row.have) * row.e.best.price end
+    end
+  end
+  for i = shown + 1, #rowFrames do rowFrames[i]:Hide() end
+  content:SetHeight(math.max(1, shown * 22))
+  if frame.scroll.UpdateScrollChildRect then frame.scroll:UpdateScrollChildRect() end
+  local src = Auctionator and "Auctionator + vendors" or "vendors only (install Auctionator for auction prices)"
+  if B.Scanning() then status:SetText("Looking at prices...")
+  elseif not BF.HasPantry() then status:SetText("Install Neutze's Pantry: Best Buys lists the best items for its macros.")
+  elseif shown == 0 then status:SetText(DB().short and "You have everything you set a target for." or "Nothing found yet: open the auction house with Auctionator, or visit a vendor.")
+  else status:SetText(string.format("Level %d, prices: %s.%s", UnitLevel("player"), src,
+    missing > 0 and ("  Short of " .. missing .. (total > 0 and (", about " .. B.Money(total)) or "") .. ".") or "  You have everything you set a target for."))
+  end
+end
+B.Refresh = Refresh
+
+local function Rescan() B.Scan(Refresh); Refresh() end
+
+local function SavePos()
+  if autoOpened then return end                  -- next to the auction house: don't keep that spot
+  local point, _, rel, x, y = frame:GetPoint(1)
+  DB().pos = { point, rel, x, y }
+end
+local function PlaceSaved()
+  frame:ClearAllPoints()
+  local p = DB().pos
+  if p then frame:SetPoint(p[1], UIParent, p[2], p[3], p[4]) else frame:SetPoint("CENTER", UIParent, "CENTER", 0, 40) end
+end
+
+local function Check(parent, label, get, set)
+  local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+  cb:SetSize(24, 24)
+  local t = cb.text or cb.Text
+  if not t then t = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); t:SetPoint("LEFT", cb, "RIGHT", 2, 0) end
+  t:SetFontObject("GameFontHighlightSmall"); t:SetText(label)
+  cb.label = t
+  cb:SetChecked(get())
+  cb:SetScript("OnClick", function(self) set(self:GetChecked() and true or false) end)
+  return cb
+end
+
+local function Header(parent, text, x)
+  local h = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  h:SetPoint("TOPLEFT", x, 0); h:SetText(text)
+  return h
+end
+
+local function Build()
+  local ok, f = pcall(CreateFrame, "Frame", "NeutzeBestBuysFrame", UIParent, "BasicFrameTemplateWithInset")
+  if not ok then
+    f = CreateFrame("Frame", "NeutzeBestBuysFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    if f.SetBackdrop then
+      f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+                      tile = true, tileSize = 32, edgeSize = 32, insets = { left = 11, right = 12, top = 12, bottom = 11 } })
+    end
+    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT", -4, -4)
+  end
+  frame = f
+  f:SetSize(W, 480)
+  f:SetFrameStrata("HIGH")
+  f:SetToplevel(true)
+  f:SetClampedToScreen(true)
+  f:SetMovable(true); f:EnableMouse(true)
+  f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", function(self) self:StartMoving() end)
+  f:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); autoOpened = false; SavePos() end)
+  tinsert(UISpecialFrames, "NeutzeBestBuysFrame")   -- Escape closes it
+  f:Hide()
+
+  local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  if f.TitleBg then title:SetPoint("CENTER", f.TitleBg, "CENTER", 0, 0) else title:SetPoint("TOP", 0, -14) end
+  title:SetText("Neutze's Best Buys")
+
+  local rescan = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  rescan:SetSize(90, 22); rescan:SetPoint("TOPLEFT", 12, -30); rescan:SetText("Rescan")
+  rescan:SetScript("OnClick", Rescan)
+  local all = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  all:SetSize(150, 22); all:SetPoint("LEFT", rescan, "RIGHT", 6, 0); all:SetText("Search what I'm short of")
+  all:SetScript("OnClick", function()
+    local names, seen = {}, {}
+    for _, row in ipairs(Rows()) do
+      local e = row.short and row.e and row.e.best
+      local n = e and e.src ~= "vendor" and GetItemInfo(e.id)
+      if n and not seen[n] then seen[n] = true; names[#names + 1] = n end
+    end
+    if #names == 0 then P("nothing to search: you're short of nothing the auction house sells.") else Search(names) end
+  end)
+  all:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    GameTooltip:AddLine("Searches the best item of every row you're short of at the auction house (Auctionator shows them all in one list).", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  all:SetScript("OnLeave", GameTooltip_Hide)
+  shortBox = Check(f, "Only what I'm short of", function() return DB().short end, function(v) DB().short = v; Refresh() end)
+  shortBox:SetPoint("LEFT", all, "RIGHT", 10, 0)
+  ahBox = Check(f, "Open with the auction house", function() return DB().withAH end, function(v) DB().withAH = v end)
+  ahBox:SetPoint("LEFT", shortBox.label, "RIGHT", 10, 0)
+
+  status = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  status:SetPoint("TOPLEFT", rescan, "BOTTOMLEFT", 2, -8); status:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+  status:SetJustifyH("LEFT")
+
+  local head = CreateFrame("Frame", nil, f)
+  head:SetPoint("TOPLEFT", status, "BOTTOMLEFT", 2, -8); head:SetSize(W - 40, 14)
+  Header(head, "Macro", 4)
+  Header(head, "Best at your level", COLS.macro + 4)
+  Header(head, "Cheapest", COLS.macro + COLS.best + 4)
+  Header(head, "Have / target", COLS.macro + COLS.best + COLS.cheap - 4)
+  Header(head, "To buy", COLS.macro + COLS.best + COLS.cheap + COLS.have + 8)
+
+  local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", head, "BOTTOMLEFT", -2, -4)
+  scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -30, 12)
+  content = CreateFrame("Frame", nil, scroll)
+  content:SetSize(W - 50, 1)
+  scroll:SetScrollChild(content)
+  f.scroll = scroll
+
+  f:SetScript("OnShow", function()
+    shortBox:SetChecked(DB().short); ahBox:SetChecked(DB().withAH)
+    if not B.LastScan() then Rescan() else Refresh() end
+  end)
+  f:SetScript("OnHide", function() autoOpened = false end)
+end
+
+function B.Show()
+  if not frame then Build() end
+  if not frame:IsShown() then PlaceSaved() end
+  frame:Show()
+end
+function B.Toggle()
+  if frame and frame:IsShown() then frame:Hide() else autoOpened = false; B.Show() end
+end
+
+-- ---------- next to the auction house ----------
+local function OpenWithAH()
+  if not DB().withAH or not BF.HasPantry() then return end
+  local ah = AHFrame()
+  if not frame then Build() end
+  if frame:IsShown() and not autoOpened then return end   -- you opened it yourself: leave it where it is
+  autoOpened = true
+  frame:ClearAllPoints()
+  if ah then frame:SetPoint("TOPLEFT", ah, "TOPRIGHT", 6, 0) else PlaceSaved() end
+  frame:Show()
+  C_Timer.After(2, function() if frame:IsShown() then Rescan() end end)   -- Auctionator has fresh prices by then
+end
+
+-- ---------- minimap button and LibDataBroker launcher ----------
+local function Tooltip(tt)
+  tt:AddLine("Neutze's Best Buys")
+  tt:AddLine("Click: the best and cheapest item for every Pantry macro.", 1, 1, 1, true)
+  tt:AddLine("Right-click: settings.", .7, .7, .7)
+end
+local function OnClick(_, button)
+  if button == "RightButton" then BF.Open() else B.Toggle() end
+end
+
+local mini
+local function PlaceMini()
+  local a = math.rad(AccountDB().angle or 200)
+  local r = (Minimap:GetWidth() / 2) + 6
+  mini:ClearAllPoints()
+  mini:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
+end
+local function MinimapButton()
+  if mini or not Minimap then return end
+  mini = CreateFrame("Button", "NeutzeBestBuysMinimapButton", Minimap)
+  mini:SetSize(31, 31); mini:SetFrameStrata("MEDIUM"); mini:SetFrameLevel(8)
+  mini:RegisterForClicks("LeftButtonUp", "RightButtonUp"); mini:RegisterForDrag("LeftButton")
+  mini:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  local bg = mini:CreateTexture(nil, "BACKGROUND"); bg:SetSize(20, 20); bg:SetPoint("CENTER")
+  bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+  local icon = mini:CreateTexture(nil, "ARTWORK"); icon:SetSize(18, 18); icon:SetPoint("CENTER")
+  icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_02")
+  local border = mini:CreateTexture(nil, "OVERLAY"); border:SetSize(53, 53); border:SetPoint("TOPLEFT")
+  border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  mini:SetScript("OnClick", OnClick)
+  mini:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_LEFT"); Tooltip(GameTooltip); GameTooltip:Show() end)
+  mini:SetScript("OnLeave", GameTooltip_Hide)
+  mini:SetScript("OnDragStart", function(self)
+    self:SetScript("OnUpdate", function()
+      local mx, my = Minimap:GetCenter()
+      local s = Minimap:GetEffectiveScale()
+      local cx, cy = GetCursorPosition()
+      AccountDB().angle = math.deg(math.atan2(cy / s - my, cx / s - mx))
+      PlaceMini()
+    end)
+  end)
+  mini:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+  PlaceMini()
+end
+
+local dbicon
+local function SetMinimapShown(on)
+  AccountDB().shown = on
+  if dbicon then
+    AccountDB().hide = not on
+    if on then dbicon:Show("NeutzeBestBuys") else dbicon:Hide("NeutzeBestBuys") end
+    return
+  end
+  if on then MinimapButton() end
+  if mini then mini:SetShown(on) end
+end
+
+local function SetupLaunchers()
+  local ldb = LibStub and LibStub("LibDataBroker-1.1", true)
+  local obj = ldb and ldb:NewDataObject("Neutze's Best Buys", {
+    type = "launcher", label = "Best Buys", icon = "Interface\\Icons\\INV_Misc_Coin_02",
+    OnClick = OnClick, OnTooltipShow = Tooltip,
+  })
+  dbicon = obj and LibStub("LibDBIcon-1.0", true)
+  if dbicon then
+    local a = AccountDB(); a.hide = not a.shown
+    pcall(dbicon.Register, dbicon, "NeutzeBestBuys", obj, a)
+  elseif AccountDB().shown then
+    MinimapButton()
+  end
+end
+
+-- The Best Buys options page shows these two boxes too.
+function B.OptionBoxes(p, anchor)
+  local m = Check(p, "Minimap button", function() return AccountDB().shown end, SetMinimapShown)
+  m:SetPoint("LEFT", anchor, "RIGHT", 12, 0)
+  local a = Check(p, "Open with the auction house", function() return DB().withAH end, function(v) DB().withAH = v end)
+  a:SetPoint("LEFT", m.label, "RIGHT", 10, 0)
+end
+
+-- ---------- events ----------
+local ev = CreateFrame("Frame")
+for _, e in ipairs({ "PLAYER_LOGIN", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED" }) do
+  pcall(ev.RegisterEvent, ev, e)
+end
+local pending = false
+local function Soon()
+  if pending then return end
+  pending = true
+  C_Timer.After(0.5, function() pending = false; Refresh() end)
+end
+ev:SetScript("OnEvent", function(_, e)
+  if e == "PLAYER_LOGIN" then SetupLaunchers()
+  elseif e == "AUCTION_HOUSE_SHOW" then C_Timer.After(0.1, OpenWithAH)
+  elseif e == "AUCTION_HOUSE_CLOSED" then if frame and autoOpened then frame:Hide() end
+  else Soon() end
+end)
