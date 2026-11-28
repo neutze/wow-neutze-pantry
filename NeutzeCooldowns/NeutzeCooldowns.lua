@@ -82,19 +82,30 @@ local function Ready(s)
   return false
 end
 
+-- Your race's abilities glow whenever they are ready (Shadowmeld can't even be used in a fight), class cooldowns
+-- only when "when" allows it.
 local function Check()
   local d, keys = DB(), {}
   nextReady = nil
   if UnitIsDeadOrGhost("player") or UnitOnTaxi("player") then return keys end
-  if d.when == "combat" and not UnitAffectingCombat("player") then return keys end
-  if d.when == "fight" and not Fighting() then return keys end
+  local fight = d.when == "always" or (d.when == "combat" and UnitAffectingCombat("player")) or (d.when == "fight" and Fighting())
   for _, s in ipairs(mine) do
-    if On(s) and Known(s.spell) then
+    if (fight or s.group == "race") and On(s) and Known(s.spell) then
       local ok, ready = pcall(Ready, s)          -- the client may hide cooldowns from add-ons: then just no glow
       if ok and ready and (s.kind ~= "interrupt" or TargetCasts()) then keys[#keys + 1] = "spell:" .. s.spell:lower() end
     end
   end
   return keys
+end
+-- /np cooldowns: what the game tells about each spell, to see why one doesn't glow.
+BF.commands.cooldowns = function()
+  for _, s in ipairs(mine) do
+    local name, _, _, _, _, _, id = GetSpellInfo(s.spell)
+    local okU, usable = pcall(IsUsableSpell, s.spell)
+    local okC, start, dur = pcall(GetSpellCooldown, s.spell)
+    print(string.format("  %s: %s, known %s, usable %s, cooldown %s, switch %s", s.spell, name and ("id " .. tostring(id)) or "|cffff5555not found|r",
+      tostring(Known(s.spell)), okU and tostring(usable) or "hidden", okC and string.format("%.0f/%.0f", start or 0, dur or 0) or "hidden", On(s) and "on" or "off"))
+  end
 end
 table.insert(G.buffChecks, Check)
 
@@ -141,7 +152,7 @@ SEC.custom = function(p, h)
   local intro = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")
-  intro:SetText("Your class cooldowns and your race's ability glow golden on your bar when they are ready. Interrupts (Pummel, Shield Bash) only while your target casts. Switch single spells on or off on the Glow page, under Race and Class. Glow:")
+  intro:SetText("Your class cooldowns and your race's abilities glow golden on your bar when they are ready (race abilities always, class cooldowns as set below). Interrupts (Pummel, Shield Bash) only while your target casts. Switch single spells on or off on the Glow page, under Race and Class. /np cooldowns shows what the game says about each. Class cooldowns glow:")
   local boxes, prev = {}, intro
   for i, w in ipairs(WHEN) do
     local cb = CreateFrame("CheckButton", nil, p, "UIRadioButtonTemplate")
