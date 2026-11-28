@@ -5,6 +5,7 @@
 --    Red also when the macro's main food is gone and it falls back to a lesser one.
 --  * Shopping list: what you're short of, in /np and with /np shop.
 --  * Vendor restock: keeps N stacks of the best drink, food and ammunition the vendor sells (hold Shift to skip).
+-- Weapon buffs (stones, oils, poisons) keep at least 1 by default, so an empty one turns red.
 -- Everything is per character (NeutzePantryCharDB.alerts).
 local BF = NeutzePantry
 local A = {}
@@ -14,7 +15,7 @@ local P = BF.Print
 -- ---------- settings ----------
 local DEFAULT_TARGET = {           -- by section kind, then by category key; 0 = no stock alert
   basic  = { hp=20, mp=20, food=20, drink=20, hppot=5, mppot=5, stone=1, gem=1, bandage=10 },
-  food   = 10, elixir = 5, flask = 2, ammo = 200, petfood = 10, scroll = 0, rune = 0, juju = 0, protection = 0, weapon = 0,
+  food   = 10, elixir = 5, flask = 2, ammo = 200, petfood = 10, scroll = 0, rune = 0, juju = 0, protection = 0, weapon = 1,
 }
 local function DB()
   NeutzePantryCharDB = NeutzePantryCharDB or {}
@@ -165,7 +166,7 @@ local function UpdateStock(scan)
           d.last[c.macro] = e.id
         else
           local used = MacroItem(c.macro)
-          if c.key == "any" and used then
+          if (c.key == "any" or c.key == "auto") and used then   -- Well Fed "Best", weapon "Auto"
             -- "Best for my spec": its main food is the one it ate before. When that is gone and it falls back to
             -- another food, the button turns red until you have the main food again, or a full target of the new one.
             local main = d.last[c.macro]
