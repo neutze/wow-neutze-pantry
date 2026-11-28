@@ -17,6 +17,7 @@ local function DB()
   NeutzePantryCharDB.bestbuys = d
   if d.withAH == nil then d.withAH = true end    -- open next to the auction house
   if d.short == nil then d.short = false end     -- only rows you are short of
+  if d.all == nil then d.all = false end         -- also rows that don't fit your class and spec
   return d
 end
 local function AccountDB()
@@ -48,9 +49,37 @@ local function Search(names)
 end
 B.Search = Search
 
--- ---------- the rows: every macro of every Pantry module you have ----------
+-- ---------- the rows: what fits your class and spec ----------
+-- A row shows when you made its macro, or when it fits you: no mana items for warriors and rogues, poisons only for
+-- rogues, stat food / elixirs only for the stats of your spec (the spec you picked in Neutze's Pantry).
+local MANA = { mp = true, drink = true, mppot = true, gem = true, mana = true, rune = true, manaoil = true, wizard = true }
+local POISON = { instant = true, deadly = true, wound = true, crippling = true, mind = true }
+local STONE = { sharp = true, sharpcrit = true, weight = true }
+local STAT = {}
+for _, k in ipairs(BF.ALL or {}) do STAT[k] = true end
+local function SpecStats()
+  local name, out = BF.SpecName and BF.SpecName(), {}
+  local list
+  for _, s in ipairs(BF.Specs and BF.Specs() or {}) do if s[1] == name then list = s[2] end end
+  if not list then list = {}; for i, k in ipairs(BF.Priority()) do if i <= 5 then list[#list + 1] = k end end end
+  for _, k in ipairs(list) do out[k] = true end
+  return out
+end
+local function Fits(c, class, stats)
+  local k = c.key
+  if MANA[k] or k == "mp5" or k == "spi" or k == "int" then
+    if class == "WARRIOR" or class == "ROGUE" then return false end
+  end
+  if POISON[k] then return class == "ROGUE" end
+  if STONE[k] and (class == "MAGE" or class == "PRIEST" or class == "WARLOCK") then return false end
+  if STAT[k] then return stats[k] or false end
+  return true
+end
+
 local function Rows()
   local rows, d = {}, DB()
+  local _, class = UnitClass("player")
+  local stats = SpecStats()
   for _, sec in ipairs(BF.sections) do
     if sec.kind and sec.cats then
       local r = B.results[sec] or {}
@@ -63,7 +92,8 @@ local function Rows()
         local have = st and st.n or (e and e.best and API.GetItemCount(e.best.id)) or 0
         local row = { sec = sec, c = c, e = e, have = have, want = want, made = BF.HasMacro(c.macro) }
         row.short = want > 0 and have < want
-        if not d.short or row.short then
+        local fits = d.all or row.made or Fits(c, class, stats)
+        if fits and (not d.short or row.short) then
           if not any then rows[#rows + 1] = head; any = true end
           rows[#rows + 1] = row
         end
@@ -76,7 +106,7 @@ end
 -- ---------- the window ----------
 local W, ROW = 730, 24
 local COLS = { macro = 160, best = 215, cheap = 200, have = 60 }   -- the rest: "to buy"
-local frame, content, rowFrames, status, shortBox, ahBox = nil, nil, {}, nil, nil, nil
+local frame, content, rowFrames, status, shortBox, ahBox, allBox = nil, nil, {}, nil, nil, nil, nil
 local autoOpened = false
 local Refresh
 
@@ -300,14 +330,16 @@ local function Build()
     shortBox:SetPoint("TOPLEFT", status, "BOTTOMLEFT", -4, -4)
   end
   ahBox:SetPoint("LEFT", shortBox.label, "RIGHT", 16, 0)
+  allBox = Check(f, "Show what doesn't fit my class", function() return DB().all end, function(v) DB().all = v; Refresh() end)
+  allBox:SetPoint("LEFT", ahBox.label, "RIGHT", 16, 0)
 
   local head = CreateFrame("Frame", nil, list)
   if inset then head:SetPoint("TOPLEFT", inset, "TOPLEFT", 6, -6)
   else head:SetPoint("TOPLEFT", shortBox, "BOTTOMLEFT", 4, -8) end
   head:SetSize(W - 40, 14)
   Header(head, "Macro", 4)
-  Header(head, "Best at your level", COLS.macro + 4)
-  Header(head, "Cheapest", COLS.macro + COLS.best + 4)
+  Header(head, "Best for you", COLS.macro + 4)
+  Header(head, "Cheaper alternative", COLS.macro + COLS.best + 4)
   Header(head, "Have / target", COLS.macro + COLS.best + COLS.cheap - 4)
   Header(head, "To buy", COLS.macro + COLS.best + COLS.cheap + COLS.have + 8)
   local rule = list:CreateTexture(nil, "ARTWORK")
@@ -351,7 +383,7 @@ local function Build()
 
   f:SetScript("OnShow", function()
     if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.IG_CHARACTER_INFO_OPEN) end
-    shortBox:SetChecked(DB().short); ahBox:SetChecked(DB().withAH)
+    shortBox:SetChecked(DB().short); ahBox:SetChecked(DB().withAH); allBox:SetChecked(DB().all)
     if not B.LastScan() then Rescan() else Refresh() end
   end)
   f:SetScript("OnHide", function()
