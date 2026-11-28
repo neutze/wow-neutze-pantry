@@ -19,6 +19,7 @@ move-folders:
   Neutze/NeutzePantry_Alerts: NeutzePantry_Alerts
   Neutze/NeutzePantry_Repair: NeutzePantry_Repair
   Neutze/NeutzePantry_BestBuys: NeutzePantry_BestBuys
+  Neutze/NeutzePantry_SelfBuffs: NeutzePantry_SelfBuffs
 
 ignore:
   - README.md

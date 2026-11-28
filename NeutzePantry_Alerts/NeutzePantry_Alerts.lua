@@ -287,7 +287,23 @@ local function UpdateBuffs()
   end
 end
 
-local function Refresh() UpdateBuffs(); Paint() end
+-- Other modules (Self Buffs) add buff checks: f(auras) returns the macro names that should glow.
+-- auras = { { name, left (seconds, math.huge when it never runs out), id }, ... }
+A.buffChecks = A.buffChecks or {}
+A.Auras = Auras
+local function ExtraBuffs()
+  local d = DB()
+  if UnitIsDeadOrGhost("player") or (IsResting() and not d.resting) or UnitOnTaxi("player") then return end
+  local auras = Auras()
+  for _, f in ipairs(A.buffChecks) do
+    local ok, names = pcall(f, auras)
+    for _, m in ipairs(ok and names or {}) do
+      if HasMacro(m) then state[m] = state[m] or {}; state[m].buff = true end
+    end
+  end
+end
+
+local function Refresh() UpdateBuffs(); ExtraBuffs(); Paint() end
 A.Refresh = Refresh
 
 table.insert(BF.onUpdate, function(scan)

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New module **Self Buffs**: macros for the Cozy Sleeping Bag (NPsbBag), Battle Shout (NPsbShout) and Find Herbs / Find Minerals / Find Treasure (NPsbHerbs, NPsbMinerals, NPsbTreasure). With Alerts they glow golden when the buff is missing or has under 15 minutes left (set per buff), and the tracking buttons when no tracking is on. Shared by all characters; a character without the bag, spell or race never glows.
 - New module **Best Buys**: for every Pantry macro, the best item you can use at your level and the cheapest one, with prices from Auctionator (auction house) and from the vendors you've visited. Page Best Buys in /np, or `/np best`.
 - Options: two categories. **Neutze's Pantry** keeps the consumable modules; the quality-of-life add-ons (Companion, Stable, Macros, Hush, Repair) are under **Neutze QoL**.
 - New module **Repair** (under Neutze QoL): repairs all your gear when you open a vendor that can repair. Who pays, per character: guild bank first, then your money (default); your money first, then the guild bank; only your money; only the guild bank. Hold Shift to skip. The guild bank pays only where the client supports guild bank repairs, your rank allows it and today's limit covers the bill.
