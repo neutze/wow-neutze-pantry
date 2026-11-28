@@ -33,10 +33,25 @@ local function FreeOldKey()
   print(PREFIX .. "freed " .. table.concat(keys, ", ") .. " (it ran the old cursorfix macro). The fix now runs by itself.")
 end
 
+-- The two old macros ("Cursor" set the key, "cursorfix" did the fix) are deleted once, out of combat
+-- (Johannes, 2026-11-28: "clean up the macros then"). Their text is backed up.
+local function DeleteOldMacros()
+  if InCombatLockdown() then return end
+  local gone = {}
+  for _, name in ipairs({ "cursorfix", "Cursor" }) do
+    local i = GetMacroIndexByName(name)
+    while i and i > 0 do
+      DeleteMacro(i); gone[#gone + 1] = name
+      i = GetMacroIndexByName(name)
+    end
+  end
+  if #gone > 0 then print(PREFIX .. "deleted the old macros " .. table.concat(gone, ", ") .. ".") end
+end
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:SetScript("OnEvent", function()
-  C_Timer.After(2, FreeOldKey)
+  C_Timer.After(2, function() FreeOldKey(); DeleteOldMacros() end)
   if DB().auto then C_Timer.After(0.5, NeutzeCursor_Fix) end
 end)
 
