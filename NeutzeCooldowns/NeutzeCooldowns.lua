@@ -1,4 +1,4 @@
--- Neutze's Cooldowns: with Neutze's Glow, your class cooldowns and your race's ability glow golden on your bar (the
+-- Neutze's Cooldowns (warriors, hunters, shamans and every race): with Neutze's Glow, your class cooldowns and your race's ability glow golden on your bar (the
 -- spell itself or a macro of yours that shows it) when they are ready: learned, off cooldown, and usable (enough
 -- rage, the right stance). Interrupts glow only while your target casts; Overpower, Revenge and Execute whenever
 -- the game lets you use them. By default only in combat or with an enemy targeted, so the bar isn't lit all day.
@@ -18,6 +18,16 @@ local CLASS = {
     { spell = "Shield Block", off = true }, { spell = "Intimidating Shout", off = true }, { spell = "Challenging Shout", off = true },
     { spell = "Pummel", kind = "interrupt" }, { spell = "Shield Bash", kind = "interrupt" },
     { spell = "Overpower", kind = "reactive" }, { spell = "Revenge", kind = "reactive" }, { spell = "Execute", kind = "reactive" },
+  },
+  HUNTER = {
+    { spell = "Rapid Fire" }, { spell = "Bestial Wrath" }, { spell = "Intimidation" }, { spell = "Aimed Shot" },
+    { spell = "Scatter Shot" }, { spell = "Deterrence" }, { spell = "Feign Death", off = true }, { spell = "Disengage", off = true },
+    { spell = "Mongoose Bite", kind = "reactive" }, { spell = "Counterattack", kind = "reactive" },
+  },
+  SHAMAN = {
+    { spell = "Elemental Mastery" }, { spell = "Nature's Swiftness" }, { spell = "Stormstrike" }, { spell = "Mana Tide Totem" },
+    { spell = "Grounding Totem", off = true },
+    { spell = "Earth Shock", kind = "interrupt" },
   },
 }
 local RACE = {   -- by the race's file name (UnitRace 2nd value)
@@ -152,7 +162,7 @@ SEC.custom = function(p, h)
   local intro = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")
-  intro:SetText("Your class cooldowns and your race's abilities glow golden on your bar when they are ready (race abilities always, class cooldowns as set below). Interrupts (Pummel, Shield Bash) only while your target casts. Switch single spells on or off on the Glow page, under Race and Class. /np cooldowns shows what the game says about each. Class cooldowns glow:")
+  intro:SetText("Your class cooldowns and your race's abilities glow golden on your bar when they are ready (race abilities always, class cooldowns as set below). Interrupts (Pummel, Shield Bash, Earth Shock) only while your target casts. Switch single spells on or off on the Glow page, under Race and Class. /np cooldowns shows what the game says about each. Class cooldowns glow:")
   local boxes, prev = {}, intro
   for i, w in ipairs(WHEN) do
     local cb = CreateFrame("CheckButton", nil, p, "UIRadioButtonTemplate")
