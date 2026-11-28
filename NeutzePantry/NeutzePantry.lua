@@ -473,8 +473,10 @@ local function MacroItem(name)
   local i = GetMacroIndexByName(name)
   if not i or i == 0 then return end
   local _, _, body = GetMacroInfo(i)
-  local id = body and tonumber(body:match("item:(%d+)[^\n]*$"))
-  if id ~= 6948 then return id end      -- the Hearthstone fallback of the Basics means: nothing left
+  -- The first item the macro uses, on any line. Before, only an item on the LAST line counted, so the weapon
+  -- macro (its last line is "/click StaticPopup1Button1") was red with 15 stones in the bags (Johannes, 2026-11-28).
+  local id = body and tonumber(body:match("item:(%d+)"))
+  if id ~= 6948 and id ~= 3371 then return id end   -- Hearthstone (old Basics fallback), Empty Vial: nothing left
 end
 
 function BF.UpdateStock(scan)
