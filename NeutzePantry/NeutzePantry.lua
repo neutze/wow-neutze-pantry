@@ -160,6 +160,24 @@ local function Match(sec, part, name, id, best, count)
   end
 end
 
+-- Any item by ID (cached or not, it needn't be in your bags): its tooltip text, and which section and categories it
+-- falls in. Returns nil while the game hasn't loaded the item yet. Used by Best Buys.
+function BF.ItemText(id)
+  tip:ClearLines(); tip:SetOwner(WorldFrame, "ANCHOR_NONE"); tip:SetHyperlink("item:" .. id)
+  return ReadTip()
+end
+function BF.Classify(id)
+  local name, text = BF.ItemText(id)
+  if not name or name == "" or Ignored(id) then return end
+  local p = text:find("use:", 1, true)
+  local use = p and text:sub(p) or ""
+  local deals = BF.has(use, "inflict", "damage to", "deals ")
+  for _, sec in ipairs(BF.sections) do
+    local part = sec.kind and sec.classify and sec.classify(name, text, use, deals)
+    if part then local t = {}; Match(sec, part, name, id, t, 1); return sec, t, text end
+  end
+end
+
 function BF.Scan()
   local best = {}
   for _, sec in ipairs(BF.sections) do if sec.kind then best[sec.kind] = {} end end

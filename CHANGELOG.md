@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New module **Best Buys**: for every Pantry macro, the best item you can use at your level and the cheapest one, with prices from Auctionator (auction house) and from the vendors you've visited. Page Best Buys in /np, or `/np best`.
 - Options: two categories. **Neutze's Pantry** keeps the consumable modules; the quality-of-life add-ons (Companion, Stable, Macros, Hush, Repair) are under **Neutze QoL**.
 - New module **Repair** (under Neutze QoL): repairs all your gear when you open a vendor that can repair. Who pays, per character: guild bank first, then your money (default); your money first, then the guild bank; only your money; only the guild bank. Hold Shift to skip. The guild bank pays only where the client supports guild bank repairs, your rank allows it and today's limit covers the bill.
 - Alerts: when Well Fed, an elixir or a flask runs out, its macro gets the game's moving golden glow (it used to be a pulsing border), also when you have none left. The Well Fed, Elixir and Flask switches in /np > Alerts turn each one off.

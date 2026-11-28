@@ -18,6 +18,7 @@ move-folders:
   Neutze/NeutzePantry_PetFood: NeutzePantry_PetFood
   Neutze/NeutzePantry_Alerts: NeutzePantry_Alerts
   Neutze/NeutzePantry_Repair: NeutzePantry_Repair
+  Neutze/NeutzePantry_BestBuys: NeutzePantry_BestBuys
 
 ignore:
   - README.md
