@@ -220,6 +220,16 @@ function BF.Classify(id)
   end
 end
 
+-- Reading a tooltip is the slow part of a bag scan, and the bags are scanned after every loot or purchase. The text
+-- of an item doesn't change, so it is read once per item ID per session.
+local textCache = {}
+local function CachedText(id, bag, slot)
+  local c = textCache[id]
+  if c then return c[1], c[2] end
+  local name, text = TooltipText(bag, slot)
+  if name ~= "" and text ~= "" then textCache[id] = { name, text } end
+  return name, text
+end
 function BF.Scan()
   local best = {}
   for _, sec in ipairs(BF.sections) do if sec.kind then best[sec.kind] = {} end end
@@ -227,7 +237,7 @@ function BF.Scan()
     for slot = 1, (GetNumSlots(bag) or 0) do
       local id = GetItemID(bag, slot)
       if id and not Ignored(id) then
-        local name, text = TooltipText(bag, slot)
+        local name, text = CachedText(id, bag, slot)
         local p = text:find("use:", 1, true)
         local use = p and text:sub(p) or ""
         local deals = BF.has(use, "inflict", "damage to", "deals ")

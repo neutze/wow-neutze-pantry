@@ -250,6 +250,7 @@ local function HasWeapon()
   return classID == 2
 end
 
+local knownSpells                    -- Learn's answer, renewed only when the bags change
 local remindAt, remindWhy = {}, {}   -- kind -> time and reason ("missing"/"expiring") of the last chat reminder
 local lastScan = {}
 local lastBuff = {}                  -- keys lit by the consumable glows at the last aura read
@@ -301,7 +302,7 @@ local function UpdateBuffs(items)
   end
   wipe(lastBuff)
   if away or (IsResting() and not d.resting) then return end
-  local known = Learn(lastScan)
+  local known = knownSpells or Learn(lastScan)
   for kind, label in pairs(BUFF_SECTIONS) do
     -- Glows even with nothing in your bags, so you see the buff ran out. Each kind has its own switch.
     if d.buff[kind] and not d.off[kind] then
@@ -341,33 +342,51 @@ local function ExtraBuffs()      -- also in cities and inns: that is where you l
   end
 end
 
-local function Refresh()
+-- Refreshing is cheap now, so other add-ons may ask often: the bars are only walked again when they changed
+-- (barsDirty), and refreshes are merged to at most five a second. In combat, rage and cooldown events can fire many
+-- times a second; before, every one of them walked every bar button and made the game stutter.
+local barMap, barItems, barsDirty = {}, {}, true
+local function RefreshNow()
   wipe(state)
-  local map, items = Scan()
-  Stock(items)
-  UpdateBuffs(items)
+  if barsDirty then barMap, barItems = Scan(); barsDirty = false end
+  Stock(barItems)
+  UpdateBuffs(barItems)
   ExtraBuffs()
-  Paint(map)
+  Paint(barMap)
+end
+local queued, lastRun = false, 0
+local function Refresh()
+  if queued then return end
+  queued = true
+  local wait = math.max(0.05, 0.2 - (GetTime() - lastRun))
+  C_Timer.After(wait, function() queued = false; lastRun = GetTime(); RefreshNow() end)
 end
 A.Refresh = Refresh
+function A.BarsChanged() barsDirty = true; Refresh() end
 
-table.insert(BF.onUpdate, function(scan) lastScan = scan; Refresh() end)
+table.insert(BF.onUpdate, function(scan) lastScan = scan; knownSpells = Learn(scan); barsDirty = true; Refresh() end)
 
 -- ---------- events ----------
+local BAR_EVENTS = { ACTIONBAR_SLOT_CHANGED = true, ACTIONBAR_PAGE_CHANGED = true, UPDATE_BONUS_ACTIONBAR = true,
+                     UPDATE_SHAPESHIFT_FORM = true, UPDATE_MACROS = true, SKILL_LINES_CHANGED = true,
+                     PLAYER_REGEN_ENABLED = true, PLAYER_REGEN_DISABLED = true }
 local ev = CreateFrame("Frame")
-for _, e in ipairs({ "UNIT_AURA", "PLAYER_REGEN_ENABLED", "PLAYER_UPDATE_RESTING", "ACTIONBAR_SLOT_CHANGED",
+for _, e in ipairs({ "UNIT_AURA", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "PLAYER_UPDATE_RESTING", "ACTIONBAR_SLOT_CHANGED",
                      "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR", "UPDATE_SHAPESHIFT_FORM", "UNIT_INVENTORY_CHANGED",
                      "PLAYER_DEAD", "PLAYER_UNGHOST", "UPDATE_MACROS", "SKILL_LINES_CHANGED" }) do
   pcall(ev.RegisterEvent, ev, e)
 end
-local queued = false
 ev:SetScript("OnEvent", function(_, e, unit)
   if (e == "UNIT_AURA" or e == "UNIT_INVENTORY_CHANGED") and unit ~= "player" then return end
-  if queued then return end
-  queued = true
-  C_Timer.After(0.5, function() queued = false; Refresh() end)
+  if BAR_EVENTS[e] then barsDirty = true end
+  Refresh()
 end)
-C_Timer.NewTicker(10, Refresh)   -- buffs tick down without events
+local ticks = 0
+C_Timer.NewTicker(10, function()   -- buffs tick down without events; once a minute also look at the bars again
+  ticks = ticks + 1
+  if ticks % 6 == 0 then barsDirty = true end
+  Refresh()
+end)
 
 -- ---------- options page ----------
 local function Check(parent, anchor, x, y, text, get, set)

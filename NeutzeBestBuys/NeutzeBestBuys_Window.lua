@@ -74,7 +74,7 @@ local function Rows()
 end
 
 -- ---------- the window ----------
-local W = 720
+local W, ROW = 730, 24
 local COLS = { macro = 160, best = 215, cheap = 200, have = 60 }   -- the rest: "to buy"
 local frame, content, rowFrames, status, shortBox, ahBox = nil, nil, {}, nil, nil, nil
 local autoOpened = false
@@ -90,11 +90,15 @@ local function ItemCell(parent, width)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(width, 20)
   b.icon = b:CreateTexture(nil, "ARTWORK")
-  b.icon:SetSize(18, 18); b.icon:SetPoint("LEFT", 0, 0)
+  b.icon:SetSize(20, 20); b.icon:SetPoint("LEFT", 1, 0)
+  b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  b.border = b:CreateTexture(nil, "OVERLAY")         -- the quality frame bag items have
+  b.border:SetTexture("Interface\\Common\\WhiteIconFrame"); b.border:SetAllPoints(b.icon)
   b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   b.text:SetPoint("LEFT", b.icon, "RIGHT", 4, 0); b.text:SetPoint("RIGHT", b, "RIGHT", -2, 0)
   b.text:SetJustifyH("LEFT"); b.text:SetWordWrap(false)
   b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+  local hl = b:GetHighlightTexture(); if hl then hl:SetAlpha(0.6) end
   b:RegisterForClicks("LeftButtonUp")
   b:SetScript("OnEnter", function(self)
     if not self.id then return end
@@ -120,9 +124,12 @@ end
 
 local function SetItem(cell, e)
   cell.id, cell.price, cell.src = e and e.id, e and e.price, e and e.src
-  if not e then cell.icon:SetTexture(nil); cell.text:SetText("|cff808080nothing found|r"); cell:EnableMouse(false); return end
+  if not e then cell.icon:SetTexture(nil); cell.border:Hide(); cell.text:SetText("|cff808080nothing found|r"); cell:EnableMouse(false); return end
   cell:EnableMouse(true)
   cell.icon:SetTexture(GetItemIcon(e.id) or 134400)
+  local q = select(3, GetItemInfo(e.id))
+  local qc = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+  if qc and q >= 2 then cell.border:SetVertexColor(qc.r, qc.g, qc.b); cell.border:Show() else cell.border:Hide() end
   local price = e.price and B.Money(e.price) or "|cff808080no price|r"
   local src = e.src == "vendor" and " |cff80c0ffvendor|r" or ""
   cell.text:SetText(Quality(e.id) .. B.Name(e.id) .. "|r  " .. price .. src)
@@ -132,11 +139,14 @@ local function RowFrame(i)
   local f = rowFrames[i]
   if f then return f end
   f = CreateFrame("Frame", nil, content)
-  f:SetSize(W - 50, 22)
-  f:SetPoint("TOPLEFT", content, "TOPLEFT", 4, -(i - 1) * 22)
+  f:SetSize(W - 50, ROW)
+  f:SetPoint("TOPLEFT", content, "TOPLEFT", 4, -(i - 1) * ROW)
   f.bg = f:CreateTexture(nil, "BACKGROUND"); f.bg:SetAllPoints(); f.bg:SetColorTexture(1, 1, 1, 0.04)
   f.head = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  f.head:SetPoint("LEFT", 2, -2)
+  f.head:SetPoint("LEFT", 2, -3)
+  f.line = f:CreateTexture(nil, "ARTWORK")            -- a thin gold rule under each module, like the quest log
+  f.line:SetColorTexture(1, .82, 0, .25); f.line:SetHeight(1)
+  f.line:SetPoint("BOTTOMLEFT", 0, 2); f.line:SetPoint("BOTTOMRIGHT", 0, 2)
   f.macro = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   f.macro:SetPoint("LEFT", 6, 0); f.macro:SetWidth(COLS.macro - 8); f.macro:SetJustifyH("LEFT"); f.macro:SetWordWrap(false)
   f.best = ItemCell(f, COLS.best - 6); f.best:SetPoint("LEFT", COLS.macro, 0)
@@ -152,7 +162,7 @@ end
 
 local function ShowRow(f, row, odd)
   local isHead = row.head ~= nil
-  f.head:SetShown(isHead)
+  f.head:SetShown(isHead); f.line:SetShown(isHead)
   for _, k in ipairs({ "macro", "best", "cheap", "have", "buy" }) do f[k]:SetShown(not isHead) end
   f.bg:SetShown(not isHead and odd)
   if isHead then f.head:SetText(row.head); return end
@@ -187,15 +197,17 @@ Refresh = function()
     end
   end
   for i = shown + 1, #rowFrames do rowFrames[i]:Hide() end
-  content:SetHeight(math.max(1, shown * 22))
+  content:SetHeight(math.max(1, shown * ROW))
   if frame.scroll.UpdateScrollChildRect then frame.scroll:UpdateScrollChildRect() end
-  local src = Auctionator and "Auctionator + vendors" or "vendors only (install Auctionator for auction prices)"
-  if B.Scanning() then status:SetText("Looking at prices...")
-  elseif not BF.HasPantry() then status:SetText("Install Neutze's Pantry: Best Buys lists the best items for its macros.")
-  elseif shown == 0 then status:SetText(DB().short and "You have everything you set a target for." or "Nothing found yet: open the auction house with Auctionator, or visit a vendor.")
-  else status:SetText(string.format("Level %d, prices: %s.%s", UnitLevel("player"), src,
-    missing > 0 and ("  Short of " .. missing .. (total > 0 and (", about " .. B.Money(total)) or "") .. ".") or "  You have everything you set a target for."))
-  end
+  local src = Auctionator and "Prices from Auctionator and the vendors you've visited." or "|cffff8040Vendor prices only: install Auctionator for auction house prices.|r"
+  status:SetText(string.format("Level %d.  %s", UnitLevel("player"), src))
+  local t
+  if B.Scanning() then t = "Looking at prices..."
+  elseif not BF.HasPantry() then t = "Install Neutze's Pantry: Best Buys lists the best items for its macros."
+  elseif shown == 0 then t = DB().short and "You have everything you set a target for." or "Nothing found yet: open the auction house with Auctionator, or visit a vendor."
+  elseif missing > 0 then t = "Short of " .. missing .. (total > 0 and (":  |cffffffff" .. B.Money(total) .. "|r") or "")
+  else t = "You have everything you set a target for." end
+  frame.total:SetText(t)
 end
 B.Refresh = Refresh
 
@@ -230,8 +242,11 @@ local function Header(parent, text, x)
   return h
 end
 
+-- Blizzard's own window: the portrait frame (like the bags, the quest log or the auction house), an inset list and
+-- the buttons along the bottom. Older clients without it get the plain dialog frame.
 local function Build()
-  local ok, f = pcall(CreateFrame, "Frame", "NeutzeBestBuysFrame", UIParent, "BasicFrameTemplateWithInset")
+  local ok, f = pcall(CreateFrame, "Frame", "NeutzeBestBuysFrame", UIParent, "ButtonFrameTemplate")
+  if not ok then ok, f = pcall(CreateFrame, "Frame", "NeutzeBestBuysFrame", UIParent, "BasicFrameTemplateWithInset") end
   if not ok then
     f = CreateFrame("Frame", "NeutzeBestBuysFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
     if f.SetBackdrop then
@@ -242,7 +257,7 @@ local function Build()
     close:SetPoint("TOPRIGHT", -4, -4)
   end
   frame = f
-  f:SetSize(W, 480)
+  f:SetSize(W, 500)
   f:SetFrameStrata("HIGH")
   f:SetToplevel(true)
   f:SetClampedToScreen(true)
@@ -253,15 +268,63 @@ local function Build()
   tinsert(UISpecialFrames, "NeutzeBestBuysFrame")   -- Escape closes it
   f:Hide()
 
-  local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  if f.TitleBg then title:SetPoint("CENTER", f.TitleBg, "CENTER", 0, 0) else title:SetPoint("TOP", 0, -14) end
-  title:SetText("Neutze's Best Buys")
+  local ICONPATH = "Interface\\Icons\\INV_Misc_Coin_02"
+  if f.SetTitle then f:SetTitle("Neutze's Best Buys")
+  else
+    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    if f.TitleBg then title:SetPoint("CENTER", f.TitleBg, "CENTER", 0, 0) else title:SetPoint("TOP", 0, -14) end
+    title:SetText("Neutze's Best Buys")
+  end
+  local portrait = f.PortraitContainer and f.PortraitContainer.portrait or f.portrait
+  local hasPortrait = portrait ~= nil
+  if f.SetPortraitToAsset then pcall(f.SetPortraitToAsset, f, ICONPATH)
+  elseif portrait then
+    if SetPortraitToTexture then pcall(SetPortraitToTexture, portrait, ICONPATH) else portrait:SetTexture(ICONPATH) end
+  end
+  local inset = f.Inset
+  local left = hasPortrait and 64 or 12
 
-  local rescan = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-  rescan:SetSize(90, 22); rescan:SetPoint("TOPLEFT", 12, -30); rescan:SetText("Rescan")
-  rescan:SetScript("OnClick", Rescan)
+  -- top: what the prices come from, and the two boxes
+  status = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  status:SetPoint("TOPLEFT", left, -32); status:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+  status:SetJustifyH("LEFT"); status:SetWordWrap(false)
+  shortBox = Check(f, "Only what I'm short of", function() return DB().short end, function(v) DB().short = v; Refresh() end)
+  ahBox = Check(f, "Open with the auction house", function() return DB().withAH end, function(v) DB().withAH = v end)
+
+  -- the list, in the inset
+  local list = inset or f
+  if inset then
+    shortBox:SetPoint("BOTTOMLEFT", inset, "TOPLEFT", left - 8, 0)
+  else
+    shortBox:SetPoint("TOPLEFT", status, "BOTTOMLEFT", -4, -4)
+  end
+  ahBox:SetPoint("LEFT", shortBox.label, "RIGHT", 16, 0)
+
+  local head = CreateFrame("Frame", nil, list)
+  if inset then head:SetPoint("TOPLEFT", inset, "TOPLEFT", 6, -6)
+  else head:SetPoint("TOPLEFT", shortBox, "BOTTOMLEFT", 4, -8) end
+  head:SetSize(W - 40, 14)
+  Header(head, "Macro", 4)
+  Header(head, "Best at your level", COLS.macro + 4)
+  Header(head, "Cheapest", COLS.macro + COLS.best + 4)
+  Header(head, "Have / target", COLS.macro + COLS.best + COLS.cheap - 4)
+  Header(head, "To buy", COLS.macro + COLS.best + COLS.cheap + COLS.have + 8)
+  local rule = list:CreateTexture(nil, "ARTWORK")
+  rule:SetColorTexture(1, 1, 1, .12); rule:SetHeight(1)
+  rule:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -3); rule:SetPoint("RIGHT", list, "RIGHT", -8, 0)
+
+  local scroll = CreateFrame("ScrollFrame", nil, list, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", head, "BOTTOMLEFT", -2, -6)
+  if inset then scroll:SetPoint("BOTTOMRIGHT", inset, "BOTTOMRIGHT", -26, 4)
+  else scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -30, 40) end
+  content = CreateFrame("Frame", nil, scroll)
+  content:SetSize(W - 50, 1)
+  scroll:SetScrollChild(content)
+  f.scroll = scroll
+
+  -- bottom: the buttons, right-aligned like Blizzard's windows
   local all = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-  all:SetSize(150, 22); all:SetPoint("LEFT", rescan, "RIGHT", 6, 0); all:SetText("Search what I'm short of")
+  all:SetSize(180, 22); all:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -6, 4); all:SetText("Search what I'm short of")
   all:SetScript("OnClick", function()
     local names, seen = {}, {}
     for _, row in ipairs(Rows()) do
@@ -272,41 +335,28 @@ local function Build()
     if #names == 0 then P("nothing to search: you're short of nothing the auction house sells.") else Search(names) end
   end)
   all:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-    GameTooltip:AddLine("Searches the best item of every row you're short of at the auction house (Auctionator shows them all in one list).", 1, 1, 1, true)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine("Search what I'm short of")
+    GameTooltip:AddLine("Searches the best item of every row you're short of at the auction house (Auctionator lists them all at once).", 1, 1, 1, true)
     GameTooltip:Show()
   end)
   all:SetScript("OnLeave", GameTooltip_Hide)
-  shortBox = Check(f, "Only what I'm short of", function() return DB().short end, function(v) DB().short = v; Refresh() end)
-  shortBox:SetPoint("LEFT", all, "RIGHT", 10, 0)
-  ahBox = Check(f, "Open with the auction house", function() return DB().withAH end, function(v) DB().withAH = v end)
-  ahBox:SetPoint("LEFT", shortBox.label, "RIGHT", 10, 0)
-
-  status = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  status:SetPoint("TOPLEFT", rescan, "BOTTOMLEFT", 2, -8); status:SetPoint("RIGHT", f, "RIGHT", -16, 0)
-  status:SetJustifyH("LEFT")
-
-  local head = CreateFrame("Frame", nil, f)
-  head:SetPoint("TOPLEFT", status, "BOTTOMLEFT", 2, -8); head:SetSize(W - 40, 14)
-  Header(head, "Macro", 4)
-  Header(head, "Best at your level", COLS.macro + 4)
-  Header(head, "Cheapest", COLS.macro + COLS.best + 4)
-  Header(head, "Have / target", COLS.macro + COLS.best + COLS.cheap - 4)
-  Header(head, "To buy", COLS.macro + COLS.best + COLS.cheap + COLS.have + 8)
-
-  local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
-  scroll:SetPoint("TOPLEFT", head, "BOTTOMLEFT", -2, -4)
-  scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -30, 12)
-  content = CreateFrame("Frame", nil, scroll)
-  content:SetSize(W - 50, 1)
-  scroll:SetScrollChild(content)
-  f.scroll = scroll
+  local rescan = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  rescan:SetSize(100, 22); rescan:SetPoint("RIGHT", all, "LEFT", -2, 0); rescan:SetText("Rescan")
+  rescan:SetScript("OnClick", Rescan)
+  f.total = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  f.total:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 14, 9); f.total:SetPoint("RIGHT", rescan, "LEFT", -8, 0)
+  f.total:SetJustifyH("LEFT")
 
   f:SetScript("OnShow", function()
+    if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.IG_CHARACTER_INFO_OPEN) end
     shortBox:SetChecked(DB().short); ahBox:SetChecked(DB().withAH)
     if not B.LastScan() then Rescan() else Refresh() end
   end)
-  f:SetScript("OnHide", function() autoOpened = false end)
+  f:SetScript("OnHide", function()
+    if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.IG_CHARACTER_INFO_CLOSE) end
+    autoOpened = false
+  end)
 end
 
 function B.Show()
