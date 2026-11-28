@@ -21,9 +21,22 @@ function NeutzeCursor_Fix()
   C_Timer.After(0, function() MouselookStop() end)
 end
 
+-- The old way was a "cursorfix" macro on a key (P). This add-on replaces it, so that key is freed once: only while it
+-- still runs that macro, never a key you bound to something else (Johannes, 2026-11-28).
+local function FreeOldKey()
+  if InCombatLockdown() or not GetBindingKey then return end
+  local keys = { GetBindingKey("MACRO cursorfix") }
+  if #keys == 0 then return end
+  for _, k in ipairs(keys) do SetBinding(k) end
+  local set = GetCurrentBindingSet and GetCurrentBindingSet() or 1
+  SaveBindings(set)
+  print(PREFIX .. "freed " .. table.concat(keys, ", ") .. " (it ran the old cursorfix macro). The fix now runs by itself.")
+end
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:SetScript("OnEvent", function()
+  C_Timer.After(2, FreeOldKey)
   if DB().auto then C_Timer.After(0.5, NeutzeCursor_Fix) end
 end)
 
