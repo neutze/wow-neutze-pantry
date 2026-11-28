@@ -28,26 +28,28 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
   body = function(c, best)
     local parts = {}
     local function add(cond, key) local i = item(best, key); if i then parts[#parts+1] = (cond and ("[" .. cond .. "] ") or "") .. i; return true end end
-    local HEARTH = "item:6948"   -- like Buffet: no food/drink left -> Hearthstone
+    -- No food or drink left: no Hearthstone any more (Johannes, 2026-11-28). The macro keeps its combat item and shows
+    -- it; with nothing at all it gets the empty icon from Core.
+    local show
     if c.key == "hp" then
       if not add("combat", "stone") then add("combat", "hppot") end   -- healthstone first, then health potion
-      if not add(nil, "food") then parts[#parts+1] = HEARTH end
+      if not add(nil, "food") and parts[1] then show = parts[1]:match("item:%d+") end
     elseif c.key == "mp" then
       if not add("combat", "gem") then add("combat", "mppot") end     -- mana gem first, then mana potion
-      if not add(nil, "drink") then parts[#parts+1] = HEARTH end
+      if not add(nil, "drink") and parts[1] then show = parts[1]:match("item:%d+") end
     elseif c.key == "food" or c.key == "drink" then
-      if not add(nil, c.key) then parts[#parts+1] = HEARTH end
+      add(nil, c.key)
     elseif c.key == "bandage" then
       local i = item(best, "bandage"); if i then return "#showtooltip\n/use [@player] " .. i end
     else
       add(nil, c.key)
     end
     if #parts == 0 then return nil end
-    return "#showtooltip\n/use " .. table.concat(parts, "; ")
+    return "#showtooltip" .. (show and (" " .. show) or "") .. "\n/use " .. table.concat(parts, "; ")
   end,
   cats = {
-    { key="hp",      macro="NPbaHP", old="PantryHP",      label="Health (auto)", tip="Out of combat: best food (Hearthstone if none). In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
-    { key="mp",      macro="NPbaMP", old="PantryMP",      label="Mana (auto)", tip="Out of combat: best drink (Hearthstone if none). In combat: mana gem, else best mana potion.",   words={"pool:mp-never"} },
+    { key="hp",      macro="NPbaHP", old="PantryHP",      label="Health (auto)", tip="Out of combat: best food. In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
+    { key="mp",      macro="NPbaMP", old="PantryMP",      label="Mana (auto)", tip="Out of combat: best drink. In combat: mana gem, else best mana potion.",   words={"pool:mp-never"} },
     { key="food",    macro="NPbaFood", old="PantryFood",    label="Food only",          words={"pool:food"} },
     { key="drink",   macro="NPbaDrink", old="PantryDrink",   label="Drink only",         words={"pool:drink"} },
     { key="hppot",   macro="NPbaHPPot", old="PantryHPPot",   label="Health potion",      words={"pool:hppot"} },
