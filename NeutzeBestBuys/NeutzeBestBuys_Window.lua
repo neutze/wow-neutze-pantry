@@ -51,7 +51,8 @@ B.Search = Search
 
 -- ---------- the rows: what fits your class and spec ----------
 -- A row shows when you made its macro, or when it fits you: no mana items for warriors and rogues, poisons only for
--- rogues, stat food / elixirs only for the stats of your spec (the spec you picked in Neutze's Pantry).
+-- rogues, stat food / elixirs only for the stats of your spec (the spec you picked in Neutze's Pantry), explosives
+-- only for engineers.
 local MANA = { mp = true, drink = true, mppot = true, gem = true, mana = true, rune = true, manaoil = true, wizard = true }
 local POISON = { instant = true, deadly = true, wound = true, crippling = true, mind = true }
 local STONE = { sharp = true, sharpcrit = true, weight = true }
@@ -76,12 +77,28 @@ local function Fits(c, class, stats)
   return true
 end
 
+-- Engineering: explosives only show for engineers (Johannes, 2026-11-28).
+local function HasProfession(name)
+  if GetProfessions and GetProfessionInfo then
+    for _, i in ipairs({ GetProfessions() }) do
+      if i and GetProfessionInfo(i) == name then return true end
+    end
+  end
+  if GetNumSkillLines and GetSkillLineInfo then
+    for i = 1, GetNumSkillLines() do
+      if GetSkillLineInfo(i) == name then return true end
+    end
+  end
+  return false
+end
+local NEEDS = { explosive = "Engineering" }
+
 local function Rows()
   local rows, d = {}, DB()
   local _, class = UnitClass("player")
   local stats = SpecStats()
   for _, sec in ipairs(BF.sections) do
-    if sec.kind and sec.cats then
+    if sec.kind and sec.cats and (d.all or not NEEDS[sec.kind] or HasProfession(NEEDS[sec.kind])) then
       local r = B.results[sec] or {}
       local head = { head = sec.page or sec.title }
       local any = false
