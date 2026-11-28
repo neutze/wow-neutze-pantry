@@ -1,6 +1,7 @@
 -- Weapon buffs: sharpening stones, weightstones, oils and rogue poisons.
 -- Each macro uses the item, then puts it on your main hand (left-click) or off hand (right-click).
 local BF = NeutzePantry
+local GetItemInfo = BF.API.GetItemInfo
 
 -- name -> tag, most specific first. "max" = rank by the biggest number in the text (poisons), else the first one.
 local KINDS = {

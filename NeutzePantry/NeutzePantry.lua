@@ -4,6 +4,26 @@
 -- Each section is a group of macro buttons; each macro always uses the strongest matching item in your bags.
 NeutzePantry = NeutzePantry or {}
 local BF = NeutzePantry
+
+-- The Forever client is built on a newer client that dropped many old globals (GetItemInfo, GetItemCount,
+-- GetItemInfoInstant, UnitBuff, GetSpellInfo, ...) in favour of C_Item / C_Spell / C_UnitAuras. Every module
+-- takes these from BF.API, which uses the old global where it exists and the C_ version otherwise.
+local API = {}
+BF.API = API
+API.GetItemInfo = GetItemInfo or (C_Item and C_Item.GetItemInfo) or function() end
+API.GetItemCount = GetItemCount or (C_Item and C_Item.GetItemCount) or function() return 0 end
+API.GetItemSpell = GetItemSpell or (C_Item and C_Item.GetItemSpell) or function() end
+API.GetSpellInfo = GetSpellInfo or function(s)
+  local i = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(s)
+  if i then return i.name, nil, i.iconID, i.castTime, i.minRange, i.maxRange, i.spellID end
+end
+API.GetSpellCooldown = GetSpellCooldown or function(s)
+  local c = C_Spell and C_Spell.GetSpellCooldown and C_Spell.GetSpellCooldown(s)
+  if c then return c.startTime, c.duration, c.isEnabled end
+end
+API.IsUsableSpell = IsUsableSpell or (C_Spell and C_Spell.IsSpellUsable) or function() end
+API.GetSpellTexture = GetSpellTexture or (C_Spell and C_Spell.GetSpellTexture) or function() end
+local GetItemInfo = API.GetItemInfo
 BF.sections = {}
 BF.ICON = 134400        -- the empty "?" macro icon: with #showtooltip the button shows the item itself
 BF.SP_WORDS   = {"spell damage", "damage done by", "magical spells", "spell power"}
@@ -638,7 +658,17 @@ SlashCmdList.NEUTZEPANTRY = function(msg)
   BF.Open()
 end
 
+local openAfterCombat
 function BF.Open()
+  if InCombatLockdown() then                     -- the settings window is protected in combat
+    if not openAfterCombat then
+      openAfterCombat = CreateFrame("Frame")
+      openAfterCombat:SetScript("OnEvent", function(self) self:UnregisterEvent("PLAYER_REGEN_ENABLED"); BF.Open() end)
+    end
+    openAfterCombat:RegisterEvent("PLAYER_REGEN_ENABLED")
+    BF.Print("opens when you leave combat.")
+    return
+  end
   if category and Settings and Settings.OpenToCategory then Settings.OpenToCategory(category:GetID())
   elseif InterfaceOptionsFrame_OpenToCategory then InterfaceOptionsFrame_OpenToCategory(panel); InterfaceOptionsFrame_OpenToCategory(panel) end
 end

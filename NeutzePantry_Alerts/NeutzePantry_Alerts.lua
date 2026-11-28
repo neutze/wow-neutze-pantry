@@ -8,6 +8,7 @@
 -- Weapon buffs (stones, oils, poisons) keep at least 1 by default, so an empty one turns red.
 -- Everything is per character (NeutzePantryCharDB.alerts).
 local BF = NeutzePantry
+local GetItemInfo, GetItemCount = BF.API.GetItemInfo, BF.API.GetItemCount
 local A = {}
 BF.Alerts = A
 local P = BF.Print
@@ -207,6 +208,8 @@ end
 
 -- ---------- buffs ----------
 local BUFF_SECTIONS = { food = "Well Fed", elixir = "Elixir", flask = "Flask" }
+-- In combat the client hides aura data from add-ons ("secret" values, an error when touched), so auras are read
+-- out of combat only; ReadAuras returns nil when they can't be read and the glows keep their last state.
 local function Auras()
   local list = {}
   for i = 1, 40 do
@@ -245,12 +248,24 @@ end
 local remindAt, remindWhy = {}, {}   -- kind -> time and reason ("missing"/"expiring") of the last chat reminder
 local lastScan = {}
 
+local function ReadAuras()
+  if InCombatLockdown() then return nil end
+  local ok, list = pcall(Auras)
+  return ok and list or nil
+end
+
+local lastBuff = {}                 -- macro -> true: the consumable glows of the last aura read
 local function UpdateBuffs()
   local d = DB()
+  local auras = ReadAuras()
   for k in pairs(state) do state[k].buff = nil end
+  if not auras then                 -- in combat: keep what we knew
+    for m in pairs(lastBuff) do state[m] = state[m] or {}; state[m].buff = true end
+    return
+  end
+  wipe(lastBuff)
   if UnitIsDeadOrGhost("player") or (IsResting() and not d.resting) or UnitOnTaxi("player") then return end
   local known = Learn(lastScan)
-  local auras = Auras()
   local limit = (d.minutes or 2) * 60
   for kind, label in pairs(BUFF_SECTIONS) do
     local sec
@@ -270,9 +285,9 @@ local function UpdateBuffs()
         if not left or left < limit then
           local lit = false
           for _, c in ipairs(macros) do
-            if items[STOCK_KEY[c.key] or c.key] or c.key == "any" then state[c.macro] = state[c.macro] or {}; state[c.macro].buff = true; lit = true end
+            if items[STOCK_KEY[c.key] or c.key] or c.key == "any" then state[c.macro] = state[c.macro] or {}; state[c.macro].buff = true; lastBuff[c.macro] = true; lit = true end
           end
-          if not lit then for _, c in ipairs(macros) do state[c.macro] = state[c.macro] or {}; state[c.macro].buff = true end end
+          if not lit then for _, c in ipairs(macros) do state[c.macro] = state[c.macro] or {}; state[c.macro].buff = true; lastBuff[c.macro] = true end end
           local why = left and "expiring" or "missing"
           if not InCombatLockdown() and (why ~= remindWhy[kind] or (GetTime() - (remindAt[kind] or -9999)) > 600) then
             remindAt[kind], remindWhy[kind] = GetTime(), why
@@ -288,12 +303,12 @@ local function UpdateBuffs()
 end
 
 -- Other modules (Self Buffs) add buff checks: f(auras) returns the macro names that should glow.
--- auras = { { name, left (seconds, math.huge when it never runs out), id }, ... }
+-- auras = { { name, left (seconds, math.huge when it never runs out), id }, ... }, or nil in combat (unreadable)
 A.buffChecks = A.buffChecks or {}
-A.Auras = Auras
+A.Auras = ReadAuras
 local function ExtraBuffs()      -- also in cities and inns: that is where you light a campfire or roll out the bag
   if UnitIsDeadOrGhost("player") or UnitOnTaxi("player") then return end
-  local auras = Auras()
+  local auras = ReadAuras()        -- nil in combat: each check keeps its last answer for aura-based buttons
   for _, f in ipairs(A.buffChecks) do
     local ok, names = pcall(f, auras)
     for _, m in ipairs(ok and names or {}) do

@@ -5,6 +5,7 @@
 -- price when a vendor sells it (the lower one wins). Without Auctionator only vendor items and your bags count.
 -- /np best prints the list; the Best Buys page in /np shows it with a Rescan button.
 local BF = NeutzePantry
+local GetItemInfo = BF.API.GetItemInfo
 local P = BF.Print
 local B = {}
 BF.BestBuys = B

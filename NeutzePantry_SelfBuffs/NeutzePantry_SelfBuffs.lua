@@ -7,6 +7,9 @@
 --  * NPsbHerbs, NPsbMinerals, NPsbTreasure: Find Herbs, Find Minerals, Find Treasure (dwarves). Only one tracking can
 --    be on at a time, so these glow together when none of them is on (no minutes).
 local BF = NeutzePantry
+local A_ = BF.API
+local GetItemCount, GetSpellInfo, GetSpellCooldown, IsUsableSpell, GetSpellTexture =
+  A_.GetItemCount, A_.GetSpellInfo, A_.GetSpellCooldown, A_.IsUsableSpell, A_.GetSpellTexture
 local P = BF.Print
 
 local BUFFS = {
@@ -38,7 +41,7 @@ local function Usable(b)
   if b.class and select(2, UnitClass("player")) ~= b.class then return false end
   if b.race and select(2, UnitRace("player")) ~= b.race then return false end
   if b.item then return (GetItemCount(b.item) or 0) > 0 end
-  if b.spell then return GetSpellInfo and GetSpellInfo(b.spell) ~= nil end
+  if b.spell then return GetSpellInfo(b.spell) ~= nil end
   return true
 end
 
@@ -64,7 +67,7 @@ local function Tracking(b, auras)
       if name == b.spell then return active and true or false end
     end
   end
-  if GetTrackingTexture and GetSpellTexture then
+  if GetTrackingTexture then
     local t = GetTrackingTexture()
     if t and t == GetSpellTexture(b.spell) then return true end
   end
@@ -72,9 +75,21 @@ local function Tracking(b, auras)
   return false
 end
 
--- Alerts asks this every refresh: which of our macros should glow.
+-- Alerts asks this every refresh: which of our macros should glow. auras is nil in combat (the client hides
+-- them then): the buff and tracking buttons keep their last answer, Victory Rush is checked live.
+local lastAura = {}
 local function Check(auras)
   local d, out = DB(), {}
+  if not auras then
+    for _, m in ipairs(lastAura) do out[#out + 1] = m end
+    for _, b in ipairs(BUFFS) do
+      if b.ready and d[b.key].on and Usable(b) then
+        local start, dur = GetSpellCooldown(b.spell)
+        if IsUsableSpell(b.spell) and ((start or 0) == 0 or (dur or 0) <= 1.5) then out[#out + 1] = b.macro end
+      end
+    end
+    return out
+  end
   local tracks, anyOn = {}, false
   for _, b in ipairs(BUFFS) do
     if b.track and d[b.key].on and Usable(b) then
@@ -86,14 +101,19 @@ local function Check(auras)
   for _, b in ipairs(BUFFS) do
     local s = d[b.key]
     if b.ready and s.on and Usable(b) then
-      local usable = IsUsableSpell and IsUsableSpell(b.spell)
-      local start, dur = 0, 0
-      if GetSpellCooldown then start, dur = GetSpellCooldown(b.spell) end
+      local usable = IsUsableSpell(b.spell)
+      local start, dur = GetSpellCooldown(b.spell)
       if usable and ((start or 0) == 0 or (dur or 0) <= 1.5) then out[#out + 1] = b.macro end
     elseif not b.track and not b.ready and s.on and Usable(b) then
       local left = Left(b, auras)
       if not left or left < (s.minutes or 15) * 60 then out[#out + 1] = b.macro end
     end
+  end
+  wipe(lastAura)
+  for _, m in ipairs(out) do
+    local ready = false
+    for _, b in ipairs(BUFFS) do if b.macro == m and b.ready then ready = true end end
+    if not ready then lastAura[#lastAura + 1] = m end
   end
   return out
 end

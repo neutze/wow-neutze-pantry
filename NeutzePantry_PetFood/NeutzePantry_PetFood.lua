@@ -1,6 +1,7 @@
 -- Pet Food (hunters): one Feed Pet macro that always feeds the right food for your pet's diet, and the
 -- vendor keeps N stacks of it in your bags. Per character: NeutzePantryCharDB.petfood.
 local BF = NeutzePantry
+local GetItemInfo, GetItemCount = BF.API.GetItemInfo, BF.API.GetItemCount
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
 local P = BF.Print
 

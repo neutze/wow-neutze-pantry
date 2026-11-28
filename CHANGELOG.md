@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed for the Forever client: GetItemInfo, GetItemCount, GetSpellInfo and other old globals are missing there, which broke the Alerts stock check ("attempt to call a nil value", Alerts line 173), the macro button tooltips in /np and the weapon Auto macro. Every module now takes them from the core (C_Item / C_Spell where the old ones are gone). Alerts no longer reads buffs in combat (the client hides them then and raised an error every refresh); the glows keep their last state until combat ends. /np in combat opens the options when combat ends instead of being blocked.
 - New module **Self Buffs**: macros for the Cozy Sleeping Bag (NPsbBag), the Basic Campfire Kit (NPsbCamp), Battle Shout (NPsbShout) and Find Herbs / Find Minerals / Find Treasure (NPsbHerbs, NPsbMinerals, NPsbTreasure), and Victory Rush (NPsbVictory), which glows whenever it can be used. With Alerts they glow golden when the buff is missing or has under 15 minutes left (set per buff), and the tracking buttons when no tracking is on. Shared by all characters; a character without the bag, spell or race never glows.
 - New module **Best Buys**: for every Pantry macro, the best item you can use at your level and the cheapest one, with prices from Auctionator (auction house) and from the vendors you've visited. Page Best Buys in /np, or `/np best`.
 - Options: two categories. **Neutze's Pantry** keeps the consumable modules; the quality-of-life add-ons (Companion, Stable, Macros, Hush, Repair) are under **Neutze QoL**.
