@@ -168,6 +168,20 @@ function BF.SlotCount(bag, slot)
   end
   local _, n = GetContainerItemInfo(bag, slot); return n or 0
 end
+-- Makes a check box or radio button behave like Blizzard's own: its label is part of the click area, and it plays
+-- the options click sound. Call after its OnClick is set.
+function BF.Native(cb, label)
+  if label and cb.SetHitRectInsets and label.GetStringWidth then
+    cb:SetHitRectInsets(0, -math.min((label:GetStringWidth() or 0) + 6, 120), 0, 0)   -- 120: never over the next column
+  end
+  if cb.HookScript then
+    cb:HookScript("OnClick", function(self)
+      if PlaySound and SOUNDKIT then
+        pcall(PlaySound, self:GetChecked() and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
+      end
+    end)
+  end
+end
 function BF.Print(msg) print("|cff66ccffNeutze's Pantry|r: " .. msg) end
 
 local function Ignored(id)

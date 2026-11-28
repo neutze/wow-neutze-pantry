@@ -233,6 +233,7 @@ local function Check(parent, label, get, set)
   cb.label = t
   cb:SetChecked(get())
   cb:SetScript("OnClick", function(self) set(self:GetChecked() and true or false) end)
+  if BF.Native then BF.Native(cb, t) end
   return cb
 end
 

@@ -229,6 +229,7 @@ SEC.custom = function(p, h)
     local fs = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     fs:SetPoint("LEFT", cb, "RIGHT", 2, 0)
     fs:SetText(b.track and "glow when no tracking is on" or b.ready and "glow when it can be used (warriors)" or "glow under")
+    if BF.Native then BF.Native(cb, fs) end
     if b.track or b.ready then
       if b.race then local r = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); r:SetPoint("LEFT", fs, "RIGHT", 4, 0); r:SetText("(dwarves)") end
       prev = btn
@@ -248,6 +249,7 @@ SEC.custom = function(p, h)
     wcb:SetScript("OnClick", function(self) s.warn = self:GetChecked() and true or false end)
     local wfs = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     wfs:SetPoint("LEFT", wcb, "RIGHT", 2, 0); wfs:SetText("warn me (screen, chat, sound)")
+    if BF.Native then BF.Native(wcb, wfs) end
     prev = btn
     end
     end

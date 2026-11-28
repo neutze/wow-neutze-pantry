@@ -398,6 +398,7 @@ local function Check(parent, anchor, x, y, text, get, set)
   fs:SetPoint("LEFT", cb, "RIGHT", 2, 0); fs:SetText(text)
   cb:SetChecked(get())
   cb:SetScript("OnClick", function(self) set(self:GetChecked() and true or false); Refresh() end)
+  if BF.Native then BF.Native(cb, fs) end
   return cb
 end
 local function Note(parent, anchor, y, text, font)

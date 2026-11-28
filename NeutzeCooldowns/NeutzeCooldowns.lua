@@ -154,6 +154,7 @@ SEC.custom = function(p, h)
       for j, b in ipairs(boxes) do b:SetChecked(WHEN[j][1] == d.when) end
       G.Refresh()
     end)
+    if BF.Native then BF.Native(cb, fs) end
     boxes[i], prev = cb, cb
   end
   local list = {}
