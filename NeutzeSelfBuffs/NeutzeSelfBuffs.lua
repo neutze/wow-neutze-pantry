@@ -1,9 +1,11 @@
 -- Neutze's Self Buffs: watches the buffs you put on yourself and tells Neutze's Glow when one is missing or has
--- less than N minutes left (set per buff, for all characters). Glow then lights the spell or item on your bar, your
--- own macro for it, or the NPsb macro this page makes (optional).
---  * Cozy Sleeping Bag (NPsbBag): only when the bag is in your bags. Default 15 minutes.
---  * Campfire (NPsbCamp): the Basic Campfire spell (Cooking) or the Basic Campfire Kit item. Default: when missing.
---  * Battle Shout (NPsbShout, warriors): only when you know the spell. Default: when missing (it lasts minutes only).
+-- little time left: by default at 1:30 left or 5% of the buff's full time, whichever is longer; or at the minutes
+-- you set per buff (for all characters). Glow then lights the spell or item on your bar, your
+-- own macro for it, or the NPsb macro this page makes (optional). Each buff also warns on screen, in chat and with a
+-- sound when it runs low or is gone (switch per buff).
+--  * Cozy Sleeping Bag (NPsbBag): only when the bag is in your bags.
+--  * Campfire (NPsbCamp): the Basic Campfire spell (Cooking) or the Basic Campfire Kit item.
+--  * Battle Shout (NPsbShout, warriors): only when you know the spell.
 --  * NPsbVictory: casts Victory Rush (warriors); glows whenever it can be used (after a killing blow, off cooldown).
 --  * NPsbHerbs, NPsbMinerals, NPsbTreasure: Find Herbs, Find Minerals, Find Treasure (dwarves). Only one tracking can
 --    be on at a time, so these glow together when none of them is on (no minutes).
@@ -19,9 +21,9 @@ local BUFFS = {
     auras = { "cozy sleeping bag", "sleeping bag", "cozy" }, body = "#showtooltip\n/use Cozy Sleeping Bag" },
   { key = "camp",  macro = "NPsbCamp",  label = "Campfire", item = "Basic Campfire Kit", spell = "Basic Campfire", either = true,
     auras = { "campfire", "camp fire", "cozy fire" }, body = "#showtooltip\n/cast Basic Campfire",
-    itemBody = "#showtooltip\n/use Basic Campfire Kit", minutes = 0 },
+    itemBody = "#showtooltip\n/use Basic Campfire Kit" },
   { key = "shout", macro = "NPsbShout", label = "Battle Shout", spell = "Battle Shout", class = "WARRIOR",
-    auras = { "battle shout" }, body = "#showtooltip\n/cast Battle Shout", minutes = 0 },
+    auras = { "battle shout" }, body = "#showtooltip\n/cast Battle Shout" },
   { key = "vrush", macro = "NPsbVictory", label = "Victory Rush", spell = "Victory Rush", class = "WARRIOR", ready = true,
     body = "#showtooltip\n/cast Victory Rush" },
   { key = "herbs",    macro = "NPsbHerbs",    label = "Find Herbs",    spell = "Find Herbs",    track = true, body = "#showtooltip\n/cast Find Herbs" },
@@ -36,10 +38,10 @@ local function DB()
   NeutzePantryDB = NeutzePantryDB or {}
   local d = NeutzePantryDB.selfBuffs
   if not d then d = {}; NeutzePantryDB.selfBuffs = d end
-  for _, b in ipairs(BUFFS) do d[b.key] = d[b.key] or { on = true, minutes = b.minutes or 15 } end
-  if not d._v then          -- 2026-11-28: Battle Shout and the campfire no longer default to 15 minutes
-    d._v = 2
-    for _, b in ipairs(BUFFS) do if b.minutes and d[b.key].minutes == 15 then d[b.key].minutes = b.minutes end end
+  for _, b in ipairs(BUFFS) do d[b.key] = d[b.key] or { on = true, minutes = 0 } end
+  if (d._v or 0) < 3 then   -- 2026-11-28: the old 15-minute default becomes 0, the 1:30 / 5% rule
+    d._v = 3
+    for _, b in ipairs(BUFFS) do if d[b.key].minutes == 15 then d[b.key].minutes = 0 end end
   end
   return d
 end
@@ -67,14 +69,14 @@ local function Fits(b)        -- class and race: a buff for another class or rac
 end
 
 local function Left(b, auras)
-  local left
+  local left, dur
   for _, a in ipairs(auras) do
     local n = (a.name or ""):lower()
     for _, w in ipairs(b.auras) do
-      if n == w or n:find(w, 1, true) then left = math.max(left or 0, a.left); break end
+      if (n == w or n:find(w, 1, true)) and a.left > (left or -1) then left, dur = a.left, a.dur; break end
     end
   end
-  return left
+  return left, dur
 end
 
 -- Is this tracking on? The tracking list where the client has one, else the tracking shows as a buff.
@@ -99,6 +101,21 @@ end
 -- Alerts asks this every refresh: which of our macros should glow. auras is nil in combat (the client hides
 -- them then): the buff and tracking buttons keep their last answer, Victory Rush is checked live.
 local lastAura = {}
+-- Warning (per buff, on by default): a line in the middle of the screen, in chat and a sound, once when the buff
+-- goes under its minutes and again when it is gone; not in combat, and at most every 10 minutes for the same state.
+local warned = {}                 -- key -> { why, at }
+local function Warn(b, left)
+  local why = left and "expiring" or "missing"
+  local w = warned[b.key]
+  if InCombatLockdown() or (w and w.why == why and GetTime() - w.at < 600) then return end
+  warned[b.key] = { why = why, at = GetTime() }
+  local msg = b.label .. (left and string.format(" runs out in %d:%02d", math.floor(left / 60), math.floor(left % 60)) or " is gone")
+  P("|cffffd100" .. msg .. "|r.")
+  if RaidNotice_AddMessage and RaidWarningFrame then
+    pcall(RaidNotice_AddMessage, RaidWarningFrame, msg, ChatTypeInfo and ChatTypeInfo.RAID_WARNING or { r = 1, g = .82, b = 0 })
+  end
+  if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959) end
+end
 local function Check(auras)
   local d, out = DB(), {}
   if not auras then
@@ -128,12 +145,14 @@ local function Check(auras)
       local start, dur = GetSpellCooldown(b.spell)
       if usable and ((start or 0) == 0 or (dur or 0) <= 1.5) then Keys(b, out) end
     elseif not b.track and not b.ready and s.on and Usable(b) then
-      local left = Left(b, auras)
-      if not left or left < math.max((s.minutes or 15) * 60, 10) then
+      local left, dur = Left(b, auras)
+      local limit = (BF.Glow and BF.Glow.Threshold) and BF.Glow.Threshold(s.minutes, dur) or math.max((s.minutes or 0) * 60, 90)
+      if not left or left < limit then
         local n = #out
         Keys(b, out)
         for i = n + 1, #out do lastAura[#lastAura + 1] = out[i] end
-      end
+        if s.warn ~= false then Warn(b, left) end
+      else warned[b.key] = nil end
     end
   end
   return out
@@ -171,7 +190,7 @@ SEC.custom = function(p, h)
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")
   intro:SetText("Put the spell or item on a bar yourself, or click a button to get a macro for it (General tab). "
-    .. (BF.Glow and "It glows golden when the buff is missing or has less than the minutes you set (0 = only when it is gone). Only what fits this character is listed."
+    .. (BF.Glow and "It glows golden when the buff is missing or has less than the minutes you set (0 = at 1:30 left or 5% of the buff's time, whichever is longer). Only what fits this character is listed."
         or "|cffff8040Enable Neutze's Glow for the golden glow.|r"))
   local prev, shown = intro, 0
   for _, b in ipairs(BUFFS) do
@@ -202,6 +221,13 @@ SEC.custom = function(p, h)
     box:SetScript("OnEditFocusLost", apply)
     local m = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     m:SetPoint("LEFT", box, "RIGHT", 4, 0); m:SetText("minutes" .. (b.class and " (warriors)" or ""))
+    local wcb = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
+    wcb:SetSize(24, 24); wcb:SetPoint("LEFT", m, "RIGHT", 12, 0)
+    if type(wcb.text) == "table" and wcb.text.SetText then wcb.text:SetText("") end
+    wcb:SetChecked(s.warn ~= false)
+    wcb:SetScript("OnClick", function(self) s.warn = self:GetChecked() and true or false end)
+    local wfs = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    wfs:SetPoint("LEFT", wcb, "RIGHT", 2, 0); wfs:SetText("warn me (screen, chat, sound)")
     prev = btn
     end
     end

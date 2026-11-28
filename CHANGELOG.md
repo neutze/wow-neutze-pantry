@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Glow and Self Buffs: a buff starts to glow at 1:30 left or when 5% of its full time is left, whichever is longer (was 2 minutes for food, elixirs and flasks, 15 for Self Buffs). A number of minutes set per buff still overrides it.
+- Self Buffs warn you when a buff runs low or is gone: a line in the middle of the screen, in chat and a sound (out of combat, at most every 10 minutes; switch per buff).
 - **Split into small add-ons, one job each** (each its own CurseForge project): Neutze's Core (the `NeutzePantry` folder, required by all), Neutze's Pantry (the consumable modules), Glow, Restock, Best Buys, Self Buffs, Repair, Hush and a Suite that installs them all. Your settings stay where they are. If an old folder (NeutzePantry_Alerts, _Repair, _BestBuys, _SelfBuffs) is still installed, the add-on that replaces it stays off and tells you which folder to remove.
 - Glow lights spells, items and your own macros on the bar too, not only Neutze macros: Battle Shout as a spell, a whetstone or your own whetstone macro. New: it glows when your main hand has no weapon buff (stone, oil, poison). Each Pantry module can be switched off for Glow.
 - Restock does all vendor buying, including pet food (Pet Food no longer buys by itself).

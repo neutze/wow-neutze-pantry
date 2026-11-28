@@ -361,7 +361,7 @@ function BF.StockDB()
   local d = NeutzePantryCharDB.alerts
   if not d then
     local _, class = UnitClass("player")
-    d = { buff = { food=true, elixir=true, flask=false }, minutes = 2, chat = true, sound = false, resting = false,
+    d = { buff = { food=true, elixir=true, flask=false }, minutes = 0, glowV = 3, chat = true, sound = false, resting = false,
           restock = { drink = { on=false, stacks=2 }, food = { on=false, stacks=1 }, ammo = { on=(class == "HUNTER"), stacks=3 } },
           targets = {}, last = {} }
     NeutzePantryCharDB.alerts = d

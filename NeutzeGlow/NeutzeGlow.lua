@@ -16,9 +16,17 @@ BF.Glow, BF.Alerts = A, A          -- BF.Alerts: the old name, still read by add
 local P = BF.Print
 local HasMacro = BF.HasMacro
 
+-- When a buff starts to glow: with minutes set (> 0) at that many minutes left; with 0 (the default) at 1:30 left
+-- or 5% of the buff's full time, whichever is longer (Johannes, 2026-11-28).
+function A.Threshold(minutes, duration)
+  if (minutes or 0) > 0 then return minutes * 60 end
+  return math.max(90, 0.05 * (duration or 0))
+end
+
 local function DB()
   local d = BF.StockDB()
   d.buff = d.buff or {}
+  if not d.glowV then d.glowV = 3; if d.minutes == 2 then d.minutes = 0 end end   -- old default 2 minutes -> the 1:30 / 5% rule
   if d.buff.weapon == nil then d.buff.weapon = true end
   return d
 end
@@ -187,14 +195,14 @@ local BUFF_LABEL = { food = "Well Fed", elixir = "Elixir", flask = "Flask", weap
 local function Auras()
   local list = {}
   for i = 1, 40 do
-    local name, _, _, _, _, expires, _, _, _, spellId
-    if UnitBuff then name, _, _, _, _, expires, _, _, _, spellId = UnitBuff("player", i)
+    local name, _, _, _, duration, expires, _, _, _, spellId
+    if UnitBuff then name, _, _, _, duration, expires, _, _, _, spellId = UnitBuff("player", i)
     elseif C_UnitAuras and C_UnitAuras.GetBuffDataByIndex then
       local a = C_UnitAuras.GetBuffDataByIndex("player", i)
-      if a then name, expires, spellId = a.name, a.expirationTime, a.spellId end
+      if a then name, duration, expires, spellId = a.name, a.duration, a.expirationTime, a.spellId end
     end
     if not name then break end
-    list[#list + 1] = { name = name, left = (expires and expires > 0) and (expires - GetTime()) or math.huge, id = spellId }
+    list[#list + 1] = { name = name, left = (expires and expires > 0) and (expires - GetTime()) or math.huge, id = spellId, dur = duration }
   end
   return list
 end
@@ -223,12 +231,16 @@ local function Learn(scan)
   return known
 end
 
--- Seconds left on the main-hand weapon buff (stone, oil, poison), 0 when there is none. Readable in combat too.
+-- Seconds left on the main-hand weapon buff (stone, oil, poison), 0 when there is none, and its full time as far
+-- as seen (the client only tells what is left). Readable in combat too.
+local weaponFull = 0
 local function WeaponLeft()
   if not GetWeaponEnchantInfo then return nil end
   local has, ms = GetWeaponEnchantInfo()
-  if not has then return 0 end
-  return (ms or 0) / 1000
+  if not has then weaponFull = 0; return 0 end
+  local left = (ms or 0) / 1000
+  weaponFull = math.max(weaponFull, left)
+  return left, weaponFull
 end
 -- The weapon only counts when it can take a buff: a one- or two-handed weapon in the main hand.
 local function HasWeapon()
@@ -275,12 +287,11 @@ end
 local function UpdateBuffs(items)
   local d = DB()
   local auras = ReadAuras()
-  local limit = (d.minutes or 2) * 60
   local away = UnitIsDeadOrGhost("player") or UnitOnTaxi("player")
   -- weapon buff: readable in combat, so always live
   if d.buff.weapon and not d.off.weapon and not away and HasWeapon() then
-    local left = WeaponLeft()
-    if left and left < limit then
+    local left, full = WeaponLeft()
+    if left and left < A.Threshold(d.minutes, full) then
       if LightKind("weapon", items, true) then Remind("weapon", left) end
     else remindAt.weapon, remindWhy.weapon = nil, nil end
   end
@@ -294,13 +305,13 @@ local function UpdateBuffs(items)
   for kind, label in pairs(BUFF_SECTIONS) do
     -- Glows even with nothing in your bags, so you see the buff ran out. Each kind has its own switch.
     if d.buff[kind] and not d.off[kind] then
-      local left
+      local left, dur
       for _, a in ipairs(auras) do
         local hit = (kind == "food" and a.name == "Well Fed") or (known[kind] and (known[kind][a.id] or known[kind][a.name]))
                     or (kind ~= "food" and a.name:find(label, 1, true))   -- "Elixir of ...", "Flask of ...", never seen in bags
-        if hit then left = math.max(left or 0, a.left) end
+        if hit and a.left > (left or -1) then left, dur = a.left, a.dur end
       end
-      if not left or left < limit then
+      if not left or left < A.Threshold(d.minutes, dur) then
         if LightKind(kind, items) then Remind(kind, left) end
       else
         remindAt[kind], remindWhy[kind] = nil, nil
@@ -379,7 +390,7 @@ SEC.custom = function(p, h)
   end
   local t = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   t:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
-  t:SetText("Glow golden (and a chat line out of combat) when one is missing or has less than")
+  t:SetText("Glow golden (and a chat line out of combat) when one is missing or has less than (0 = 1:30 or 5% of its time)")
   local box = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
   box:SetSize(26, 20); box:SetAutoFocus(false); box:SetNumeric(true); box:SetMaxLetters(3)
   box:SetPoint("LEFT", t, "LEFT", (BF.TextWidth({ GetFontString = function() return t end })) + 10, 0)
