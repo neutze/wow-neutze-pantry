@@ -759,15 +759,38 @@ local function SafeBuild(frame, build)
   end
 end
 local function Lazy(frame, build)
+  -- The new options window shows a page before it has its size: build once the frame is wider than 200 px
+  -- (checked every frame, for at most a second), then refresh the scroll area a frame later so it draws at once.
+  local function settle(self)
+    C_Timer.After(0, function()
+      if self.scroll then
+        if self.scroll.UpdateScrollChildRect then self.scroll:UpdateScrollChildRect() end
+        if self.scroll.SetVerticalScroll then self.scroll:SetVerticalScroll(0) end
+      end
+      if self.content then self.content:Show() end
+    end)
+  end
+  local function try(self, n)
+    local w = self.GetWidth and self:GetWidth()
+    if (type(w) ~= "number" or w <= 200) and n < 60 then
+      C_Timer.After(0, function() try(self, n + 1) end)
+      return
+    end
+    self.pending = false
+    SafeBuild(self, build)
+    settle(self)
+  end
   frame:SetScript("OnShow", function(self)
-    if self.built or self.pending then return end
+    if self.built then settle(self); return end
+    if self.pending then return end
     self.pending = true
-    C_Timer.After(0, function() self.pending = false; SafeBuild(self, build) end)
+    C_Timer.After(0, function() try(self, 0) end)
   end)
   frame:SetScript("OnSizeChanged", function(self, w)
     if self.built and type(w) == "number" and w > 200 and math.abs(w - (self.builtW or 0)) > 20 then
       self.builtW = w
       SafeBuild(self, build)
+      settle(self)
     end
   end)
 end
@@ -870,8 +893,25 @@ end
 -- modules marked sec.group, and under "Neutze QoL" also Companion, Stable, Macros, Hush (BF.AddSubPage).
 -- They are registered together at login, so the list is in module order whatever order the add-ons load in.
 local queued, registered = {}, false
+-- Every page (also those of Companion, Stable, Macros, Hush, which build themselves on first show): a frame and a
+-- tenth of a second after it shows, tell its scroll areas their content changed, so a page draws on the first
+-- open instead of only after going to another page and back.
+local function SettleScrolls(frame)
+  for _, child in ipairs({ frame:GetChildren() }) do
+    if child.UpdateScrollChildRect then pcall(child.UpdateScrollChildRect, child) end
+  end
+end
+local function Settle(frame)
+  if frame.settleHooked then return end
+  frame.settleHooked = true
+  frame:HookScript("OnShow", function(self)
+    C_Timer.After(0, function() SettleScrolls(self) end)
+    C_Timer.After(0.1, function() SettleScrolls(self) end)
+  end)
+end
 local function Register(q)
   local page = q.page
+  Settle(page)
   local parent, cat = panel, nil
   local g = q.group and GROUPS[q.group]
   if g then

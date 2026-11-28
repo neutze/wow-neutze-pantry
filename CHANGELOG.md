@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Options pages draw on the first open: a page now waits until the options window has given it its size before it builds, and every Neutze page (also Companion, Stable, Macros, Hush) refreshes its scroll area right after it shows. Before, some pages stayed blank until you went to another page and back.
 - New add-on **Neutze's Debuffs** (warriors, needs Glow): Thunder Clap, Sunder Armor (until 5 stacks, adjustable) and Demoralizing Shout glow golden when your enemy target doesn't have them. If the client hides the target's debuffs in combat, it says so once in chat.
 - Glow page: one on/off box per glow, under **General** (Well Fed, Elixir, Flask, Weapon buff, sleeping bag, campfire, tracking) and under your **class** (for warriors: Battle Shout, Victory Rush, Thunder Clap, Sunder Armor, Demoralizing Shout). Other classes' entries don't show.
 - New add-on **Neutze's Junk** (under Neutze QoL): sells your grey items when you open a vendor. Optional, off by default: also plain food and drinks that give no Well Fed, with "keep the strongest food and the strongest drink" on by default. Shift skips; prints what it sold. With Restock installed it sells first, then Restock buys.
