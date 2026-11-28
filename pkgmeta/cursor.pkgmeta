@@ -1,4 +1,4 @@
-# Neutze's Cursor: one CurseForge project. Built by .github/workflows/release.yml with packager -m.
+# Neutze's Cursor Fix: one CurseForge project. Built by .github/workflows/release.yml with packager -m.
 package-as: NeutzeCursor-Package
 
 move-folders:

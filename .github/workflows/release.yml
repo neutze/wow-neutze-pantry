@@ -36,7 +36,7 @@ jobs:
           - { name: "Neutze's Repair",     pkgmeta: pkgmeta/repair.pkgmeta,    id: CF_ID_REPAIR }
           - { name: "Neutze's Junk",       pkgmeta: pkgmeta/junk.pkgmeta,      id: CF_ID_JUNK }
           - { name: "Neutze's Hush",       pkgmeta: pkgmeta/hush.pkgmeta,      id: CF_ID_HUSH }
-          - { name: "Neutze's Cursor",     pkgmeta: pkgmeta/cursor.pkgmeta,    id: CF_ID_CURSOR }
+          - { name: "Neutze's Cursor Fix", pkgmeta: pkgmeta/cursor.pkgmeta,    id: CF_ID_CURSOR }
           - { name: "Neutze's Suite",      pkgmeta: pkgmeta/suite.pkgmeta,     id: CF_ID_SUITE }
     env:
       CF_API_TOKEN: ${{ secrets.CF_API_KEY }}

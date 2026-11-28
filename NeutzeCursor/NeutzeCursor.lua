@@ -1,11 +1,11 @@
--- Neutze's Cursor: brings the mouse cursor back when it is stuck or has vanished. It switches mouselook on and
+-- Neutze's Cursor Fix: brings the mouse cursor back when it is stuck or has vanished. It switches mouselook on and
 -- straight off again one frame later, which makes the game take the mouse back (the "cursorfix" macro, Johannes).
---  * Key Bindings > AddOns > Neutze's Cursor > "Fix cursor": no key is set, pick your own.
+--  * Key Bindings > AddOns > Neutze's Cursor Fix > "Fix cursor": no key is set, pick your own.
 --  * By itself after every loading screen (on by default; /cursor auto to switch).
 --  * /cursor: fix it now.
-local PREFIX = "|cff66ccffNeutze's Cursor|r: "
+local PREFIX = "|cff66ccffNeutze's Cursor Fix|r: "
 
-BINDING_HEADER_NEUTZECURSOR = "Neutze's Cursor"
+BINDING_HEADER_NEUTZECURSOR = "Neutze's Cursor Fix"
 BINDING_NAME_NEUTZECURSOR_FIX = "Fix cursor"
 
 local function DB()
@@ -35,7 +35,7 @@ SlashCmdList.NEUTZECURSOR = function(msg)
     print(PREFIX .. "fix after loading screens " .. (d.auto and "on" or "off") .. ".")
   elseif msg == "help" then
     print(PREFIX .. "/cursor fixes the cursor now; /cursor auto switches the fix after loading screens ("
-      .. (DB().auto and "on" or "off") .. "). Key: Key Bindings > AddOns > Neutze's Cursor.")
+      .. (DB().auto and "on" or "off") .. "). Key: Key Bindings > AddOns > Neutze's Cursor Fix.")
   else
     NeutzeCursor_Fix()
   end

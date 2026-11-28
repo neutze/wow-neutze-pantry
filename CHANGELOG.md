@@ -1,7 +1,7 @@
 # Changelog
 
 ## v0.1.0 — 2026-11-28
-- New: Neutze's Cursor (`NeutzeCursor`, `/cursor`): brings back a stuck or vanished cursor with a "Fix cursor" key binding (no key set) and by itself after every loading screen.
+- New: Neutze's Cursor Fix (`NeutzeCursor`, `/cursor`): brings back a stuck or vanished cursor with a "Fix cursor" key binding (no key set) and by itself after every loading screen.
 - Weapon buff "Auto" macro: no longer red while you carry the stone it uses (its item was only looked for on the last line of the macro).
 - Best Buys: only rows that fit your class and spec, even when the macro exists (no Mana or Wizard Oil, mana potions or caster elixirs on a warrior or rogue; no stones or attack power on a mage, priest or warlock). Alchemy bombs only with Alchemy, like explosives only with Engineering.
 - Glow: an empty Pantry macro (elixir, whetstone, ...) is red straight after a /reload too; before, the golden buff glow showed until the first bag scan.
