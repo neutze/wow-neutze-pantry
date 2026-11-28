@@ -4,6 +4,7 @@
 -- The guild bank pays only where the client has guild bank repairs and your rank may use them; otherwise those
 -- options fall back to what is left (your money, unless you chose "guild bank only").
 local BF = NeutzePantry
+if not BF or not BF.Needs or not BF.Needs("Neutze's Repair", 2) or BF.Replaces("Neutze's Repair", "NeutzePantry_Repair") then return end
 local P = BF.Print
 
 local MODES = {

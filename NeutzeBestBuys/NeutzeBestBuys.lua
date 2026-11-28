@@ -5,6 +5,7 @@
 -- price when a vendor sells it (the lower one wins). Without Auctionator only vendor items and your bags count.
 -- /np best prints the list; the Best Buys page in /np shows it with a Rescan button.
 local BF = NeutzePantry
+if not BF or not BF.Needs or not BF.Needs("Neutze's Best Buys", 2) or BF.Replaces("Neutze's Best Buys", "NeutzePantry_BestBuys") then return end
 local GetItemInfo = BF.API.GetItemInfo
 local P = BF.Print
 local B = {}
@@ -172,6 +173,13 @@ ev:SetScript("OnEvent", function() C_Timer.After(0.2, RememberVendor) end)
 -- ---------- options page ----------
 local SEC = { display = 91, order = 97, page = "Best Buys", title = "Best Buys: what to buy at your level" }
 SEC.custom = function(p, h)
+  if not BF.HasPantry() then
+    local n = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    n:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
+    n:SetText("Install Neutze's Pantry: Best Buys lists the best items for its macros.")
+    SEC.height = 30
+    return n
+  end
   local intro = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")

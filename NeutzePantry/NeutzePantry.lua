@@ -1,7 +1,10 @@
--- Neutze's Pantry core. Modules (NeutzePantry_Basics, _WellFed, _Elixirs, _Flasks, _Potions, _Protection, _Scrolls, _Juju,
--- _Runes, _WeaponBuffs, _Ammo, _Dynamite, _Alchemy) register sections. Neutze's Companion, Stable and Macros need this core too:
--- they add their own pages under "Neutze QoL" in the options (BF.AddSubPage).
--- Each section is a group of macro buttons; each macro always uses the strongest matching item in your bags.
+-- Neutze's Core (folder NeutzePantry): the shared base of every Neutze add-on. It owns the saved settings
+-- (NeutzePantryDB, NeutzePantryCharDB), the options window, the bag scan, the stock counts and the helpers for the
+-- Forever client. It does nothing visible on its own; the add-ons that need it are:
+--  * Neutze's Pantry (NeutzePantry_Basics, _WellFed, _Elixirs, _Flasks, _Potions, _Protection, _Scrolls, _Juju,
+--    _Runes, _WeaponBuffs, _Ammo, _Dynamite, _Alchemy, _PetFood): sections of macro buttons, each macro always using
+--    the strongest matching item in your bags.
+--  * Neutze's Glow, Restock, Best Buys, Self Buffs, Repair, Hush, Companion, Stable, Macros: one job each.
 NeutzePantry = NeutzePantry or {}
 local BF = NeutzePantry
 
@@ -24,6 +27,25 @@ end
 API.IsUsableSpell = IsUsableSpell or (C_Spell and C_Spell.IsSpellUsable) or function() end
 API.GetSpellTexture = GetSpellTexture or (C_Spell and C_Spell.GetSpellTexture) or function() end
 local GetItemInfo = API.GetItemInfo
+
+-- Version of what Core offers the other add-ons. An add-on that needs more calls BF.Needs and stays off with a
+-- one-line notice instead of failing with Lua errors when Core is older than it.
+BF.VERSION = 2
+function BF.Needs(title, version)
+  if (BF.VERSION or 1) >= version then return true end
+  print("|cff66ccffNeutze's|r: " .. title .. " needs a newer Neutze's Core (" .. version .. ", you have " .. (BF.VERSION or 1) .. "). Update Neutze's Core.")
+  return false
+end
+-- Add-ons that used to be Pantry modules: if the old folder is still loaded, the new one stays off so the two never
+-- run (or buy) twice, and says which folder to remove.
+local IsLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+function BF.Replaces(title, old)
+  if IsLoaded and IsLoaded(old) then
+    print("|cff66ccffNeutze's|r: " .. title .. " is off because the old folder " .. old .. " is still in Interface/AddOns. Remove that folder (it is replaced by " .. title .. ").")
+    return true
+  end
+  return false
+end
 BF.sections = {}
 BF.ICON = 134400        -- the empty "?" macro icon: with #showtooltip the button shows the item itself
 BF.SP_WORDS   = {"spell damage", "damage done by", "magical spells", "spell power"}
@@ -308,6 +330,7 @@ function BF.Update()
       end
     end
   end
+  BF.UpdateStock(best)
   for _, f in ipairs(BF.onUpdate) do f(best) end
 end
 -- Modules can hook in: BF.onUpdate (called with the scan after macros are updated) and BF.commands (/np <word>).
@@ -325,6 +348,111 @@ ev:SetScript("OnEvent", function(_, e)
   pending = true
   C_Timer.After(e == "PLAYER_ENTERING_WORLD" and 4 or 2, function() pending = false; BF.Update() end)
 end)
+
+-- ---------- stock ----------
+-- How many of each Pantry macro's item you carry against a "keep at least" target, for Glow (border and count)
+-- and Restock (shopping list). Per character, in NeutzePantryCharDB.alerts (the name from when this was Alerts).
+local DEFAULT_TARGET = {           -- by section kind, then by category key; 0 = no stock alert
+  basic  = { hp=20, mp=20, food=20, drink=20, hppot=5, mppot=5, stone=1, gem=1, bandage=10 },
+  food   = 10, elixir = 5, flask = 2, ammo = 200, petfood = 10, scroll = 0, rune = 0, juju = 0, protection = 0, weapon = 1,
+}
+function BF.StockDB()
+  NeutzePantryCharDB = NeutzePantryCharDB or {}
+  local d = NeutzePantryCharDB.alerts
+  if not d then
+    local _, class = UnitClass("player")
+    d = { buff = { food=true, elixir=true, flask=false }, minutes = 2, chat = true, sound = false, resting = false,
+          restock = { drink = { on=false, stacks=2 }, food = { on=false, stacks=1 }, ammo = { on=(class == "HUNTER"), stacks=3 } },
+          targets = {}, last = {} }
+    NeutzePantryCharDB.alerts = d
+  end
+  d.targets, d.last, d.off = d.targets or {}, d.last or {}, d.off or {}
+  return d
+end
+function BF.Target(sec, c)
+  local t = BF.StockDB().targets[c.macro]
+  if t then return t end
+  local def = DEFAULT_TARGET[sec.kind]
+  if type(def) == "table" then return def[c.key] or 0 end
+  return def or 5
+end
+local function HasMacro(name) local i = GetMacroIndexByName(name); return i and i > 0 end
+BF.HasMacro = HasMacro
+
+local STOCK_KEY = { hp="food", mp="drink" }    -- Basics auto macros run on food / drink
+BF.STOCK_KEY = STOCK_KEY
+local warned, firstStock = {}, true            -- macro -> count at the last check (no warning on the first one)
+BF.stock, BF.shopping = {}, {}                 -- macro -> { stock = "low"|"empty"|nil, n }; list of { macro, label, have, want, id }
+
+local function ItemName(id) return id and ((GetItemInfo(id)) or ("item " .. id)) or "?" end
+BF.ItemName = ItemName
+
+local function MacroItem(name)
+  local i = GetMacroIndexByName(name)
+  if not i or i == 0 then return end
+  local _, _, body = GetMacroInfo(i)
+  local id = body and tonumber(body:match("item:(%d+)[^\n]*$"))
+  if id ~= 6948 then return id end      -- the Hearthstone fallback of the Basics means: nothing left
+end
+
+function BF.UpdateStock(scan)
+  local d = BF.StockDB()
+  local state, shopping = BF.stock, BF.shopping
+  wipe(state); wipe(shopping)
+  for _, sec in ipairs(BF.sections) do
+    local best = sec.kind and scan[sec.kind]
+    for _, c in ipairs(best and sec.cats or {}) do
+      local want = BF.Target(sec, c)
+      if want > 0 and HasMacro(c.macro) then
+        local key = STOCK_KEY[c.key] or c.key
+        local e = best[key]
+        -- have = how many of the item this macro is FOR; a fallback item (other Well Fed food, ...) doesn't count
+        local have, kind, fallback = 0, nil, nil
+        if e then
+          have = e.n or 0
+          d.last[c.macro] = e.id
+        else
+          local used = MacroItem(c.macro)
+          if (c.key == "any" or c.key == "auto") and used then   -- Well Fed "Best", weapon "Auto"
+            -- "Best for my spec": its main food is the one it ate before. When that is gone and it falls back to
+            -- another food, the button turns red until you have the main food again, or a full target of the new one.
+            local main = d.last[c.macro]
+            have = API.GetItemCount(used)
+            if main and main ~= used and API.GetItemCount(main) == 0 and have < want then
+              kind, fallback, have = "empty", used, 0
+            else d.last[c.macro] = used end
+          elseif used and not STOCK_KEY[c.key] then kind, fallback = "empty", used end   -- eating another stat's food
+        end
+        if not kind and have < want then kind = (have == 0) and "empty" or "low" end
+        state[c.macro] = { stock = kind, n = have, sec = sec }
+        if have < want then
+          shopping[#shopping + 1] = { macro=c.macro, label=c.label, have=have, want=want, id=d.last[c.macro], fallback=fallback }
+        end
+        -- chat warning when you use the last one / run out
+        if d.chat and e and have <= 1 and not firstStock and (warned[c.macro] or 99) > have and not InCombatLockdown() then
+          BF.Print((have == 1 and "last " or "out of ") .. "|cffffd100" .. ItemName(e.id) .. "|r (" .. c.macro .. ").")
+        end
+        warned[c.macro] = have
+      end
+    end
+  end
+  firstStock = false
+  table.sort(shopping, function(x, y) return (x.have / x.want) < (y.have / y.want) end)
+end
+
+function BF.ShoppingLines()
+  local lines = {}
+  for _, s in ipairs(BF.shopping) do
+    local what = s.id and (" " .. ItemName(s.id)) or ""
+    local note = s.fallback and ("  (using " .. ItemName(s.fallback) .. " meanwhile)") or ""
+    lines[#lines + 1] = string.format("%s %s: %d / %d, buy %d%s%s", s.macro, s.label, s.have, s.want, s.want - s.have, what, note)
+  end
+  return lines
+end
+
+-- Vendor buyers: Restock buys for each of these (Pet Food adds one). r = { key, label, on(), stacks(), set(on, stacks),
+-- match(merchantIndex, itemID, name, text) -> value or nil, carried(pick) -> count }.
+BF.restockProviders = BF.restockProviders or {}
 
 -- Options panel (Options > AddOns > NeutzePantry): one button per macro, like Buffet.
 local panel = CreateFrame("Frame")
@@ -443,6 +571,49 @@ function BF.FieldRow(parent, anchor, opts)
 end
 
 function BF.AddHeight(px) usedHeight = usedHeight + px end
+-- The "keep at least" numbers, one box per Pantry macro you have (Glow and Restock both show it).
+-- Returns the last row and the height it took.
+function BF.TargetGrid(p, anchor, onChange)
+  local d = BF.StockDB()
+  local rows, col, rowStart = 0, 0, nil
+  local W = 190                                                   -- label 120 + box 40 + gap
+  local perRow = math.max(1, math.floor(CONTENT_W / W))
+  for _, sec in ipairs(BF.sections) do
+    for _, c in ipairs(sec.kind and sec.cats or {}) do
+      if HasMacro(c.macro) then
+        local lbl = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        if not rowStart or col >= perRow then
+          lbl:SetPoint("TOPLEFT", rowStart or anchor, "BOTTOMLEFT", 0, rowStart and -6 or -8)
+          rowStart, col, rows = lbl, 0, rows + 1
+        else
+          lbl:SetPoint("TOPLEFT", rowStart, "TOPLEFT", col * W, 0)
+        end
+        lbl:SetWidth(120); lbl:SetJustifyH("LEFT"); lbl:SetText(c.macro)
+        local box = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
+        box:SetSize(32, 20); box:SetAutoFocus(false); box:SetNumeric(true); box:SetMaxLetters(3)
+        box:SetPoint("LEFT", lbl, 124, 0)
+        box:SetText(tostring(BF.Target(sec, c)))
+        local function apply(b) local n = tonumber(b:GetText()); if n then d.targets[c.macro] = n end; b:SetText(tostring(BF.Target(sec, c))); BF.Update(); if onChange then onChange() end end
+        box:SetScript("OnEnterPressed", function(b) apply(b); b:ClearFocus() end)
+        box:SetScript("OnEditFocusLost", apply)
+        col = col + 1
+      end
+    end
+  end
+  if rows == 0 then
+    rowStart = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    rowStart:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6)
+    rowStart:SetText("Create some Neutze's Pantry macros first (Neutze's Pantry needs to be installed).")
+    rows = 1
+  end
+  return rowStart, rows * 22 + 8
+end
+-- True when some Pantry consumable module is installed (Glow, Restock and Best Buys work on them).
+function BF.HasPantry()
+  for _, sec in ipairs(BF.sections) do if sec.kind and sec.cats then return true end end
+  return false
+end
+
 
 local specDD
 
@@ -603,11 +774,19 @@ end
 Lazy(panel, BuildMain)
 BF.Rebuild = function() for _, rebuild in pairs(built) do rebuild() end end
 
-if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
-  category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
-  Settings.RegisterAddOnCategory(category)
-elseif InterfaceOptions_AddCategory then
-  InterfaceOptions_AddCategory(panel)
+-- The Neutze's Pantry category only appears when something goes under it (a consumable module, Restock, Best
+-- Buys), so a player with only Repair or Hush doesn't see an empty Pantry.
+local mainRegistered = false
+local function MainCategory()
+  if mainRegistered then return category end
+  mainRegistered = true
+  if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
+    category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+    Settings.RegisterAddOnCategory(category)
+  elseif InterfaceOptions_AddCategory then
+    InterfaceOptions_AddCategory(panel)
+  end
+  return category
 end
 
 -- More top-level categories beside Neutze's Pantry (the consumables), each registered at login only if it gets
@@ -615,15 +794,15 @@ end
 -- and Neutze QoL (Companion, Stable, Macros, Hush, Repair). A section picks one with sec.group.
 local GROUPS = {
   selfbuffs = { title = "Neutze's Self Buffs", text = "Buttons for the buffs you put on yourself. Each page is below Neutze's Self Buffs on the left." },
-  glow      = { title = "Neutze's Glow", text = "How your buttons light up: golden when a buff runs out, a border when stock is low, plus the shopping list and vendor restock." },
-  qol       = { title = "Neutze QoL", text = "Quality-of-life add-ons by Neutze. Each one has its own page below Neutze QoL on the left. Turn them on or off in the AddOns list." },
+  glow      = { title = "Neutze's Glow", text = "How your buttons light up: golden when a buff runs out or a spell is ready, a border and a count when stock is low." },
+  qol       = { title = "Neutze QoL", text = "Quality-of-life add-ons by Neutze (Repair, Hush, Companion, Stable, Macros). Each one has its own page below Neutze QoL on the left. Turn them on or off in the AddOns list." },
 }
 for _, g in pairs(GROUPS) do
   g.panel, g.names = CreateFrame("Frame"), {}
   g.panel.name = g.title
   Lazy(g.panel, function(frame)
     NewCanvas(frame)
-    local sub = Header(g.title, g.text .. " Food, potions and other consumables are under Neutze's Pantry.")
+    local sub = Header(g.title, g.text .. (BF.HasPantry() and " Food, potions and other consumables are under Neutze's Pantry." or ""))
     local l = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     l:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -16)
     l:SetWidth(CONTENT_W); l:SetJustifyH("LEFT")
@@ -676,8 +855,15 @@ function BF.Open()
     BF.Print("opens when you leave combat.")
     return
   end
-  if category and Settings and Settings.OpenToCategory then Settings.OpenToCategory(category:GetID())
-  elseif InterfaceOptionsFrame_OpenToCategory then InterfaceOptionsFrame_OpenToCategory(panel); InterfaceOptionsFrame_OpenToCategory(panel) end
+  local cat, frame = mainRegistered and category, panel
+  if not mainRegistered then                       -- no Pantry: open the first Neutze category there is
+    for _, k in ipairs({ "glow", "selfbuffs", "qol" }) do
+      local g = GROUPS[k]
+      if g.category ~= nil then cat, frame = g.category, g.panel; break end
+    end
+  end
+  if cat and Settings and Settings.OpenToCategory then Settings.OpenToCategory(cat:GetID())
+  elseif InterfaceOptionsFrame_OpenToCategory then InterfaceOptionsFrame_OpenToCategory(frame); InterfaceOptionsFrame_OpenToCategory(frame) end
 end
 
 -- Sub-pages under "Neutze's Pantry": one per consumable module. Under the other categories (GROUPS): the Pantry
@@ -686,11 +872,13 @@ end
 local queued, registered = {}, false
 local function Register(q)
   local page = q.page
-  local parent, cat = panel, category
+  local parent, cat = panel, nil
   local g = q.group and GROUPS[q.group]
   if g then
     parent, cat = g.panel, GroupCategory(g)
     g.names[#g.names + 1] = page.name
+  else
+    cat = MainCategory()
   end
   page.parent = parent.name                      -- old options window: nest under its category
   if cat and Settings and Settings.RegisterCanvasLayoutSubcategory then

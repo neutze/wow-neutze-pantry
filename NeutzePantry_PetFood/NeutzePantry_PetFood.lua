@@ -1,5 +1,5 @@
--- Pet Food (hunters): one Feed Pet macro that always feeds the right food for your pet's diet, and the
--- vendor keeps N stacks of it in your bags. Per character: NeutzePantryCharDB.petfood.
+-- Pet Food (hunters): one Feed Pet macro that always feeds the right food for your pet's diet; with Neutze's
+-- Restock the vendor keeps N stacks of it in your bags. Per character: NeutzePantryCharDB.petfood.
 local BF = NeutzePantry
 local GetItemInfo, GetItemCount = BF.API.GetItemInfo, BF.API.GetItemCount
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
@@ -110,75 +110,23 @@ SEC.body = function(c, best)
 end
 
 -- ---------- vendor ----------
-local buying = false
-local function FreeSlots()
-  local free = 0
-  for bag = 0, 4 do
-    local n, t
-    if C_Container and C_Container.GetContainerNumFreeSlots then n, t = C_Container.GetContainerNumFreeSlots(bag)
-    else n, t = GetContainerNumFreeSlots(bag) end
-    if (t or 0) == 0 then free = free + (n or 0) end
-  end
-  return free
-end
-
-local function MerchantInfo(i)
-  if GetMerchantItemInfo then local _, _, price, batch, avail = GetMerchantItemInfo(i); return price, batch, avail end
-  local info = C_MerchantFrame and C_MerchantFrame.GetItemInfo and C_MerchantFrame.GetItemInfo(i) or {}
-  return info.price, info.stackCount, info.numAvailable
-end
-
--- Buys up to `stacks` stacks of the best food this vendor sells for your pet (or of your picked food).
-local function Restock()
-  local d = DB()
-  if buying or not d.buy or (d.stacks or 0) <= 0 or IsShiftKeyDown() or InCombatLockdown() then return end
-  local want, diet, level = Chosen(), Diet(), UnitLevel("player") or 1
-  if not want and not next(diet) then return end           -- diet unknown until you've had a pet out once
-  local pick
-  for i = 1, (GetMerchantNumItems() or 0) do
-    local link = GetMerchantItemLink(i)
-    local id = link and tonumber(link:match("item:(%d+)"))
-    if id then
-      local price, batch, avail = MerchantInfo(i)
-      local inf = INFO[id]
-      local ok
-      if want then ok = IsChosen(id, want) or (type(want) == "string" and GetMerchantItemInfo and tostring(GetMerchantItemInfo(i) or ""):lower() == want)
-      else ok = inf and diet[inf.diet] and inf.req <= level end
-      if ok and (avail == -1 or avail == nil or avail > 0) then
-        local v = inf and inf.req or 0
-        if not pick or v > pick.v then pick = { i = i, id = id, v = v, price = price or 0, batch = math.max(1, batch or 1) } end
-      end
-    end
-  end
-  if not pick then return end
-  local stack = select(8, GetItemInfo(pick.id)) or 20
-  local need = d.stacks * stack - GetItemCount(pick.id)
-  if need <= 0 then return end
-  local slots = FreeSlots()
-  need = math.min(need, slots * stack)
-  local buys = math.ceil(need / pick.batch)
-  if pick.price > 0 then buys = math.min(buys, math.floor(GetMoney() / pick.price)) end
-  local name = GetItemInfo(pick.id) or ("item " .. pick.id)
-  if buys <= 0 then
-    P(slots == 0 and "bags full, no pet food bought." or ("not enough money for " .. name .. ".")); return
-  end
-  local steps, left = {}, buys * pick.batch
-  while left > 0 do
-    local n
-    if pick.batch > 1 then n = 1; left = left - pick.batch else n = math.min(left, stack); left = left - n end
-    steps[#steps + 1] = n
-  end
-  P(string.format("buying %d x %s for your pet.", buys * pick.batch, name))
-  buying = true
-  local k = 0
-  local function step()
-    k = k + 1
-    if not steps[k] or not MerchantFrame or not MerchantFrame:IsShown() then buying = false; return end
-    BuyMerchantItem(pick.i, steps[k])
-    C_Timer.After(0.25, step)
-  end
-  step()
-end
+-- Neutze's Restock does the buying (one place for every vendor purchase); this tells it what your pet eats.
+BF.restockProviders = BF.restockProviders or {}
+table.insert(BF.restockProviders, {
+  key = "petfood", label = "Pet food",
+  on = function() return DB().buy end,
+  stacks = function() return DB().stacks or 0 end,
+  set = function(on, stacks) local d = DB(); if on ~= nil then d.buy = on end; if stacks then d.stacks = stacks end end,
+  match = function(i, id, name)
+    local want, diet, level = Chosen(), Diet(), UnitLevel("player") or 1
+    local inf = INFO[id]
+    local ok
+    if want then ok = IsChosen(id, want) or (type(want) == "string" and tostring(name or ""):lower() == want)
+    else ok = inf and diet[inf.diet] and inf.req <= level end      -- diet unknown until you've had a pet out once
+    if ok then return inf and inf.req or 0 end
+  end,
+  carried = function(pick) return GetItemCount(pick.id) end,
+})
 
 -- ---------- happiness ----------
 local lastWarn, lastHappy = 0, 3
@@ -197,12 +145,10 @@ local function CheckHappy()
 end
 
 local ev = CreateFrame("Frame")
-for _, e in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "UNIT_PET", "UNIT_HAPPINESS", "PET_UI_UPDATE", "PLAYER_REGEN_ENABLED" }) do
+for _, e in ipairs({ "UNIT_PET", "UNIT_HAPPINESS", "PET_UI_UPDATE", "PLAYER_REGEN_ENABLED" }) do
   pcall(ev.RegisterEvent, ev, e)
 end
 ev:SetScript("OnEvent", function(_, e, unit)
-  if e == "MERCHANT_SHOW" then C_Timer.After(0.4, Restock); return end   -- after Alerts' own restock
-  if e == "MERCHANT_CLOSED" then buying = false; return end
   if e == "UNIT_PET" and unit ~= "player" then return end
   if e == "UNIT_PET" or e == "PET_UI_UPDATE" then Diet(); C_Timer.After(1, BF.Update) end
   C_Timer.After(0.5, CheckHappy)
@@ -233,16 +179,10 @@ SEC.extraUI = function(p, anchor)
   local diet = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   diet:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -10)
   diet:SetText(DietText())
-  local buy, fs = Check(p, diet, -6, "At a vendor, keep this many stacks of it (hold Shift when you open the vendor to skip):",
-    function() return d.buy end, function(v) d.buy = v end)
-  local box = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
-  box:SetSize(28, 20); box:SetAutoFocus(false); box:SetNumeric(true); box:SetMaxLetters(2)
-  box:SetPoint("LEFT", fs, "RIGHT", 10, 0)
-  box:SetText(tostring(d.stacks))
-  local function apply(b) local n = tonumber(b:GetText()); if n then d.stacks = math.min(n, 10) end; b:SetText(tostring(d.stacks)) end
-  box:SetScript("OnEnterPressed", function(b) apply(b); b:ClearFocus() end)
-  box:SetScript("OnEditFocusLost", apply)
-  local happy = Check(p, buy, -2, "Tell me in chat when my pet is not happy",
+  local buy = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  buy:SetPoint("TOPLEFT", diet, "BOTTOMLEFT", 0, -8)
+  buy:SetText(BF.restockPage and "Neutze's Restock buys it at vendors (set the stacks on its page)." or "Install Neutze's Restock to buy it at vendors.")
+  local happy = Check(p, buy, -4, "Tell me in chat when my pet is not happy",
     function() return d.happy end, function(v) d.happy = v end)
   local status = BF.FieldRow(p, happy, {
     label = "Always use this food (name or item ID; empty = the best food for your pet's diet):",
