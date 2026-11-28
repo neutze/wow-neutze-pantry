@@ -1,6 +1,6 @@
 -- Neutze's Pantry core. Modules (NeutzePantry_Basics, _WellFed, _Elixirs, _Flasks, _Potions, _Protection, _Scrolls, _Juju,
 -- _Runes, _WeaponBuffs, _Ammo, _Dynamite, _Alchemy) register sections. Neutze's Companion, Stable and Macros need this core too:
--- they add their own pages under Neutze's Pantry in the options (BF.AddSubPage).
+-- they add their own pages under "Neutze QoL" in the options (BF.AddSubPage).
 -- Each section is a group of macro buttons; each macro always uses the strongest matching item in your bags.
 NeutzePantry = NeutzePantry or {}
 local BF = NeutzePantry
@@ -504,7 +504,7 @@ local function BuildMain(frame)
   local sub = Header("Neutze's Pantry", "Pick your spec here. Every module you have enabled has its own page below Neutze's Pantry on the left: click a button there to create its macro (General tab) and drop it on a bar. Turn modules on or off in the AddOns list.")
   local anchor = SpecRow(sub)
   local names = {}
-  for _, sec in ipairs(SortedSections()) do names[#names + 1] = PageName(sec) end
+  for _, sec in ipairs(SortedSections()) do if sec.group ~= "qol" then names[#names + 1] = PageName(sec) end end
   local l = content:CreateFontString(nil, "OVERLAY", #names > 0 and "GameFontHighlightSmall" or "GameFontRed")
   l:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -16)
   l:SetWidth(CONTENT_W); l:SetJustifyH("LEFT")
@@ -572,6 +572,33 @@ elseif InterfaceOptions_AddCategory then
   InterfaceOptions_AddCategory(panel)
 end
 
+-- Second top-level category, "Neutze QoL": the quality-of-life add-ons (Companion, Stable, Macros, Hush, Repair).
+-- Neutze's Pantry keeps the consumables. The QoL category is registered at login, only if it gets a page.
+local qolPanel = CreateFrame("Frame")
+qolPanel.name = "Neutze QoL"
+local qolCategory, qolNames = nil, {}
+Lazy(qolPanel, function(frame)
+  NewCanvas(frame)
+  local sub = Header("Neutze QoL", "Quality-of-life add-ons by Neutze. Each one has its own page below Neutze QoL on the left. Turn them on or off in the AddOns list. Consumables are under Neutze's Pantry.")
+  local l = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  l:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -16)
+  l:SetWidth(CONTENT_W); l:SetJustifyH("LEFT")
+  l:SetText("Your QoL add-ons: " .. table.concat(qolNames, ", ") .. ".")
+  usedHeight = usedHeight + 40
+  content:SetHeight(usedHeight + 40)
+end)
+local function QoLCategory()
+  if qolCategory ~= nil then return qolCategory end
+  if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
+    qolCategory = Settings.RegisterCanvasLayoutCategory(qolPanel, qolPanel.name)
+    Settings.RegisterAddOnCategory(qolCategory)
+  else
+    qolCategory = false
+    if InterfaceOptions_AddCategory then InterfaceOptions_AddCategory(qolPanel) end
+  end
+  return qolCategory
+end
+
 SLASH_NEUTZEPANTRY1 = "/pantry"
 SLASH_NEUTZEPANTRY2 = "/np"
 SLASH_NEUTZEPANTRY3 = "/neutze"
@@ -598,14 +625,20 @@ function BF.Open()
   elseif InterfaceOptionsFrame_OpenToCategory then InterfaceOptionsFrame_OpenToCategory(panel); InterfaceOptionsFrame_OpenToCategory(panel) end
 end
 
--- Sub-pages under "Neutze's Pantry": one per module, then Companion / Stable / Macros (BF.AddSubPage).
+-- Sub-pages under "Neutze's Pantry": one per consumable module. Under "Neutze QoL": Companion, Stable, Macros,
+-- Hush (BF.AddSubPage) and the Pantry modules marked group = "qol" (Repair).
 -- They are registered together at login, so the list is in module order whatever order the add-ons load in.
 local queued, registered = {}, false
 local function Register(q)
   local page = q.page
-  page.parent = panel.name                       -- old options window: nest under Neutze's Pantry
-  if category and Settings and Settings.RegisterCanvasLayoutSubcategory then
-    q.sub = Settings.RegisterCanvasLayoutSubcategory(category, page, page.name)
+  local parent, cat = panel, category
+  if q.qol then
+    parent, cat = qolPanel, QoLCategory()
+    qolNames[#qolNames + 1] = page.name
+  end
+  page.parent = parent.name                      -- old options window: nest under its category
+  if cat and Settings and Settings.RegisterCanvasLayoutSubcategory then
+    q.sub = Settings.RegisterCanvasLayoutSubcategory(cat, page, page.name)
   elseif InterfaceOptions_AddCategory then
     InterfaceOptions_AddCategory(page)
   end
@@ -616,9 +649,10 @@ local function Opener(q)
     elseif InterfaceOptionsFrame_OpenToCategory then InterfaceOptionsFrame_OpenToCategory(q.page); InterfaceOptionsFrame_OpenToCategory(q.page) end
   end
 end
--- Returns a function that opens the page.
-function BF.AddSubPage(page, order)
-  local q = { page = page, order = order or 1000 + #queued }
+-- Returns a function that opens the page. The add-ons that call this are the QoL ones, so their pages go under
+-- "Neutze QoL"; pass group "pantry" to put a page under Neutze's Pantry instead.
+function BF.AddSubPage(page, order, group)
+  local q = { page = page, order = order or 1000 + #queued, qol = group ~= "pantry" }
   if registered then Register(q) else queued[#queued + 1] = q end
   return Opener(q)
 end
@@ -628,7 +662,7 @@ local function RegisterAll()
     local f = CreateFrame("Frame")
     f.name = PageName(sec)
     Lazy(f, function(self) BuildSection(self, sec) end)
-    queued[#queued + 1] = { page = f, order = sec.display or sec.order }
+    queued[#queued + 1] = { page = f, order = sec.display or sec.order, qol = sec.group == "qol" }
   end
   table.sort(queued, function(x, y) return x.order < y.order end)
   for _, q in ipairs(queued) do Register(q) end

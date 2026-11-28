@@ -1,7 +1,8 @@
 # Changelog
 
 ## Unreleased
-- New module **Repair**: repairs all your gear when you open a vendor that can repair. Who pays, per character: guild bank first, then your money (default); your money first, then the guild bank; only your money; only the guild bank. Hold Shift to skip. The guild bank pays only where the client supports guild bank repairs, your rank allows it and today's limit covers the bill.
+- Options: two categories. **Neutze's Pantry** keeps the consumable modules; the quality-of-life add-ons (Companion, Stable, Macros, Hush, Repair) are under **Neutze QoL**.
+- New module **Repair** (under Neutze QoL): repairs all your gear when you open a vendor that can repair. Who pays, per character: guild bank first, then your money (default); your money first, then the guild bank; only your money; only the guild bank. Hold Shift to skip. The guild bank pays only where the client supports guild bank repairs, your rank allows it and today's limit covers the bill.
 - Alerts: when Well Fed, an elixir or a flask runs out, its macro gets the game's moving golden glow (it used to be a pulsing border), also when you have none left. The Well Fed, Elixir and Flask switches in /np > Alerts turn each one off.
 - Alerts: the red border also shows when a macro's main food is gone and it eats a lesser one (was a grey "alt").
 - Alerts: weapon buff macros (stones, oils, poisons) keep at least 1 by default, so they turn red when you run out.

@@ -74,7 +74,7 @@ local function Check(parent, point, rel, x, y, text, get, set)
   return cb
 end
 
-local SEC = { display = 92, order = 96, page = "Repair", title = "Repair: fix your gear at the vendor" }
+local SEC = { group = "qol", display = 92, order = 96, page = "Repair", title = "Repair: fix your gear at the vendor" }
 SEC.custom = function(p, h)
   local d = DB()
   local on = Check(p, "BOTTOMLEFT", h, 0, -6, "Repair automatically when I open a vendor that can repair (hold Shift to skip)",
