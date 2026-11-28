@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Debuffs: when the client hides your target's debuffs in combat, it follows your own Thunder Clap, Sunder Armor (stacks) and Demoralizing Shout per target instead: from the combat log where the client gives it, else from your casts on the target, with the debuff's time learned out of combat.
 - Options open faster: a page waits at most 3 frames for its size (was up to a second), only the page you're looking at is rebuilt when something changes (the others when you next open them; Best Buys used to rebuild every page after its price scan), and the price scan looks at no more than 300 items per frame.
 - Battle Potions: new macro **NPpoBest, Best for my class**: drinks the best battle potion you carry for your class (warriors: Rage, then Strength, Attack Power, Haste, Agility, Free Action, Armor). Best Buys shows it with the same order.
 - Best Buys window: Battle Potions start with "Best for your class" (warriors: Rage, then Strength, Attack Power, Haste, ...; rogues and hunters: Agility first; casters: Spell Power) with the next best kind as the alternative. Rage potions only show for warriors and druids.
