@@ -13,6 +13,7 @@ Small add-ons for World of Warcraft: Forever, one job each, so you install only 
 | **Neutze's Best Buys** | `NeutzeBestBuys` | For every Pantry macro, the best item you can use at your level and the cheapest one, priced from Auctionator and the vendors you've visited (`/np best`). |
 | **Neutze's Self Buffs** | `NeutzeSelfBuffs` | Watches the Cozy Sleeping Bag, campfire, Battle Shout, Victory Rush and Find Herbs / Minerals / Treasure, and tells Glow (required) when one is missing or about to run out. A threshold per buff; only what fits your class, race and skills. |
 | **Neutze's Repair** | `NeutzeRepair` | Auto repair at vendors: guild bank first, then your money (default), your money first, only yours, or only the guild bank. Shift skips; prints what it cost. |
+| **Neutze's Junk** | `NeutzeJunk` | Sells grey items at vendors. Optional: plain food and drinks without Well Fed too, keeping the strongest of each. Shift skips; prints what it sold. |
 | **Neutze's Hush** | `NeutzeHush` | Hides red error messages that only repeat what you know (`/hush`). |
 | **Neutze's Suite** | `NeutzeSuite` | No code: installs all of the above (and Companion, Stable, Macros) in one go. |
 

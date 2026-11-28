@@ -172,6 +172,8 @@ local function Restock()
 end
 
 -- At a vendor: say which shopping-list items it sells.
+BF.RestockNow = function() Restock() end
+
 local function ShopHint()
   local ids = {}
   for _, s in ipairs(BF.shopping) do if s.id then ids[s.id] = s end end
@@ -198,7 +200,9 @@ end
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "UNIT_INVENTORY_CHANGED" }) do ev:RegisterEvent(e) end
 ev:SetScript("OnEvent", function(_, e, unit)
-  if e == "MERCHANT_SHOW" then C_Timer.After(0.3, function() ShopHint(); Restock() end)
+  if e == "MERCHANT_SHOW" then
+    C_Timer.After(0.3, ShopHint)
+    if not BF.Junk then C_Timer.After(0.3, Restock) end    -- with Neutze's Junk: it sells first, then calls BF.RestockNow
   elseif e == "MERCHANT_CLOSED" then buying = false
   elseif unit == "player" then CheckAmmo() end
 end)

@@ -7,7 +7,7 @@ name: Release
 #   Secrets   tab: CF_API_KEY = a CurseForge API token (https://authors.curseforge.com/#/settings/api-tokens)
 #   Variables tab: one Project ID per add-on, from its CurseForge project page:
 #                  CURSEFORGE_PROJECT_ID (Neutze's Pantry; falls back to 1834708), CF_ID_CORE, CF_ID_GLOW,
-#                  CF_ID_RESTOCK, CF_ID_BESTBUYS, CF_ID_SELFBUFFS, CF_ID_REPAIR, CF_ID_HUSH, CF_ID_SUITE
+#                  CF_ID_RESTOCK, CF_ID_BESTBUYS, CF_ID_SELFBUFFS, CF_ID_REPAIR, CF_ID_JUNK, CF_ID_HUSH, CF_ID_SUITE
 # An add-on without its Project ID (or without CF_API_KEY) still goes to GitHub and the run shows a warning.
 on:
   push:
@@ -32,6 +32,7 @@ jobs:
           - { name: "Neutze's Best Buys",  pkgmeta: pkgmeta/bestbuys.pkgmeta,  id: CF_ID_BESTBUYS }
           - { name: "Neutze's Self Buffs", pkgmeta: pkgmeta/selfbuffs.pkgmeta, id: CF_ID_SELFBUFFS }
           - { name: "Neutze's Repair",     pkgmeta: pkgmeta/repair.pkgmeta,    id: CF_ID_REPAIR }
+          - { name: "Neutze's Junk",       pkgmeta: pkgmeta/junk.pkgmeta,      id: CF_ID_JUNK }
           - { name: "Neutze's Hush",       pkgmeta: pkgmeta/hush.pkgmeta,      id: CF_ID_HUSH }
           - { name: "Neutze's Suite",      pkgmeta: pkgmeta/suite.pkgmeta,     id: CF_ID_SUITE }
     env:
