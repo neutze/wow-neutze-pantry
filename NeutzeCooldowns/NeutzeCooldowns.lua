@@ -21,7 +21,7 @@ local CLASS = {
   },
 }
 local RACE = {   -- by the race's file name (UnitRace 2nd value)
-  NightElf = { { spell = "Shadowmeld" } },
+  NightElf = { { spell = "Shadowmeld" }, { spell = "Elune's Light" } },
   Dwarf    = { { spell = "Stoneform" } },
   Gnome    = { { spell = "Escape Artist" } },
   Human    = { { spell = "Perception" } },
