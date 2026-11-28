@@ -277,7 +277,7 @@ local function BodyFor(sec, c, best)
 end
 
 -- When a macro has nothing left to use, it shows an "empty" icon instead of the "?": an empty vial for potions,
--- elixirs, flasks and oils, a plain stone for weapon stones, else the icon of the item it used last, else one that
+-- elixirs, flasks and oils, a plain stone for weapon stones, the Well Fed icon for food, else the icon of the item it used last, else one that
 -- fits the module. The body then drops #showtooltip (which would bring the "?" back).
 local GetItemIcon = GetItemIcon or (C_Item and C_Item.GetItemIconByID) or function() end
 local function Tex(name)
@@ -301,6 +301,8 @@ function BF.EmptyIcon(sec, c)
     return GetItemIcon(EMPTY_VIAL) or Tex("INV_Drink_06")
   end
   if sec.kind == "weapon" then return GetItemIcon(ROUGH_STONE) or Tex("INV_Stone_01") end
+  -- food: the Well Fed buff icon (Johannes, 2026-11-28)
+  if sec.kind == "food" or (sec.kind == "basic" and (k == "hp" or k == "food")) then return Tex("Spell_Misc_Food") end
   local last = BF.StockDB().last[c.macro]
   if last and GetItemIcon(last) then return GetItemIcon(last) end
   local name = (sec.kind == "basic" and BASIC_ICON[k]) or KIND_ICON[sec.kind] or "INV_Misc_Bag_08"
