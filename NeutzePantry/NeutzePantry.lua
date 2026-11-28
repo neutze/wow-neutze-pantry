@@ -829,7 +829,7 @@ local function SafeBuild(frame, build)
 end
 local function Lazy(frame, build)
   -- The new options window shows a page before it has its size: build once the frame is wider than 200 px
-  -- (checked every frame, for at most a second), then refresh the scroll area a frame later so it draws at once.
+  -- (checked every frame, for at most 3 frames), then refresh the scroll area a frame later so it draws at once.
   local function settle(self)
     C_Timer.After(0, function()
       if self.scroll then
@@ -841,7 +841,9 @@ local function Lazy(frame, build)
   end
   local function try(self, n)
     local w = self.GetWidth and self:GetWidth()
-    if (type(w) ~= "number" or w <= 200) and n < 60 then
+    -- wait at most 3 frames for the real width (it used to be up to 60, a second of blank page); if it comes
+    -- later, OnSizeChanged rebuilds the page once
+    if (type(w) ~= "number" or w <= 200) and n < 3 then
       C_Timer.After(0, function() try(self, n + 1) end)
       return
     end
@@ -850,6 +852,7 @@ local function Lazy(frame, build)
     settle(self)
   end
   frame:SetScript("OnShow", function(self)
+    if self.built and self.dirty then self.dirty = false; SafeBuild(self, build) end   -- changed while hidden
     if self.built then settle(self); return end
     if self.pending then return end
     self.pending = true
@@ -864,7 +867,13 @@ local function Lazy(frame, build)
   end)
 end
 Lazy(panel, BuildMain)
-BF.Rebuild = function() for _, rebuild in pairs(built) do rebuild() end end
+-- Rebuild the page you are looking at now; every other page rebuilds the next time it is shown. Rebuilding all
+-- pages at once (Best Buys did that after each price scan) made opening the options stutter.
+BF.Rebuild = function()
+  for f, rebuild in pairs(built) do
+    if f.IsVisible and f:IsVisible() then rebuild() else f.dirty = true end
+  end
+end
 
 -- The Neutze's Pantry category only appears when something goes under it (a consumable module, Restock, Best
 -- Buys), so a player with only Repair or Hush doesn't see an empty Pantry.

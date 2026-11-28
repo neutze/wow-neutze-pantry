@@ -94,9 +94,10 @@ function B.Scan(done)
   local ids, i, retry = Candidates(), 0, {}
   local tries = 0
   local function step()
-    local n = 0
-    while n < 40 do
+    local n, looked = 0, 0
+    while n < 40 and looked < 300 do          -- per frame: 40 consumables, 300 items at most (no stutter)
       i = i + 1
+      looked = looked + 1
       local id = ids[i]
       if not id then break end
       local class = BF.ItemClass(id)
