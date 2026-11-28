@@ -2,23 +2,23 @@
 
 # wow-neutze-pantry
 
-Small add-ons for World of Warcraft: Forever, one job each, so you install only what you need. All of them need **Neutze's Core** (folder `NeutzePantry`; the CurseForge app installs it with them). Copy the folders into `World of Warcraft/_forever_/Interface/AddOns/`.
+Small add-ons for World of Warcraft: Forever, one job each and one repository each, so you install only what you need. This repository is **Neutze's Pantry**, the consumable modules. All of them need **Neutze's Core** (folder `NeutzePantry`; the CurseForge app installs it with them). Copy the folders into `World of Warcraft/_forever_/Interface/AddOns/`.
 
-| Add-on | Folder | Its one job |
+| Add-on | Repository | Its one job |
 |---|---|---|
-| **Neutze's Core** | `NeutzePantry` | Shared base: options window, saved settings, bag scan, stock counts. Nothing visible on its own. |
-| **Neutze's Pantry** | `NeutzePantry_*` | Macro buttons that always use the best consumable in your bags (below). |
-| **Neutze's Glow** | `NeutzeGlow` | Lights up buttons: golden when Well Fed, an elixir, a flask, a weapon buff or a Self Buff is missing or running out, or Victory Rush is ready; a border and a count when a Pantry item runs low. Works on Neutze macros and on spells, items and your own macros on the bar (Blizzard bars, Bartender4, Dominos). Switch it off per Pantry module. |
-| **Neutze's Restock** | `NeutzeRestock` | Buys drinks, plain food, ammunition and pet food at vendors up to the stacks you set, and keeps the shopping list (`/np shop`). Shift skips. |
-| **Neutze's Best Buys** | `NeutzeBestBuys` | For every Pantry macro, the best item you can use at your level and the cheapest one, priced from Auctionator and the vendors you've visited (`/np best`). |
-| **Neutze's Self Buffs** | `NeutzeSelfBuffs` | Watches the Cozy Sleeping Bag, campfire, Battle Shout, Victory Rush and Find Herbs / Minerals / Treasure, and tells Glow (required) when one is missing or about to run out. A threshold per buff; only what fits your class, race and skills. |
-| **Neutze's Debuffs** | `NeutzeDebuffs` | Warriors: Thunder Clap, Sunder Armor (until 5 stacks) and Demoralizing Shout glow when your enemy target doesn't have them (needs Glow). |
-| **Neutze's Cooldowns** | `NeutzeCooldowns` | Your class cooldowns and your race's ability (Shadowmeld, Stoneform, ...) glow when ready; interrupts while your target casts (needs Glow). |
-| **Neutze's Repair** | `NeutzeRepair` | Auto repair at vendors: guild bank first, then your money (default), your money first, only yours, or only the guild bank. Shift skips; prints what it cost. |
-| **Neutze's Junk** | `NeutzeJunk` | Sells grey items at vendors. Optional: plain food and drinks without Well Fed too, keeping the strongest of each. Shift skips; prints what it sold. |
-| **Neutze's Hush** | `NeutzeHush` | Hides red error messages that only repeat what you know (`/hush`). |
-| **Neutze's Cursor Fix** | `NeutzeCursor` | Brings back a stuck or vanished mouse cursor: a "Fix cursor" key (Key Bindings > AddOns) and a fix after every loading screen (`/cursor`). |
-| **Neutze's Suite** | `NeutzeSuite` | No code: installs all of the above (and Companion, Stable, Macros) in one go. |
+| **Neutze's Core** | [wow-neutze-core](https://github.com/neutze/wow-neutze-core) | Shared base (folder `NeutzePantry`): options window, saved settings, bag scan, stock counts. Required by all. |
+| **Neutze's Pantry** | this one | Macro buttons that always use the best consumable in your bags (below). |
+| **Neutze's Glow** | [wow-neutze-glow](https://github.com/neutze/wow-neutze-glow) | Lights up buttons when a buff runs out, a spell is ready or a consumable runs low. |
+| **Neutze's Restock** | [wow-neutze-restock](https://github.com/neutze/wow-neutze-restock) | Buys drinks, food, ammunition and pet food at vendors; shopping list. |
+| **Neutze's Best Buys** | [wow-neutze-bestbuys](https://github.com/neutze/wow-neutze-bestbuys) | The best and cheapest item for every Pantry macro, with prices; shop for any of your characters. |
+| **Neutze's Self Buffs** | [wow-neutze-selfbuffs](https://github.com/neutze/wow-neutze-selfbuffs) | Sleeping bag, campfire, shouts, tracking, shaman weapon enchants and totems. |
+| **Neutze's Debuffs** | [wow-neutze-debuffs](https://github.com/neutze/wow-neutze-debuffs) | Warriors: Thunder Clap, Sunder Armor and Demoralizing Shout on your target. |
+| **Neutze's Cooldowns** | [wow-neutze-cooldowns](https://github.com/neutze/wow-neutze-cooldowns) | Class cooldowns and racials glow when ready. |
+| **Neutze's Repair** | [wow-neutze-repair](https://github.com/neutze/wow-neutze-repair) | Auto repair at vendors, guild bank first. |
+| **Neutze's Junk** | [wow-neutze-junk](https://github.com/neutze/wow-neutze-junk) | Sells grey items (and plain food and drink if you like); keeps a bag slot free. |
+| **Neutze's Hush** | [wow-neutze-hush](https://github.com/neutze/wow-neutze-hush) | Hides red error messages that only repeat what you know. |
+| **Neutze's Cursor Fix** | [wow-neutze-cursorfix](https://github.com/neutze/wow-neutze-cursorfix) | Brings back a stuck or vanished mouse cursor. |
+| **Neutze's Suite** | [wow-neutze-suite](https://github.com/neutze/wow-neutze-suite) | Installs all of them in one go. |
 
 ## Neutze's Pantry
 

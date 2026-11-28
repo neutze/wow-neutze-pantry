@@ -1,6 +1,7 @@
 # Changelog
 
 ## v0.1.0 — 2026-11-28
+- **One repository per add-on.** This repository and its download are now only Neutze's Pantry (the NeutzePantry_* modules). Core, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk, Hush, Cursor Fix and Suite each have their own repository and CurseForge project.
 - Best Buys: "Shopping for" and "Spec" menus at the top. Pick any of your characters (they show once they have logged in with Best Buys) and one of its specs: the list then uses that character's class, professions, bags and targets.
 - Every price shows as gold, silver and copper, each in its coin's colour with its coin icon (Best Buys, Junk, Repair, Restock), never as a bare copper number.
 - New: Neutze's Cursor Fix (`NeutzeCursor`, `/cursor`): brings back a stuck or vanished cursor with a "Fix cursor" key binding (no key set) and by itself after every loading screen.

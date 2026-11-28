@@ -20,7 +20,6 @@ move-folders:
 ignore:
   - README.md
   - .github
-  - pkgmeta
   - screenshots
   - art
   - NeutzePantry_Alchemy/README.md
@@ -51,18 +50,6 @@ ignore:
   - NeutzePantry_WeaponBuffs/art
   - NeutzePantry_WellFed/README.md
   - NeutzePantry_WellFed/art
-  - NeutzeBestBuys
-  - NeutzeCooldowns
-  - NeutzeCursor
-  - NeutzeDebuffs
-  - NeutzeGlow
-  - NeutzeHush
-  - NeutzeJunk
-  - NeutzePantry
-  - NeutzeRepair
-  - NeutzeRestock
-  - NeutzeSelfBuffs
-  - NeutzeSuite
 
 manual-changelog:
   filename: CHANGELOG.md
