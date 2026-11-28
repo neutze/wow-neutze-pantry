@@ -2,7 +2,7 @@
 ## Title: Neutze's Hush
 ## Notes: Hides the red error messages that only repeat what you know ("Not enough mana", "Out of range", "Ability is not ready yet") and keeps the useful ones. Needs Neutze's Core. /hush
 ## Author: Johannes (written with Claude)
-## Version: 0.0.1
+## Version: 0.1.0
 ## IconTexture: Interface\AddOns\NeutzeHush\icon
 ## Category: Combat
 ## Group: NeutzePantry

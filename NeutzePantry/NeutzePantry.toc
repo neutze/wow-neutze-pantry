@@ -2,7 +2,7 @@
 ## Title: Neutze's Core
 ## Notes: The shared base of the Neutze add-ons (Pantry, Glow, Restock, Best Buys, Self Buffs, Repair, Hush, Companion, Stable, Macros): options window, saved settings, bag scan. Does nothing on its own. /np
 ## Author: Johannes (written with Claude)
-## Version: 0.0.1
+## Version: 0.1.0
 ## IconTexture: Interface\AddOns\NeutzePantry\icon
 ## Category: Bags & Inventory
 ## Group: NeutzePantry
