@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Options open at once: every Neutze page is built in the background a few seconds after login (one every 0.1 s, never in combat), at the width the options window had last time, and kept; button tooltips use the last bag scan instead of scanning again; Best Buys fills its list in place instead of rebuilding.
 - Cooldowns: hunters (Rapid Fire, Bestial Wrath, Intimidation, Aimed Shot, Scatter Shot, Deterrence; Feign Death and Disengage off by default; Mongoose Bite and Counterattack whenever usable) and shamans (Elemental Mastery, Nature's Swiftness, Stormstrike, Mana Tide Totem; Grounding Totem off by default; Earth Shock while your target casts).
 - Debuffs: when the client hides your target's debuffs in combat, it follows your own Thunder Clap, Sunder Armor (stacks) and Demoralizing Shout per target instead: from the combat log where the client gives it, else from your casts on the target, with the debuff's time learned out of combat.
 - Options open faster: a page waits at most 3 frames for its size (was up to a second), only the page you're looking at is rebuilt when something changes (the others when you next open them; Best Buys used to rebuild every page after its price scan), and the price scan looks at no more than 300 items per frame.

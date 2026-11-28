@@ -203,12 +203,16 @@ SEC.custom = function(p, h)
   local body = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   body:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -10)
   body:SetWidth(BF.CONTENT_W()); body:SetJustifyH("LEFT")
-  local function show()
+  local shownLines = 0
+  local function show()                       -- fills the text in place and grows the page; no rebuild
     local lines = B.Lines()
     body:SetText(#lines > 0 and table.concat(lines, "\n") or "Nothing found yet: open the auction house with Auctionator, or visit a vendor.")
+    local extra = (math.max(1, #lines) - math.max(1, shownLines)) * 13
+    shownLines = #lines
+    if extra ~= 0 and p.GetHeight and p.SetHeight then p:SetHeight(p:GetHeight() + extra) end
   end
-  btn:SetScript("OnClick", function() body:SetText("Looking at prices..."); B.Scan(function() show(); if BF.Rebuild then BF.Rebuild() end end) end)
-  if lastScan then show() else body:SetText("Looking at prices..."); B.Scan(function() if BF.Rebuild then BF.Rebuild() end end) end
+  btn:SetScript("OnClick", function() body:SetText("Looking at prices..."); B.Scan(show) end)
+  if lastScan then show() else body:SetText("Looking at prices..."); B.Scan(show) end
   local lines = #B.Lines()
   SEC.height = 60 + 30 + math.max(1, lines) * 13
   return body

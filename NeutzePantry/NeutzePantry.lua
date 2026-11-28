@@ -384,6 +384,7 @@ function BF.Update()
   if InCombatLockdown() then return end
   MigrateAll()
   local best = BF.Scan()
+  BF.lastScan = best                         -- kept for tooltips and pages: they don't scan the bags again
   for _, sec in ipairs(BF.sections) do
     for _, c in ipairs(sec.cats or {}) do
       local idx = GetMacroIndexByName(c.macro)
@@ -602,7 +603,7 @@ local function Section(sec, anchor, yOff)
       GameTooltip:SetOwner(self, "ANCHOR_TOP")
       GameTooltip:AddLine(c.macro)
       if c.tip then GameTooltip:AddLine(c.tip, .9, .9, .9, true) end
-      local all = BF.Scan()[sec.kind]
+      local all = (BF.lastScan or BF.Scan())[sec.kind] or {}
       local pick = all[c.key]
       if sec.body and not pick then
         local body = sec.body(c, all)
@@ -716,9 +717,11 @@ local function NewCanvas(frame)
   content = CreateFrame("Frame", nil, frame.scroll)
   frame.content = content
   local sw = frame.scroll.GetWidth and frame.scroll:GetWidth()
-  if type(sw) == "number" and sw > 200 then CONTENT_W = math.floor(sw) - 40 end
+  NeutzePantryDB = NeutzePantryDB or {}
+  if type(sw) == "number" and sw > 200 then CONTENT_W = math.floor(sw) - 40; NeutzePantryDB.optW = CONTENT_W end
   local fw = frame.GetWidth and frame:GetWidth()
-  if type(fw) == "number" and fw > 200 then frame.builtW = fw end
+  if type(fw) == "number" and fw > 200 then frame.builtW = fw; NeutzePantryDB.optFW = fw
+  else frame.builtW = NeutzePantryDB.optFW end   -- built ahead (hidden): the width the options window had last time
   content:SetSize(CONTENT_W + 32, 1)
   frame.scroll:SetScrollChild(content)
   usedHeight = 70
@@ -849,8 +852,10 @@ local function SafeBuild(frame, build)
     end
   end
 end
+local lazyPages = {}
 local function Lazy(frame, build)
   frame.neutzeLazy = true
+  lazyPages[#lazyPages + 1] = { frame = frame, build = build }
   -- The new options window shows a page before it has its size: build once the frame is wider than 200 px
   -- (checked every frame, for at most 3 frames), then refresh the scroll area a frame later so it draws at once.
   local function settle(self)
@@ -1068,6 +1073,20 @@ local function RegisterAll()
   table.sort(queued, function(x, y) return x.order < y.order end)
   for _, q in ipairs(queued) do Register(q) end
   registered = true
+  -- Build every page ahead, one every 0.1 s some seconds after login and out of combat, at the width the options
+  -- window had last time: opening a page then only shows it (Johannes: "can we cache so it's faster?").
+  NeutzePantryDB = NeutzePantryDB or {}
+  if NeutzePantryDB.optW then CONTENT_W = NeutzePantryDB.optW end
+  local i = 0
+  local function nextPage()
+    i = i + 1
+    local e = lazyPages[i]
+    if not e then return end
+    if InCombatLockdown() then i = i - 1; C_Timer.After(2, nextPage); return end
+    if not e.frame.built and not e.frame.pending then SafeBuild(e.frame, e.build) end
+    C_Timer.After(0.1, nextPage)
+  end
+  C_Timer.After(5, nextPage)
 end
 local login = CreateFrame("Frame")
 login:RegisterEvent("PLAYER_LOGIN")
