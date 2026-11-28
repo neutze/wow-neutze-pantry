@@ -50,7 +50,7 @@ end
 B.Search = Search
 
 -- ---------- the rows: what fits your class and spec ----------
--- A row shows when you made its macro, or when it fits you: no mana items for warriors and rogues, poisons only for
+-- A row shows when it fits you: no mana items for warriors and rogues, poisons only for
 -- rogues, stat food / elixirs only for the stats of your spec (the spec you picked in Neutze's Pantry), explosives
 -- only for engineers. Plain food and drink (no Well Fed) never: only potions, Well Fed food and the rest.
 local MANA = { mp = true, drink = true, mppot = true, gem = true, mana = true, rune = true, manaoil = true, wizard = true }
@@ -67,15 +67,21 @@ local function SpecStats()
   return out
 end
 local PLAIN = { hp = true, mp = true, food = true, drink = true }   -- plain food and drink: not worth a shopping row
+-- Caster things (mana, spell power, healing power, spell oils) are no use to warriors and rogues; melee things
+-- (attack power, strength, agility, weapon stones, rage) are no use to mages, priests and warlocks. Hybrids keep both.
+local CASTER = { sp = true, heal = true, fire = true, frost = true, shadow = true, int = true, spi = true, mp5 = true }
+local MELEE = { ap = true, str = true, agi = true, haste = true, hit = true, crit = true }
+local NO_CASTER = { WARRIOR = true, ROGUE = true }
+local NO_MELEE = { MAGE = true, PRIEST = true, WARLOCK = true }
+local AMMO = { auto = true, arrow = true, bullet = true }
 local function Fits(c, class, stats, sec)
-  local k = c.key
-  if sec and sec.kind == "basic" and PLAIN[k] then return false end
-  if MANA[k] or k == "mp5" or k == "spi" or k == "int" then
-    if class == "WARRIOR" or class == "ROGUE" then return false end
-  end
+  local k, kind = c.key, sec and sec.kind
+  if kind == "basic" and PLAIN[k] then return false end
+  if (MANA[k] or CASTER[k]) and NO_CASTER[class] then return false end
+  if (MELEE[k] or STONE[k] or (kind == "weapon" and k == "auto")) and NO_MELEE[class] then return false end
   if POISON[k] then return class == "ROGUE" end
-  if sec and sec.kind == "potion" and k == "rage" then return class == "WARRIOR" or class == "DRUID" end
-  if STONE[k] and (class == "MAGE" or class == "PRIEST" or class == "WARLOCK") then return false end
+  if kind == "potion" and k == "rage" then return class == "WARRIOR" or class == "DRUID" end
+  if kind == "ammo" and AMMO[k] then return class == "HUNTER" or class == "WARRIOR" or class == "ROGUE" end
   if STAT[k] then return stats[k] or false end
   return true
 end
@@ -94,7 +100,7 @@ local function HasProfession(name)
   end
   return false
 end
-local NEEDS = { explosive = "Engineering" }
+local NEEDS = { explosive = "Engineering", alchdmg = "Alchemy" }   -- profession-only items (Johannes, 2026-11-28)
 
 -- Battle potions: the first kind in Pantry's order for your class (BF.PotionOrder, Potions module) is "best for
 -- you", the next kind found the alternative (Johannes, 2026-11-28).
@@ -129,7 +135,9 @@ local function Rows()
         local have = st and st.n or (e and e.best and API.GetItemCount(e.best.id)) or 0
         local row = { sec = sec, c = c, e = e, have = have, want = want, made = BF.HasMacro(c.macro), alt = best }
         row.short = want > 0 and have < want
-        local fits = d.all or best or Fits(c, class, stats, sec) or (row.made and not (sec.kind == "basic" and PLAIN[c.key]))
+        -- Only what fits your class and spec, even when the macro exists: the NP macros sit on the shared
+        -- General tab, so "you made it" said nothing about this character (Mana Oil on a warrior, Johannes 2026-11-28).
+        local fits = d.all or best or Fits(c, class, stats, sec)
         if fits and (not d.short or row.short) then
           if not any then rows[#rows + 1] = head; any = true end
           rows[#rows + 1] = row

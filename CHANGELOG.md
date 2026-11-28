@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Best Buys: only rows that fit your class and spec, even when the macro exists (no Mana or Wizard Oil, mana potions or caster elixirs on a warrior or rogue; no stones or attack power on a mage, priest or warlock). Alchemy bombs only with Alchemy, like explosives only with Engineering.
 - Glow: an empty Pantry macro (elixir, whetstone, ...) is red straight after a /reload too; before, the golden buff glow showed until the first bag scan.
 - Self Buffs, shamans: Rockbiter, Flametongue, Frostbrand or Windfury Weapon glows when your main hand has no enchant or it runs out soon; your /castsequence totem macro glows in combat (or with an enemy targeted) when one of its totems is not down. One box each under Class on the Glow page.
 - Restock, hunters: ammunition buying is on, and the target is your quiver or ammo pouch plus one stack. Typing a number in the box sets a fixed count instead.
