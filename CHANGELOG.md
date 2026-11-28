@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- New module **Repair**: repairs all your gear when you open a vendor that can repair. Who pays, per character: guild bank first, then your money (default); your money first, then the guild bank; only your money; only the guild bank. Hold Shift to skip. The guild bank pays only where the client supports guild bank repairs, your rank allows it and today's limit covers the bill.
+- Alerts: when Well Fed, an elixir or a flask runs out, its macro gets the game's moving golden glow (it used to be a pulsing border), also when you have none left. The Well Fed, Elixir and Flask switches in /np > Alerts turn each one off.
+- Alerts: the red border also shows when a macro's main food is gone and it eats a lesser one (was a grey "alt").
+- Alerts: weapon buff macros (stones, oils, poisons) keep at least 1 by default, so they turn red when you run out.
+- Alerts: bar buttons are found by the macro's name, so the border and glow also show on macros that use an item.
 - New module **Pet Food** (hunters only): one Feed Pet macro, NPpfFeed, that feeds the right food for your pet's diet (or a food you pick by name or item ID). It eats leftovers first as long as the pet still loves them. At a vendor it keeps N stacks (default 1) of the best pet food you can use; Shift skips it. A chat reminder fires when your pet is not happy, and Alerts treats NPpfFeed like any other macro (keep at least 10, shopping list). `/np petfood` shows what your pet eats.
 - Fixed a Lua error at every vendor ("attempt to call a nil value", Alerts line 270). The Forever client has no global GetItemInfoInstant, so Pantry now uses its own helper (BF.ItemClass) with C_Item and GetItemInfo as fallbacks. Vendor restock also skips the vendor entirely when every restock option is off.
 - Options pages no longer stay blank sometimes. They build one frame after they open, rebuild when they get their real width, and if a page fails to build, the error is printed in chat and it tries again the next time you open it.
