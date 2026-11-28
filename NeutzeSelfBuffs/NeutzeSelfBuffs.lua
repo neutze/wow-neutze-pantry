@@ -22,7 +22,7 @@ local BUFFS = {
   { key = "camp",  macro = "NPsbCamp",  label = "Campfire", item = "Basic Campfire Kit", spell = "Basic Campfire", either = true,
     auras = { "campfire", "camp fire", "cozy fire" }, body = "#showtooltip\n/cast Basic Campfire",
     itemBody = "#showtooltip\n/use Basic Campfire Kit" },
-  { key = "shout", macro = "NPsbShout", label = "Battle Shout", spell = "Battle Shout", class = "WARRIOR", secs = 30,
+  { key = "shout", macro = "NPsbShout", label = "Battle Shout", spell = "Battle Shout", class = "WARRIOR", secs = 30, dur = 120,
     auras = { "battle shout" }, body = "#showtooltip\n/cast Battle Shout" },
   { key = "vrush", macro = "NPsbVictory", label = "Victory Rush", spell = "Victory Rush", class = "WARRIOR", ready = true,
     body = "#showtooltip\n/cast Victory Rush" },
@@ -116,28 +116,32 @@ local function Warn(b, left)
   end
   if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959) end
 end
+-- In combat the client hides auras from add-ons. So every out-of-combat read remembers when each buff runs out
+-- (expiry), and casting the spell in combat starts its full time again; in combat the glow follows those times
+-- instead of the last picture taken before the fight (that kept Battle Shout glowing after you recast it).
+local expiry, full = {}, {}       -- key -> GetTime() when it runs out (0 = not on you); key -> full duration seen
+local function Limit(b, s, dur)
+  -- minutes 0: the buff's own default (Battle Shout: 30 seconds, Johannes 2026-11-28), else the 1:30 / 5% rule
+  return ((s.minutes or 0) == 0 and b.secs)
+         or ((BF.Glow and BF.Glow.Threshold) and BF.Glow.Threshold(s.minutes, dur) or math.max((s.minutes or 0) * 60, 90))
+end
 local function Check(auras)
   local d, out = DB(), {}
+  local now = GetTime()
   if not auras then
-    for _, m in ipairs(lastAura) do out[#out + 1] = m end
+    for _, m in ipairs(lastAura) do out[#out + 1] = m end      -- tracking: as before the fight
+  else
+    wipe(lastAura)
+    local tracks, anyOn = {}, false
     for _, b in ipairs(BUFFS) do
-      if b.ready and d[b.key].on and Usable(b) then
-        local start, dur = GetSpellCooldown(b.spell)
-        if IsUsableSpell(b.spell) and ((start or 0) == 0 or (dur or 0) <= 1.5) then Keys(b, out) end
+      if b.track and d[b.key].on and Usable(b) then
+        tracks[#tracks + 1] = b
+        if Tracking(b, auras) then anyOn = true end
       end
     end
-    return out
+    if not anyOn then for _, b in ipairs(tracks) do Keys(b, out) end end
+    for _, k in ipairs(out) do lastAura[#lastAura + 1] = k end
   end
-  wipe(lastAura)
-  local tracks, anyOn = {}, false
-  for _, b in ipairs(BUFFS) do
-    if b.track and d[b.key].on and Usable(b) then
-      tracks[#tracks + 1] = b
-      if Tracking(b, auras) then anyOn = true end
-    end
-  end
-  if not anyOn then for _, b in ipairs(tracks) do Keys(b, out) end end
-  for _, k in ipairs(out) do lastAura[#lastAura + 1] = k end
   for _, b in ipairs(BUFFS) do
     local s = d[b.key]
     if b.ready and s.on and Usable(b) then
@@ -145,20 +149,41 @@ local function Check(auras)
       local start, dur = GetSpellCooldown(b.spell)
       if usable and ((start or 0) == 0 or (dur or 0) <= 1.5) then Keys(b, out) end
     elseif not b.track and not b.ready and s.on and Usable(b) then
-      local left, dur = Left(b, auras)
-      -- minutes 0: the buff's own default (Battle Shout: 30 seconds, Johannes 2026-11-28), else the 1:30 / 5% rule
-      local limit = ((s.minutes or 0) == 0 and b.secs)
-                    or ((BF.Glow and BF.Glow.Threshold) and BF.Glow.Threshold(s.minutes, dur) or math.max((s.minutes or 0) * 60, 90))
-      if not left or left < limit then
-        local n = #out
-        Keys(b, out)
-        for i = n + 1, #out do lastAura[#lastAura + 1] = out[i] end
-        if s.warn ~= false then Warn(b, left) end
-      else warned[b.key] = nil end
+      local left, dur
+      if auras then
+        left, dur = Left(b, auras)
+        expiry[b.key] = left and (left == math.huge and math.huge or now + left) or 0
+        if dur and dur > 0 then full[b.key] = dur end
+      elseif expiry[b.key] then
+        left = expiry[b.key] - now
+        if left <= 0 then left = nil end
+        dur = full[b.key]
+      end
+      if auras or expiry[b.key] then
+        if not left or left < Limit(b, s, dur) then
+          Keys(b, out)
+          if s.warn ~= false then Warn(b, left) end
+        else warned[b.key] = nil end
+      end
     end
   end
   return out
 end
+-- Recast in combat: the buff runs its full time again from now.
+local cast = CreateFrame("Frame")
+cast:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+cast:SetScript("OnEvent", function(_, _, unit, _, spellID)
+  if unit ~= "player" then return end
+  local name = spellID and GetSpellInfo(spellID)
+  if not name then return end
+  for _, b in ipairs(BUFFS) do
+    if b.spell == name and not b.ready and not b.track then
+      expiry[b.key] = GetTime() + (full[b.key] or b.dur or 120)
+      warned[b.key] = nil
+      if BF.Glow then BF.Glow.Refresh() end
+    end
+  end
+end)
 local G = BF.Glow
 if G and G.AddSwitch then          -- the on/off boxes on the Glow page: class buffs under your class, the rest under General
   local d, trackDone = DB(), false
