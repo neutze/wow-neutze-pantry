@@ -285,7 +285,7 @@ local function Tex(name)
   local id = GetFileIDFromPath and GetFileIDFromPath(path)
   return (id and id > 0) and id or name
 end
-local EMPTY_VIAL, ROUGH_STONE = 3371, 2835        -- item IDs: Empty Vial, Rough Stone
+local EMPTY_VIAL, ROUGH_STONE, BREAD = 3371, 2835, 4540   -- item IDs: Empty Vial, Rough Stone, Tough Hunk of Bread
 local VIAL_KINDS = { potion = true, elixir = true, flask = true, protection = true, alchdmg = true }
 local STONE_KEYS = { sharp = true, sharpcrit = true, weight = true, auto = true }
 local KIND_ICON = { food = "Spell_Misc_Food", ammo = "INV_Ammo_Arrow_01", explosive = "INV_Misc_Bomb_01",
@@ -294,7 +294,7 @@ local BASIC_ICON = { hp = "Spell_Misc_Food", food = "Spell_Misc_Food", mp = "INV
                      bandage = "INV_Misc_Bandage_15" }
 function BF.NamedIcon(name)
   if name == "vial" then return GetItemIcon(EMPTY_VIAL) or Tex("INV_Drink_06") end
-  if name == "food" then return Tex("Spell_Misc_Food") end
+  if name == "food" then return GetItemIcon(BREAD) or Tex("INV_Misc_Food_11") end   -- plain food: bread
   if name == "drink" then return Tex("INV_Drink_07") end
   return BF.ICON
 end
@@ -307,8 +307,9 @@ function BF.EmptyIcon(sec, c)
     return GetItemIcon(EMPTY_VIAL) or Tex("INV_Drink_06")
   end
   if sec.kind == "weapon" then return GetItemIcon(ROUGH_STONE) or Tex("INV_Stone_01") end
-  -- food: the Well Fed buff icon (Johannes, 2026-11-28)
-  if sec.kind == "food" or (sec.kind == "basic" and (k == "hp" or k == "food")) then return Tex("Spell_Misc_Food") end
+  -- Well Fed food: the Well Fed buff icon; plain food: bread (Johannes, 2026-11-28)
+  if sec.kind == "food" then return Tex("Spell_Misc_Food") end
+  if sec.kind == "basic" and (k == "hp" or k == "food") then return BF.NamedIcon("food") end
   local last = BF.StockDB().last[c.macro]
   if last and GetItemIcon(last) then return GetItemIcon(last) end
   local name = (sec.kind == "basic" and BASIC_ICON[k]) or KIND_ICON[sec.kind] or "INV_Misc_Bag_08"
