@@ -396,7 +396,8 @@ function BF.Update()
           icon = BF.EmptyIcon(sec, c)
         end
         local _, oldIcon, oldBody = GetMacroInfo(idx)
-        if oldBody ~= body or (icon ~= BF.ICON and oldIcon ~= icon) then EditMacro(idx, c.macro, icon, body) end
+        -- pcall: one macro the client refuses to edit must not stop the stock counts below (red borders)
+        if oldBody ~= body or (icon ~= BF.ICON and oldIcon ~= icon) then pcall(EditMacro, idx, c.macro, icon, body) end
       end
     end
   end

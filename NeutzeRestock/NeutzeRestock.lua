@@ -9,7 +9,33 @@ local BF = NeutzePantry
 if not BF or not BF.Needs or not BF.Needs("Neutze's Restock", 2) or BF.Replaces("Neutze's Restock", "NeutzePantry_Alerts") then return end
 local GetItemInfo = BF.API.GetItemInfo
 local P, ItemName = BF.Print, BF.ItemName
-local function DB() return BF.StockDB() end
+-- Hunters (Johannes, 2026-11-28): ammo buying is on, and the target is what your quiver or ammo pouch holds plus one
+-- stack, so you always carry a bit more than fits. Typing a number in the Ammunition box sets a fixed count instead.
+local function DB()
+  local d = BF.StockDB()
+  local a = d.restock and d.restock.ammo
+  if a and not a._hunterV and select(2, UnitClass("player")) == "HUNTER" then
+    a._hunterV, a.on, a.auto = 1, true, true
+  end
+  return d
+end
+local function NumSlots(bag)
+  if C_Container and C_Container.GetContainerNumSlots then return C_Container.GetContainerNumSlots(bag) or 0 end
+  return GetContainerNumSlots and GetContainerNumSlots(bag) or 0
+end
+local function BagType(bag)
+  local _, t
+  if C_Container and C_Container.GetContainerNumFreeSlots then _, t = C_Container.GetContainerNumFreeSlots(bag)
+  else _, t = GetContainerNumFreeSlots(bag) end
+  return t or 0
+end
+-- slots of your quivers and ammo pouches (bag family 1 = quiver, 2 = ammo pouch)
+local function QuiverSlots()
+  local n = 0
+  for bag = 1, 4 do local t = BagType(bag); if t == 1 or t == 2 then n = n + NumSlots(bag) end end
+  return n
+end
+BF.QuiverSlots = QuiverSlots
 BF.restockPage = true
 
 -- ---------- ammunition ----------
@@ -63,8 +89,16 @@ for _, kind in ipairs({ "drink", "food", "ammo" }) do
   BUILTIN[#BUILTIN + 1] = {
     key = kind, label = LABEL[kind], ammo = kind == "ammo",
     on = function() return DB().restock[kind].on end,
-    stacks = function() return DB().restock[kind].stacks or 0 end,
-    set = function(on, stacks) local r = DB().restock[kind]; if on ~= nil then r.on = on end; if stacks then r.stacks = stacks end end,
+    stacks = function()
+      local r = DB().restock[kind]
+      if kind == "ammo" and r.auto then local q = QuiverSlots(); if q > 0 then return q + 1 end end
+      return r.stacks or 0
+    end,
+    set = function(on, stacks)
+      local r = DB().restock[kind]
+      if on ~= nil then r.on = on end
+      if stacks and stacks ~= (kind == "ammo" and r.auto and QuiverSlots() > 0 and QuiverSlots() + 1) then r.stacks, r.auto = stacks, nil end
+    end,
     match = function(i, id, name, text)
       local k, v, sub = Kind(name, text, id)
       if k ~= kind or ReqLevel(text) > UnitLevel("player") then return end
@@ -254,7 +288,7 @@ SEC.custom = function(p, h)
   local list, prev = Providers(), v
   for i, r in ipairs(list) do
     local cb = Check(p, (i % 3 == 1) and prev or prev, ((i - 1) % 3) * 180, (i % 3 == 1) and -4 or 24, r.label, r.on, function(x) r.set(x, nil) end)
-    NumBox(p, "LEFT", cb, 120, 0, r.stacks, function(n) r.set(nil, math.min(n, 10)) end)
+    NumBox(p, "LEFT", cb, 120, 0, r.stacks, function(n) r.set(nil, math.min(n, r.ammo and 30 or 10)) end)
     if i % 3 == 1 then prev = cb end
   end
   height = height + 24 + math.ceil(#list / 3) * 26

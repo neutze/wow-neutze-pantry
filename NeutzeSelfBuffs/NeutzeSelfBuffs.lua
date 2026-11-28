@@ -203,6 +203,96 @@ if G and G.AddSwitch then          -- the on/off boxes on the Glow page: class b
     end
   end
 end
+-- ---------- shamans (Johannes, 2026-11-28) ----------
+-- Weapon enchant: Rockbiter, Flametongue, Frostbrand or Windfury Weapon glows when your main hand has no enchant or
+-- it runs out soon (the same 1:30 / 5% rule). GetWeaponEnchantInfo is not an aura, so it reads in combat too.
+-- Totems: your own macro with "/castsequence" and "Totem" in it glows when one of its totems is not down, in combat
+-- or with an enemy targeted (out of combat in town it would glow all the time).
+local IMBUES = { "Rockbiter Weapon", "Flametongue Weapon", "Frostbrand Weapon", "Windfury Weapon" }
+local function ShamanDB()
+  local d = DB()
+  d.shWeapon = d.shWeapon or { on = true }
+  d.shTotems = d.shTotems or { on = true }
+  return d
+end
+local function IsShaman() return select(2, UnitClass("player")) == "SHAMAN" end
+
+local function WeaponCheck(out)
+  if not ShamanDB().shWeapon.on then return end
+  local known = {}
+  for _, n in ipairs(IMBUES) do if GetSpellInfo(n) then known[#known + 1] = n end end
+  if #known == 0 or not GetWeaponEnchantInfo then return end
+  local ok, has, ms = pcall(GetWeaponEnchantInfo)
+  if not ok then return end
+  local left = has and (ms or 0) / 1000 or nil
+  local limit = (BF.Glow and BF.Glow.Threshold) and BF.Glow.Threshold(0, 300) or 90
+  if not left or left < limit then
+    for _, n in ipairs(known) do out[#out + 1] = "spell:" .. n:lower() end
+  end
+end
+
+-- the totems a macro casts: every "... Totem" name on its /castsequence lines
+local function TotemsOf(body)
+  local list = {}
+  for line in body:gmatch("[^\n]+") do
+    local seq = line:match("^/castsequence%s+(.+)")
+    if seq then
+      seq = seq:gsub("%b[]", ""):gsub("^%s*reset=%S+%s*", "")
+      for part in seq:gmatch("[^,;]+") do
+        local n = part:gsub("^%s+", ""):gsub("%s+$", "")
+        if n:find("Totem", 1, true) then list[#list + 1] = n end
+      end
+    end
+  end
+  return list
+end
+local function TotemUp(name)
+  if not GetTotemInfo then return true end          -- can't tell: never glow
+  for slot = 1, 4 do
+    local ok, have, tname, start, dur = pcall(GetTotemInfo, slot)
+    if ok and have and tname and tname:find(name, 1, true) and (start or 0) + (dur or 0) - GetTime() > 3 then return true end
+  end
+  return false
+end
+local function TotemCheck(out)
+  if not ShamanDB().shTotems.on then return end
+  if not (InCombatLockdown() or (UnitExists("target") and UnitCanAttack("player", "target") and not UnitIsDead("target"))) then return end
+  local nAcc, nChar = GetNumMacros()
+  local maxAcc = MAX_ACCOUNT_MACROS or 120
+  local function look(i)
+    local name, _, body = GetMacroInfo(i)
+    if name and body and body:find("/castsequence", 1, true) and body:find("Totem", 1, true) then
+      for _, t in ipairs(TotemsOf(body)) do
+        if not TotemUp(t) then out[#out + 1] = name; return end
+      end
+    end
+  end
+  for i = 1, nAcc do look(i) end
+  for i = maxAcc + 1, maxAcc + nChar do look(i) end
+end
+
+local function ShamanCheck()
+  local out = {}
+  if IsShaman() then WeaponCheck(out); TotemCheck(out) end
+  return out
+end
+
+if G and G.AddSwitch and IsShaman() then
+  local d = ShamanDB()
+  G.AddSwitch({ label = "Weapon enchant", group = "class", order = 40,
+    get = function() return d.shWeapon.on end, set = function(v) d.shWeapon.on = v end })
+  G.AddSwitch({ label = "Totems (castsequence macro)", group = "class", order = 41,
+    get = function() return d.shTotems.on end, set = function(v) d.shTotems.on = v end })
+end
+if G and G.buffChecks then
+  table.insert(G.buffChecks, ShamanCheck)
+  local tev = CreateFrame("Frame")
+  for _, e in ipairs({ "PLAYER_TOTEM_UPDATE", "PLAYER_TARGET_CHANGED", "UNIT_INVENTORY_CHANGED" }) do pcall(tev.RegisterEvent, tev, e) end
+  tev:SetScript("OnEvent", function(_, e, unit)
+    if not IsShaman() or (e == "UNIT_INVENTORY_CHANGED" and unit ~= "player") then return end
+    G.Refresh()
+  end)
+end
 if G and G.buffChecks then
   table.insert(G.buffChecks, Check)
   -- Victory Rush lights up for a few seconds only: refresh as soon as a spell becomes usable or comes off cooldown.

@@ -178,6 +178,22 @@ local function Stock(items)
       state[macro].stock, state[macro].n = s.stock, s.n
     end
   end
+  -- A Pantry macro whose body says "nothing left" is empty, whatever the stock table holds. This does not wait for
+  -- Core's first bag scan after a /reload, which is what let the golden buff glow win there (Johannes, 2026-11-28).
+  for _, sec in ipairs(BF.sections) do
+    if not (sec.kind and d.off[sec.kind]) then
+      for _, c in ipairs(sec.cats or {}) do
+        local i = GetMacroIndexByName(c.macro)
+        if i and i > 0 then
+          local _, _, body = GetMacroInfo(i)
+          if BF.IsEmptyBody(body) then
+            state[c.macro] = state[c.macro] or {}
+            state[c.macro].stock, state[c.macro].n = "empty", 0
+          end
+        end
+      end
+    end
+  end
   -- An item on the bar (or in a macro of yours) that a Pantry module knows: red when none is left.
   for _, id in pairs(items) do
     local kind = KindOf(id)
