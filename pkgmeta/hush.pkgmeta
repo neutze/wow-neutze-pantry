@@ -14,6 +14,7 @@ ignore:
   - NeutzeHush/art
   - NeutzeBestBuys
   - NeutzeCooldowns
+  - NeutzeCursor
   - NeutzeDebuffs
   - NeutzeGlow
   - NeutzeJunk

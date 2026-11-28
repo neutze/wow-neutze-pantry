@@ -5,5 +5,5 @@
 ## Version: 0.1.0
 ## Category: Bags & Inventory
 ## Group: NeutzePantry
-## OptionalDeps: NeutzePantry, NeutzeGlow, NeutzeRestock, NeutzeBestBuys, NeutzeSelfBuffs, NeutzeDebuffs, NeutzeCooldowns, NeutzeRepair, NeutzeJunk, NeutzeHush, NeutzeCompanion, NeutzeStable, NeutzeMacros
+## OptionalDeps: NeutzePantry, NeutzeGlow, NeutzeRestock, NeutzeBestBuys, NeutzeSelfBuffs, NeutzeDebuffs, NeutzeCooldowns, NeutzeRepair, NeutzeJunk, NeutzeHush, NeutzeCursor, NeutzeCompanion, NeutzeStable, NeutzeMacros
 ## X-Part-Of: Neutze's

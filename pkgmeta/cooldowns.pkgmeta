@@ -13,6 +13,7 @@ ignore:
   - NeutzeCooldowns/README.md
   - NeutzeCooldowns/art
   - NeutzeBestBuys
+  - NeutzeCursor
   - NeutzeDebuffs
   - NeutzeGlow
   - NeutzeHush

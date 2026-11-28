@@ -17,6 +17,7 @@ Small add-ons for World of Warcraft: Forever, one job each, so you install only 
 | **Neutze's Repair** | `NeutzeRepair` | Auto repair at vendors: guild bank first, then your money (default), your money first, only yours, or only the guild bank. Shift skips; prints what it cost. |
 | **Neutze's Junk** | `NeutzeJunk` | Sells grey items at vendors. Optional: plain food and drinks without Well Fed too, keeping the strongest of each. Shift skips; prints what it sold. |
 | **Neutze's Hush** | `NeutzeHush` | Hides red error messages that only repeat what you know (`/hush`). |
+| **Neutze's Cursor** | `NeutzeCursor` | Brings back a stuck or vanished mouse cursor: a "Fix cursor" key (Key Bindings > AddOns) and a fix after every loading screen (`/cursor`). |
 | **Neutze's Suite** | `NeutzeSuite` | No code: installs all of the above (and Companion, Stable, Macros) in one go. |
 
 ## Neutze's Pantry

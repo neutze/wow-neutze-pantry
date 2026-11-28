@@ -53,6 +53,7 @@ ignore:
   - NeutzePantry_WellFed/art
   - NeutzeBestBuys
   - NeutzeCooldowns
+  - NeutzeCursor
   - NeutzeDebuffs
   - NeutzeGlow
   - NeutzeHush
