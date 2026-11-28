@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Junk: one choice for plain food and drinks (no Well Fed), used for selling and for destroying: None, Low (all but the strongest food and drink) or All. New, off by default: **keep a bag slot free**. When your bags are full it destroys one junk item, the weakest plain food or drink first, else the grey stack with the lowest sell value, and says what it destroyed. If the client doesn't let add-ons destroy items, it says so once; `/np junk free` or the "Destroy one now" button does it on your click.
 - Less stutter in combat: Glow only walks your action bars again when they change (not on every rage or cooldown update) and refreshes at most five times a second, and the bag scan reads each item's tooltip once per session instead of after every loot.
 - The Best Buys window is a Blizzard portrait window (like the bags or the auction house), with quality borders on the items and the buttons along the bottom.
 - Best Buys has a shopping window: `/np best`, the minimap button (or any LibDataBroker bar such as HidingBar) and, if you like, it opens by itself next to the auction house. One row per Pantry macro: the best item you can use at your level, the cheapest one, their prices, how many you carry against your target and what the rest costs. Click an item to search it at the auction house (Auctionator when installed), Shift-click to link it; "Search what I'm short of" searches every missing item at once. `/np best print` still writes the list to chat.
