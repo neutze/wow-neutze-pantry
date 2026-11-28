@@ -1,6 +1,7 @@
 -- Neutze's Self Buffs: one macro per buff you put on yourself. With Neutze's Alerts the macro glows golden when the
 -- buff is missing or has less than N minutes left (default 15, set per buff, for all characters).
 --  * NPsbBag:   uses the Cozy Sleeping Bag. Glows only when the bag is in your bags.
+--  * NPsbCamp:  uses the Basic Campfire Kit, same rules.
 --  * NPsbShout: casts Battle Shout (warriors). Glows only when you know the spell.
 --  * NPsbHerbs, NPsbMinerals, NPsbTreasure: Find Herbs, Find Minerals, Find Treasure (dwarves). Only one tracking can
 --    be on at a time, so these glow together when none of them is on (no minutes).
@@ -10,6 +11,8 @@ local P = BF.Print
 local BUFFS = {
   { key = "bag",   macro = "NPsbBag",   label = "Cozy Sleeping Bag", item = "Cozy Sleeping Bag",
     auras = { "cozy sleeping bag", "sleeping bag", "cozy" }, body = "#showtooltip\n/use Cozy Sleeping Bag" },
+  { key = "camp",  macro = "NPsbCamp",  label = "Campfire Kit", item = "Basic Campfire Kit",
+    auras = { "campfire", "camp fire" }, body = "#showtooltip\n/use Basic Campfire Kit" },
   { key = "shout", macro = "NPsbShout", label = "Battle Shout", spell = "Battle Shout", class = "WARRIOR",
     auras = { "battle shout" }, body = "#showtooltip\n/cast Battle Shout" },
   { key = "herbs",    macro = "NPsbHerbs",    label = "Find Herbs",    spell = "Find Herbs",    track = true, body = "#showtooltip\n/cast Find Herbs" },
