@@ -4,6 +4,6 @@
 ## Author: Johannes (written with Claude)
 ## Version: 0.0.1
 ## Category: Bags & Inventory
-## Group: Neutze's
+## Group: NeutzePantry
 ## OptionalDeps: NeutzePantry, NeutzeGlow, NeutzeRestock, NeutzeBestBuys, NeutzeSelfBuffs, NeutzeRepair, NeutzeJunk, NeutzeHush, NeutzeCompanion, NeutzeStable, NeutzeMacros
 ## X-Part-Of: Neutze's

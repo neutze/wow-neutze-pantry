@@ -5,7 +5,7 @@
 ## Version: 0.0.1
 ## IconTexture: Interface\Icons\Ability_Warrior_BattleShout
 ## Category: Bags & Inventory
-## Group: Neutze's
+## Group: NeutzePantry
 ## Dependencies: NeutzePantry, NeutzeGlow
 ## X-Part-Of: Neutze's
 

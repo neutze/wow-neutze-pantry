@@ -5,7 +5,7 @@
 ## Version: 0.0.1
 ## IconTexture: Interface\Icons\Spell_Holy_SurgeOfLight
 ## Category: Bags & Inventory
-## Group: Neutze's
+## Group: NeutzePantry
 ## Dependencies: NeutzePantry
 ## X-Part-Of: Neutze's
 

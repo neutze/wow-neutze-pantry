@@ -5,7 +5,7 @@
 ## Version: 0.0.1
 ## IconTexture: Interface\AddOns\NeutzePantry\icon
 ## Category: Bags & Inventory
-## Group: Neutze's
+## Group: NeutzePantry
 ## OptionalDeps: Buffet
 ## SavedVariables: NeutzePantryDB
 ## SavedVariablesPerCharacter: NeutzePantryCharDB
