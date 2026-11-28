@@ -542,7 +542,7 @@ local function BuildMain(frame)
   local sub = Header("Neutze's Pantry", "Pick your spec here. Every module you have enabled has its own page below Neutze's Pantry on the left: click a button there to create its macro (General tab) and drop it on a bar. Turn modules on or off in the AddOns list.")
   local anchor = SpecRow(sub)
   local names = {}
-  for _, sec in ipairs(SortedSections()) do if sec.group ~= "qol" then names[#names + 1] = PageName(sec) end end
+  for _, sec in ipairs(SortedSections()) do if not sec.group then names[#names + 1] = PageName(sec) end end
   local l = content:CreateFontString(nil, "OVERLAY", #names > 0 and "GameFontHighlightSmall" or "GameFontRed")
   l:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -16)
   l:SetWidth(CONTENT_W); l:SetJustifyH("LEFT")
@@ -610,31 +610,38 @@ elseif InterfaceOptions_AddCategory then
   InterfaceOptions_AddCategory(panel)
 end
 
--- Second top-level category, "Neutze QoL": the quality-of-life add-ons (Companion, Stable, Macros, Hush, Repair).
--- Neutze's Pantry keeps the consumables. The QoL category is registered at login, only if it gets a page.
-local qolPanel = CreateFrame("Frame")
-qolPanel.name = "Neutze QoL"
-local qolCategory, qolNames = nil, {}
-Lazy(qolPanel, function(frame)
-  NewCanvas(frame)
-  local sub = Header("Neutze QoL", "Quality-of-life add-ons by Neutze. Each one has its own page below Neutze QoL on the left. Turn them on or off in the AddOns list. Consumables are under Neutze's Pantry.")
-  local l = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  l:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -16)
-  l:SetWidth(CONTENT_W); l:SetJustifyH("LEFT")
-  l:SetText("Your QoL add-ons: " .. table.concat(qolNames, ", ") .. ".")
-  usedHeight = usedHeight + 40
-  content:SetHeight(usedHeight + 40)
-end)
-local function QoLCategory()
-  if qolCategory ~= nil then return qolCategory end
+-- More top-level categories beside Neutze's Pantry (the consumables), each registered at login only if it gets
+-- a page: Self Buffs (sleeping bag, campfire, shouts, tracking), Glow (Alerts: button highlights, stock, restock)
+-- and Neutze QoL (Companion, Stable, Macros, Hush, Repair). A section picks one with sec.group.
+local GROUPS = {
+  selfbuffs = { title = "Neutze's Self Buffs", text = "Buttons for the buffs you put on yourself. Each page is below Neutze's Self Buffs on the left." },
+  glow      = { title = "Neutze's Glow", text = "How your buttons light up: golden when a buff runs out, a border when stock is low, plus the shopping list and vendor restock." },
+  qol       = { title = "Neutze QoL", text = "Quality-of-life add-ons by Neutze. Each one has its own page below Neutze QoL on the left. Turn them on or off in the AddOns list." },
+}
+for _, g in pairs(GROUPS) do
+  g.panel, g.names = CreateFrame("Frame"), {}
+  g.panel.name = g.title
+  Lazy(g.panel, function(frame)
+    NewCanvas(frame)
+    local sub = Header(g.title, g.text .. " Food, potions and other consumables are under Neutze's Pantry.")
+    local l = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    l:SetPoint("TOPLEFT", sub, "BOTTOMLEFT", 0, -16)
+    l:SetWidth(CONTENT_W); l:SetJustifyH("LEFT")
+    l:SetText("Pages: " .. table.concat(g.names, ", ") .. ".")
+    usedHeight = usedHeight + 40
+    content:SetHeight(usedHeight + 40)
+  end)
+end
+local function GroupCategory(g)
+  if g.category ~= nil then return g.category end
   if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
-    qolCategory = Settings.RegisterCanvasLayoutCategory(qolPanel, qolPanel.name)
-    Settings.RegisterAddOnCategory(qolCategory)
+    g.category = Settings.RegisterCanvasLayoutCategory(g.panel, g.panel.name)
+    Settings.RegisterAddOnCategory(g.category)
   else
-    qolCategory = false
-    if InterfaceOptions_AddCategory then InterfaceOptions_AddCategory(qolPanel) end
+    g.category = false
+    if InterfaceOptions_AddCategory then InterfaceOptions_AddCategory(g.panel) end
   end
-  return qolCategory
+  return g.category
 end
 
 SLASH_NEUTZEPANTRY1 = "/pantry"
@@ -673,16 +680,17 @@ function BF.Open()
   elseif InterfaceOptionsFrame_OpenToCategory then InterfaceOptionsFrame_OpenToCategory(panel); InterfaceOptionsFrame_OpenToCategory(panel) end
 end
 
--- Sub-pages under "Neutze's Pantry": one per consumable module. Under "Neutze QoL": Companion, Stable, Macros,
--- Hush (BF.AddSubPage) and the Pantry modules marked group = "qol" (Repair).
+-- Sub-pages under "Neutze's Pantry": one per consumable module. Under the other categories (GROUPS): the Pantry
+-- modules marked sec.group, and under "Neutze QoL" also Companion, Stable, Macros, Hush (BF.AddSubPage).
 -- They are registered together at login, so the list is in module order whatever order the add-ons load in.
 local queued, registered = {}, false
 local function Register(q)
   local page = q.page
   local parent, cat = panel, category
-  if q.qol then
-    parent, cat = qolPanel, QoLCategory()
-    qolNames[#qolNames + 1] = page.name
+  local g = q.group and GROUPS[q.group]
+  if g then
+    parent, cat = g.panel, GroupCategory(g)
+    g.names[#g.names + 1] = page.name
   end
   page.parent = parent.name                      -- old options window: nest under its category
   if cat and Settings and Settings.RegisterCanvasLayoutSubcategory then
@@ -700,7 +708,7 @@ end
 -- Returns a function that opens the page. The add-ons that call this are the QoL ones, so their pages go under
 -- "Neutze QoL"; pass group "pantry" to put a page under Neutze's Pantry instead.
 function BF.AddSubPage(page, order, group)
-  local q = { page = page, order = order or 1000 + #queued, qol = group ~= "pantry" }
+  local q = { page = page, order = order or 1000 + #queued, group = group ~= "pantry" and (group or "qol") or nil }
   if registered then Register(q) else queued[#queued + 1] = q end
   return Opener(q)
 end
@@ -710,7 +718,7 @@ local function RegisterAll()
     local f = CreateFrame("Frame")
     f.name = PageName(sec)
     Lazy(f, function(self) BuildSection(self, sec) end)
-    queued[#queued + 1] = { page = f, order = sec.display or sec.order, qol = sec.group == "qol" }
+    queued[#queued + 1] = { page = f, order = sec.display or sec.order, group = sec.group }
   end
   table.sort(queued, function(x, y) return x.order < y.order end)
   for _, q in ipairs(queued) do Register(q) end
