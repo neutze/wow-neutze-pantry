@@ -153,6 +153,8 @@ local function Paint(map)
     if not s then f:Hide(); f.pulse:Stop(); Glow(f, false)
     else
       f:Show()
+      -- Empty wins: with none left, the button is red, not golden, even when the buff is missing (Johannes, 2026-11-28)
+      if s.stock == "empty" then s.buff = nil end
       Glow(f, s.buff and true or false)
       local c = s.stock and COLORS[s.stock] or {1, .85, .2}
       f.border:SetVertexColor(c[1], c[2], c[3])
