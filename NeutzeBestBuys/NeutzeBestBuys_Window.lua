@@ -74,6 +74,7 @@ local function Fits(c, class, stats, sec)
     if class == "WARRIOR" or class == "ROGUE" then return false end
   end
   if POISON[k] then return class == "ROGUE" end
+  if sec and sec.kind == "potion" and k == "rage" then return class == "WARRIOR" or class == "DRUID" end
   if STONE[k] and (class == "MAGE" or class == "PRIEST" or class == "WARLOCK") then return false end
   if STAT[k] then return stats[k] or false end
   return true
@@ -95,6 +96,34 @@ local function HasProfession(name)
 end
 local NEEDS = { explosive = "Engineering" }
 
+-- Battle potions: which one is best for your class, in order; the first one found is "best for you", the next one
+-- the alternative (Johannes, 2026-11-28). Classes not listed go by the stats of their spec.
+local POTION_ORDER = {
+  WARRIOR = { "rage", "str", "ap", "haste", "agi", "free", "armor" },
+  ROGUE   = { "agi", "haste", "ap", "str", "free", "speed" },
+  HUNTER  = { "agi", "ap", "haste", "free" },
+  MAGE    = { "sp", "haste", "free" },
+  WARLOCK = { "sp", "haste", "free" },
+  PRIEST  = { "sp", "haste", "free" },
+}
+local function PotionPick(sec, r, class, stats)
+  local order = POTION_ORDER[class]
+  if not order then
+    order = {}
+    for _, k in ipairs(BF.Priority()) do if stats[k] then order[#order + 1] = k end end
+    order[#order + 1] = "haste"; order[#order + 1] = "free"
+  end
+  local first, second
+  for _, k in ipairs(order) do
+    local e = r[k]
+    if e and e.best then
+      if not first then first = e.best elseif e.best.id ~= first.id then second = e.best; break end
+    end
+  end
+  if not first then return end
+  return { best = first, cheap = second }
+end
+
 local function Rows()
   local rows, d = {}, DB()
   local _, class = UnitClass("player")
@@ -104,6 +133,14 @@ local function Rows()
       local r = B.results[sec] or {}
       local head = { head = sec.page or sec.title }
       local any = false
+      if sec.kind == "potion" and not d.short then
+        local e = PotionPick(sec, r, class, stats)
+        if e then
+          rows[#rows + 1] = head; any = true
+          rows[#rows + 1] = { sec = sec, c = { label = "Best for your class", macro = "", key = "_best" }, e = e,
+                              have = API.GetItemCount(e.best.id), want = 0, made = true, alt = true }
+        end
+      end
       for _, c in ipairs(sec.cats) do
         local e = r[c.key] or r[BF.STOCK_KEY[c.key] or ""]
         local want = BF.Target(sec, c)
@@ -216,7 +253,7 @@ local function ShowRow(f, row, odd)
   f.bg:SetShown(not isHead and odd)
   if isHead then f.head:SetText(row.head); return end
   local c, e = row.c, row.e
-  f.macro:SetText((row.made and "|cffffffff" or "|cff909090") .. c.label .. "|r |cff707070" .. c.macro .. "|r")
+  f.macro:SetText(row.alt and ("|cffffd100" .. c.label .. "|r") or ((row.made and "|cffffffff" or "|cff909090") .. c.label .. "|r |cff707070" .. c.macro .. "|r"))
   SetItem(f.best, e and e.best)
   SetItem(f.cheap, e and e.cheap and e.best and e.cheap.id ~= e.best.id and e.cheap or nil)
   if e and e.best and not (e.cheap and e.cheap.id ~= e.best.id) then f.cheap.text:SetText("|cff808080same|r") end
@@ -358,7 +395,7 @@ local function Build()
   head:SetSize(W - 40, 14)
   Header(head, "Macro", 4)
   Header(head, "Best for you", COLS.macro + 4)
-  Header(head, "Cheaper alternative", COLS.macro + COLS.best + 4)
+  Header(head, "Alternative", COLS.macro + COLS.best + 4)
   Header(head, "Have / target", COLS.macro + COLS.best + COLS.cheap - 4)
   Header(head, "To buy", COLS.macro + COLS.best + COLS.cheap + COLS.have + 8)
   local rule = list:CreateTexture(nil, "ARTWORK")
