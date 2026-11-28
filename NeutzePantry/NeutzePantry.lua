@@ -404,6 +404,17 @@ function BF.Update()
 end
 -- Modules can hook in: BF.onUpdate (called with the scan after macros are updated) and BF.commands (/np <word>).
 BF.onUpdate, BF.commands = BF.onUpdate or {}, BF.commands or {}
+BF.commands.timing = function()
+  local list = {}
+  for name, t in pairs(BF.timing or {}) do list[#list + 1] = { name = name, t = t } end
+  table.sort(list, function(a, b) return a.t.max > b.t.max end)
+  BF.Print(#list == 0 and "no page built yet: open some options pages first." or "page build times (slowest first):")
+  for _, e in ipairs(list) do
+    print(string.format("  %s: last %.0f ms, slowest %.0f ms, built %d times, waited %s frames", e.name, e.t.last, e.t.max, e.t.n, tostring(e.t.wait or 0)))
+  end
+  local t0 = debugprofilestop(); BF.Scan(); local scan = debugprofilestop() - t0
+  print(string.format("  bag scan: %.0f ms", scan))
+end
 BF.BodyFor = function(sec, c, best) return BodyFor(sec, c, best) end
 
 local pending = false
@@ -813,8 +824,19 @@ end
 -- for good. So: build one frame later, catch errors (report once, try again next time the page is shown),
 -- and rebuild when the page gets its real width.
 local built = {}            -- frame -> rebuild function, for pages that have been shown
+-- How long each page took to build (ms), to find slow pages: /np timing.
+BF.timing = {}
 local function SafeBuild(frame, build)
+  local t0 = debugprofilestop and debugprofilestop()
   local ok, err = pcall(build, frame)
+  if t0 then
+    local name = tostring(frame.name or "?")
+    local t = BF.timing[name] or { n = 0, last = 0, max = 0 }
+    t.n, t.last = t.n + 1, debugprofilestop() - t0
+    t.max = math.max(t.max, t.last)
+    t.wait = frame.waitedFrames
+    BF.timing[name] = t
+  end
   if ok then
     frame.built = true
     built[frame] = function() SafeBuild(frame, build) end
@@ -828,6 +850,7 @@ local function SafeBuild(frame, build)
   end
 end
 local function Lazy(frame, build)
+  frame.neutzeLazy = true
   -- The new options window shows a page before it has its size: build once the frame is wider than 200 px
   -- (checked every frame, for at most 3 frames), then refresh the scroll area a frame later so it draws at once.
   local function settle(self)
@@ -848,6 +871,7 @@ local function Lazy(frame, build)
       return
     end
     self.pending = false
+    self.waitedFrames = n
     SafeBuild(self, build)
     settle(self)
   end
@@ -987,8 +1011,23 @@ local function Settle(frame)
     C_Timer.After(0.1, function() SettleScrolls(self) end)
   end)
 end
+local function Timed(page)       -- pages that build themselves (Companion, Stable, Macros, Hush): time their OnShow
+  local orig = page.GetScript and page:GetScript("OnShow")
+  if not orig or page.neutzeTimed or not debugprofilestop then return end
+  page.neutzeTimed = true
+  page:SetScript("OnShow", function(self, ...)
+    local t0 = debugprofilestop()
+    orig(self, ...)
+    local name = tostring(self.name or "?")
+    local t = BF.timing[name] or { n = 0, last = 0, max = 0 }
+    t.n, t.last = t.n + 1, debugprofilestop() - t0
+    t.max = math.max(t.max, t.last)
+    BF.timing[name] = t
+  end)
+end
 local function Register(q)
   local page = q.page
+  if not page.neutzeLazy then Timed(page) end
   Settle(page)
   local parent, cat = panel, nil
   local g = q.group and GROUPS[q.group]
