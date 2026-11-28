@@ -13,6 +13,7 @@ ignore:
   - NeutzeRepair/README.md
   - NeutzeRepair/art
   - NeutzeBestBuys
+  - NeutzeDebuffs
   - NeutzeGlow
   - NeutzeHush
   - NeutzeJunk

@@ -13,6 +13,7 @@ ignore:
   - NeutzeSelfBuffs/README.md
   - NeutzeSelfBuffs/art
   - NeutzeBestBuys
+  - NeutzeDebuffs
   - NeutzeGlow
   - NeutzeHush
   - NeutzeJunk

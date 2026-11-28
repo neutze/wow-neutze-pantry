@@ -323,6 +323,14 @@ end
 -- Other add-ons (Self Buffs) add checks: f(auras) returns the keys that should glow: macro names,
 -- "spell:<name>" or "item:<name>" (lower case). auras = { { name, left, id }, ... }, or nil in combat (unreadable).
 A.buffChecks = A.buffChecks or {}
+-- On/off switches shown on the Glow page, in two groups: "general" (everyone) and "class" (this character's class).
+-- s = { label, group = "general"|"class", get(), set(on), order }. Self Buffs and Debuffs add theirs.
+A.switches = A.switches or {}
+function A.AddSwitch(sw) A.switches[#A.switches + 1] = sw end
+for i, k in ipairs({ "food", "elixir", "flask", "weapon" }) do
+  A.AddSwitch({ label = BUFF_LABEL[k], group = "general", order = i,
+    get = function() return DB().buff[k] end, set = function(v) DB().buff[k] = v end })
+end
 local function ExtraBuffs()      -- also in cities and inns: that is where you light a campfire or roll out the bag
   if UnitIsDeadOrGhost("player") or UnitOnTaxi("player") then return end
   local auras = ReadAuras()
@@ -400,13 +408,28 @@ SEC.custom = function(p, h)
   box:SetScript("OnEditFocusLost", apply)
   local mins = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   mins:SetPoint("LEFT", box, "RIGHT", 4, 0); mins:SetText("minutes left:")
-  local c1 = Check(p, t, 0, -4, "Well Fed", function() return d.buff.food end, function(v) d.buff.food = v end)
-  Check(p, t, 110, -4, "Elixir", function() return d.buff.elixir end, function(v) d.buff.elixir = v end)
-  Check(p, t, 220, -4, "Flask", function() return d.buff.flask end, function(v) d.buff.flask = v end)
-  Check(p, t, 330, -4, "Weapon buff", function() return d.buff.weapon end, function(v) d.buff.weapon = v end)
-  local c2 = Check(p, c1, 0, -2, "Chat message", function() return d.chat end, function(v) d.chat = v end)
-  Check(p, c1, 110, -2, "Sound", function() return d.sound end, function(v) d.sound = v end)
-  Check(p, c1, 220, -2, "Also in cities and inns", function() return d.resting end, function(v) d.resting = v end)
+  -- what glows: general, then this character's class
+  local prev = t
+  for _, grp in ipairs({ { "general", "General" }, { "class", (UnitClass("player")) or "Class" } }) do
+    local list = {}
+    for _, sw in ipairs(A.switches) do if sw.group == grp[1] then list[#list + 1] = sw end end
+    table.sort(list, function(x, y) return (x.order or 50) < (y.order or 50) end)
+    if #list > 0 then
+      local head = Note(p, prev, -8, grp[2] .. ":", "GameFontNormalSmall")
+      local rowAnchor, first, col = head, nil, 0
+      for _, sw in ipairs(list) do
+        local cb = Check(p, rowAnchor, col * 150, -2, sw.label, sw.get, sw.set)
+        if col == 0 then first = cb end
+        col = col + 1
+        if col >= 4 then col, rowAnchor = 0, first end
+      end
+      prev = first
+      height = height + 20 + math.ceil(#list / 4) * 26
+    end
+  end
+  local c2 = Check(p, prev, 0, -8, "Chat message", function() return d.chat end, function(v) d.chat = v end)
+  Check(p, prev, 150, -8, "Sound", function() return d.sound end, function(v) d.sound = v end)
+  Check(p, prev, 300, -8, "Also in cities and inns", function() return d.resting end, function(v) d.resting = v end)
   height = height + 20 + 26 + 26
   local last = c2
 

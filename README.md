@@ -12,6 +12,7 @@ Small add-ons for World of Warcraft: Forever, one job each, so you install only 
 | **Neutze's Restock** | `NeutzeRestock` | Buys drinks, plain food, ammunition and pet food at vendors up to the stacks you set, and keeps the shopping list (`/np shop`). Shift skips. |
 | **Neutze's Best Buys** | `NeutzeBestBuys` | For every Pantry macro, the best item you can use at your level and the cheapest one, priced from Auctionator and the vendors you've visited (`/np best`). |
 | **Neutze's Self Buffs** | `NeutzeSelfBuffs` | Watches the Cozy Sleeping Bag, campfire, Battle Shout, Victory Rush and Find Herbs / Minerals / Treasure, and tells Glow (required) when one is missing or about to run out. A threshold per buff; only what fits your class, race and skills. |
+| **Neutze's Debuffs** | `NeutzeDebuffs` | Warriors: Thunder Clap, Sunder Armor (until 5 stacks) and Demoralizing Shout glow when your enemy target doesn't have them (needs Glow). |
 | **Neutze's Repair** | `NeutzeRepair` | Auto repair at vendors: guild bank first, then your money (default), your money first, only yours, or only the guild bank. Shift skips; prints what it cost. |
 | **Neutze's Junk** | `NeutzeJunk` | Sells grey items at vendors. Optional: plain food and drinks without Well Fed too, keeping the strongest of each. Shift skips; prints what it sold. |
 | **Neutze's Hush** | `NeutzeHush` | Hides red error messages that only repeat what you know (`/hush`). |

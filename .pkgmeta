@@ -52,6 +52,7 @@ ignore:
   - NeutzePantry_WellFed/README.md
   - NeutzePantry_WellFed/art
   - NeutzeBestBuys
+  - NeutzeDebuffs
   - NeutzeGlow
   - NeutzeHush
   - NeutzeJunk

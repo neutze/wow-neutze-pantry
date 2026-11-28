@@ -158,6 +158,24 @@ local function Check(auras)
   return out
 end
 local G = BF.Glow
+if G and G.AddSwitch then          -- the on/off boxes on the Glow page: class buffs under your class, the rest under General
+  local d, trackDone = DB(), false
+  for i, b in ipairs(BUFFS) do
+    if Fits(b) then
+      if b.track then
+        if not trackDone then
+          trackDone = true
+          G.AddSwitch({ label = "Tracking", group = "general", order = 20,
+            get = function() for _, x in ipairs(BUFFS) do if x.track and d[x.key].on then return true end end return false end,
+            set = function(v) for _, x in ipairs(BUFFS) do if x.track then d[x.key].on = v end end end })
+        end
+      else
+        G.AddSwitch({ label = b.label, group = b.class and "class" or "general", order = 10 + i,
+          get = function() return d[b.key].on end, set = function(v) d[b.key].on = v end })
+      end
+    end
+  end
+end
 if G and G.buffChecks then
   table.insert(G.buffChecks, Check)
   -- Victory Rush lights up for a few seconds only: refresh as soon as a spell becomes usable or comes off cooldown.
