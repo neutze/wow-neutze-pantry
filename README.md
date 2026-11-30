@@ -14,7 +14,7 @@ Small add-ons for World of Warcraft: Forever, one job each and one repository ea
 | **Neutze's Self Buffs** | [wow-neutze-selfbuffs](https://github.com/neutze/wow-neutze-selfbuffs) | Sleeping bag, campfire, shouts, tracking, shaman weapon enchants and totems. |
 | **Neutze's Debuffs** | [wow-neutze-debuffs](https://github.com/neutze/wow-neutze-debuffs) | Warriors: Thunder Clap, Sunder Armor and Demoralizing Shout on your target. |
 | **Neutze's Cooldowns** | [wow-neutze-cooldowns](https://github.com/neutze/wow-neutze-cooldowns) | Class cooldowns and racials glow when ready. |
-| **Neutze's Repair** | [wow-neutze-repair](https://github.com/neutze/wow-neutze-repair) | Auto repair at vendors, guild bank first. |
+| **Neutze's Repair** | [wow-neutze-repair](https://github.com/neutze/wow-neutze-repair) | Auto repair at vendors, from your money or the guild bank. |
 | **Neutze's Junk** | [wow-neutze-junk](https://github.com/neutze/wow-neutze-junk) | Sells grey items (and plain food and drink if you like); keeps a bag slot free. |
 | **Neutze's Hush** | [wow-neutze-hush](https://github.com/neutze/wow-neutze-hush) | Hides red error messages that only repeat what you know. |
 | **Neutze's Cursor Fix** | [wow-neutze-cursorfix](https://github.com/neutze/wow-neutze-cursorfix) | Brings back a stuck or vanished mouse cursor. |
@@ -24,7 +24,7 @@ Small add-ons for World of Warcraft: Forever, one job each and one repository ea
 
 One macro button per job, always using the **best item in your bags**. Built for World of Warcraft: Forever.
 
-Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has its own page under Neutze's Pantry in the options: click a button there to create its macro, then drop it on your bar. When you carry better items, the macro updates itself (out of combat). Every macro uses the empty "?" icon, so the button shows the item it will use.
+Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has its own page under Neutze's in the options: click a button there to create its macro, then drop it on your bar. When you carry better items, the macro updates itself (out of combat). Every macro uses the empty "?" icon, so the button shows the item it will use.
 
 | Add-on | What you get |
 |---|---|
@@ -55,7 +55,7 @@ Items are recognised from their tooltip text (English client), so new Forever re
 ![Flasks, combat potions, explosives and alchemy items](screenshots/potions-explosives.png)
 
 ## More from Neutze's
-These need Neutze's Core installed; their options pages sit under Neutze QoL.
+These need Neutze's Core installed; their options pages sit under Neutze's.
 
 - [Neutze's Companion](https://github.com/neutze/wow-neutze-companion): one pet per character, always out. Its field also shows at the bottom of `/np`.
 - [Neutze's Stable](https://github.com/neutze/wow-neutze-stable): one mount per character, on a Mount macro. Its field also shows at the bottom of `/np`.

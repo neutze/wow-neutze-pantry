@@ -46,6 +46,9 @@ local function AutoPick(best, slot)
 end
 BF.WeaponAutoPick = AutoPick
 
+-- Confirms "Replace the current enchantment?" when a buff is already on the weapon, and nothing else: it used to be
+-- "/click StaticPopup1Button1", which pressed Accept on whatever popup was first on screen (review, 2026-11-29).
+local CONFIRM = '\n/run local p=StaticPopup_FindVisible and StaticPopup_FindVisible("REPLACE_ENCHANT") if p then _G[p:GetName().."Button1"]:Click() end'
 BF.RegisterSection({ page="Weapon Buffs", display=6.5, kind="weapon", title="Weapon buffs (left-click: main hand, right-click: off hand)", noun="weapon buff", order=15,
   classify = function(name, text, use, deals)
     if use == "" then return nil end
@@ -59,11 +62,11 @@ BF.RegisterSection({ page="Weapon Buffs", display=6.5, kind="weapon", title="Wea
       if not mh and not oh then return nil end
       local use = (mh and oh) and ("[btn:2] item:" .. oh .. "; item:" .. mh)
                or mh and ("[nobtn:2] item:" .. mh) or ("[btn:2] item:" .. oh)
-      return "#showtooltip\n/use " .. use .. "\n/use [btn:2] 17; 16\n/click StaticPopup1Button1"
+      return "#showtooltip\n/use " .. use .. "\n/use [btn:2] 17; 16" .. CONFIRM
     end
     local b = best[c.key]
     -- /click confirms "replace the current enchantment?" if one is already on the weapon
-    return b and ("#showtooltip\n/use item:" .. b.id .. "\n/use [btn:2] 17; 16\n/click StaticPopup1Button1")
+    return b and ("#showtooltip\n/use item:" .. b.id .. "\n/use [btn:2] 17; 16" .. CONFIRM)
   end,
   cats = {
     { key="auto",      macro="NPwbAuto", old="WeaponAuto",     label="Auto (spec + weapon)", tip="Casters: wizard oil (healers: mana oil). Others: weightstone on maces and staves, sharpening stone on edged weapons, Elemental stone if you have neither. Left-click main hand, right-click off hand.", words={"wb:auto-never"} },

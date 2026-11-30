@@ -1,6 +1,9 @@
 # Changelog
 
-## v0.1.0 — 2026-11-28
+## v0.1.0 — 2026-11-30
+- Weapon buff macros confirm only "Replace the current enchantment?" (before, `/click StaticPopup1Button1` pressed Accept on whatever popup was first on screen).
+- Basics: raw fish and other cooking ingredients are never eaten by the food macro.
+- Every Neutze add-on now sits in one group and one category (**Neutze's**) in the AddOns list, and every options page under one **Neutze's** entry.
 - Health and mana potion macros: when your best potion runs out in combat, the macro drinks the other potion you carry (a macro can't be changed in combat; it updates itself when the fight ends).
 - **One repository per add-on.** This repository and its download are now only Neutze's Pantry (the NeutzePantry_* modules). Core, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk, Hush, Cursor Fix and Suite each have their own repository and CurseForge project.
 - Best Buys: "Shopping for" and "Spec" menus at the top. Pick any of your characters (they show once they have logged in with Best Buys) and one of its specs: the list then uses that character's class, professions, bags and targets.
