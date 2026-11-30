@@ -6,6 +6,12 @@ local function pool(tag, text, conjured)
   return "pool:" .. tag .. " " .. text .. (conjured and (" " .. CONJURED) or "")
 end
 
+-- Raw fish is a cooking ingredient, never the food the macro eats (Johannes, 2026-11-29), even when you can eat it.
+-- Names come in lower case. Pet food still uses it.
+local function Ingredient(name)
+  return name:find("%f[%a]raw%f[%A]") or BF.has(name, "winter squid", "lightning eel", "darkclaw lobster")
+end
+
 local function item(best, key) return best[key] and ("item:" .. best[key].id) end
 -- A macro can't be changed in combat. When your best potion runs out mid-fight, a second /use line still drinks the
 -- other potion you carry (they share one cooldown, so never both). Returns that extra line or "".
@@ -31,14 +37,17 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
       return nil
     end
     if text:find("remain seated", 1, true) or text:find("must remain seated", 1, true) then
-      if use:find("health", 1, true) then return pool("food", use, conjured) end
+      if use:find("health", 1, true) then
+        if Ingredient(name) then return nil end
+        return pool("food", use, conjured)
+      end
       if use:find("mana", 1, true) then return pool("drink", use, conjured) end
     end
   end,
   body = function(c, best)
     -- No Hearthstone any more (Johannes, 2026-11-28). The auto macros say which "empty" icon fits; Core sets it as
     -- the macro's own icon, which the button shows whenever no line of the macro applies:
-    --  * no potion / stone / gem: the food runs out of combat only, so in combat the button shows the empty vial;
+    --  * no potion / stone / gem: the food runs out of combat only, so in combat the button shows a Minor Healing / Mana Potion;
     --  * no food / drink: the potion runs in combat only, so out of combat it shows the Well Fed / drink icon;
     --  * neither: the Well Fed / drink icon, and in combat the empty vial (an item you don't carry still shows).
     if c.key == "hp" or c.key == "mp" then
@@ -48,7 +57,7 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
       local extra = item(best, combatKey[1]) and "" or backup(best, combatKey[2], "combat")   -- a stone: no second line
       local rest = item(best, eat)
       if fight and rest then return "#showtooltip\n/use [combat] " .. fight .. "; " .. rest .. extra end
-      if rest then return "#showtooltip\n/use [nocombat] " .. rest, "vial" end
+      if rest then return "#showtooltip\n/use [nocombat] " .. rest, c.key == "hp" and "hppot" or "mppot" end   -- rank 1 potion icon
       if fight then return "#showtooltip\n/use [combat] " .. fight .. extra, eat end
       return "#showtooltip\n/use [combat] item:3371", eat
     end

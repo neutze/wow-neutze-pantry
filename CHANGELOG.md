@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Weapon buff macros confirm only "Replace the current enchantment?" (before, `/click StaticPopup1Button1` pressed Accept on whatever popup was first on screen).
+- Basics: raw fish and other cooking ingredients are never eaten by the food macro.
+
 ## v0.1.0 — 2026-11-28
 - Health and mana potion macros: when your best potion runs out in combat, the macro drinks the other potion you carry (a macro can't be changed in combat; it updates itself when the fight ends).
 - **One repository per add-on.** This repository and its download are now only Neutze's Pantry (the NeutzePantry_* modules). Core, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk, Hush, Cursor Fix and Suite each have their own repository and CurseForge project.
