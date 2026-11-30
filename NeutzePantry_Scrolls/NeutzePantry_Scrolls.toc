@@ -8,5 +8,7 @@
 ## Group: NeutzePantry
 ## Dependencies: NeutzePantry
 ## X-Part-Of: Neutze's Pantry
+## X-Website: https://github.com/neutze/wow-neutze-pantry
+## X-License: MIT
 
 NeutzePantry_Scrolls.lua
