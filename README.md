@@ -15,7 +15,7 @@ Small add-ons for World of Warcraft: Forever, one job each and one repository ea
 | Neutze's Debuffs | [wow-neutze-debuffs](https://github.com/neutze/wow-neutze-debuffs) | Warriors: Thunder Clap, Sunder Armor and Demoralizing Shout on your target. |
 | Neutze's Cooldowns | [wow-neutze-cooldowns](https://github.com/neutze/wow-neutze-cooldowns) | Class cooldowns and racials glow when ready. |
 | Neutze's Repair | [wow-neutze-repair](https://github.com/neutze/wow-neutze-repair) | Auto repair at vendors, from your money or the guild bank. |
-| Neutze's Junk | [wow-neutze-junk](https://github.com/neutze/wow-neutze-junk) | Sells grey items (and plain food and drink if you like); keeps a bag slot free. |
+| Neutze's Junk | [wow-neutze-junk](https://github.com/neutze/wow-neutze-junk) | Sells grey items (and plain food and drink if you like); destroys the cheapest junk when you ask. |
 | Neutze's Hush | [wow-neutze-hush](https://github.com/neutze/wow-neutze-hush) | Hides red error messages that only repeat what you know. |
 | Neutze's Cursor Fix | [wow-neutze-cursorfix](https://github.com/neutze/wow-neutze-cursorfix) | Brings back a stuck or vanished mouse cursor. |
 | Neutze's Suite | [wow-neutze-suite](https://github.com/neutze/wow-neutze-suite) | Installs all of them in one go. |
