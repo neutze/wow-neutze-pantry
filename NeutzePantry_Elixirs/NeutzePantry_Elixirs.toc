@@ -1,12 +1,14 @@
 ## Interface: 16001, 11509
 ## Title: Neutze's Elixirs
 ## Notes: Elixir buttons per stat (NPelAgi, NPelFire, ...). Part of Neutze's Pantry (needs Neutze's Core). /pantry
-## Author: Johannes (written with Claude)
+## Author: neutze
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Potion_32
 ## Category: Neutze's
 ## Group: NeutzePantry
 ## Dependencies: NeutzePantry
 ## X-Part-Of: Neutze's Pantry
+## X-Website: https://github.com/neutze/wow-neutze-pantry
+## X-License: MIT
 
 NeutzePantry_Elixirs.lua

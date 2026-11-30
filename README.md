@@ -59,7 +59,6 @@ These need Neutze's Core installed; their options pages sit under Neutze's.
 
 - [Neutze's Companion](https://github.com/neutze/wow-neutze-companion): one pet per character, always out. Its field also shows at the bottom of `/np`.
 - [Neutze's Stable](https://github.com/neutze/wow-neutze-stable): one mount per character, on a Mount macro. Its field also shows at the bottom of `/np`.
-- [Neutze's Macros](https://github.com/neutze/wow-neutze-macros): pick class and spec, click a spell to get its macro.
 
 ## Install
 With the CurseForge app: search for **Neutze's** and install it for World of Warcraft: Forever.
@@ -72,6 +71,10 @@ By hand: download the zips you want from [Releases](https://github.com/neutze/wo
 - Macros are only changed out of combat.
 
 Bugs and ideas: [GitHub issues](https://github.com/neutze/wow-neutze-pantry/issues).
+
+## Feedback and wishes
+
+Feedback, ideas and wishes are very welcome. Leave a comment on the add-on's CurseForge page or open an issue on GitHub; every one is read and helps make the next version better.
 
 ## License
 MIT
