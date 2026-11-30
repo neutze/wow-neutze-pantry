@@ -1,6 +1,9 @@
 # Changelog
 
 ## v0.1.0 — 2026-11-30
+- Pet Food: buying and the happiness chat line are off by default.
+- Weapon buff macros: the replace-enchant confirm no longer errors when the popup has no Button1.
+- For WoW Forever only: the TOC lists Interface 16001 (Classic Era's 11509 is gone).
 - Weapon buff macros confirm only "Replace the current enchantment?" (before, `/click StaticPopup1Button1` pressed Accept on whatever popup was first on screen).
 - Basics: raw fish and other cooking ingredients are never eaten by the food macro.
 - Every Neutze add-on now sits in one group and one category (**Neutze's**) in the AddOns list, and every options page under one **Neutze's** entry.

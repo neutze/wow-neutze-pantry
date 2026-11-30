@@ -1,4 +1,4 @@
-## Interface: 16001, 11509
+## Interface: 16001
 ## Title: Neutze's Elixirs
 ## Notes: Elixir buttons per stat (NPelAgi, NPelFire, ...). Part of Neutze's Pantry (needs Neutze's Core). /pantry
 ## Author: neutze

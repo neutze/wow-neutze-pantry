@@ -4,7 +4,7 @@ BF.RegisterSection({ page="Explosives", display=6, kind="explosive", title="Engi
     if deals and BF.has(name, "dynamite", "bomb", "grenade", "sapper", "explosive", "land mine", "charge") then return use end
   end,
   cats = {
-    { key="grenade",  macro="NPexStun", old="Grenade",  label="Stun bomb", words={"stun"} },
-    { key="dynamite", macro="NPexDyn", old="Dynamite", label="Dynamite",       words={"dynamite"}, byName=true },
-    { key="bomb",     macro="NPexBomb", old="Bomb",     label="Bomb / other",   words={"damage"} },
+    { key="grenade",  macro="NPexStun",  label="Stun bomb", words={"stun"} },
+    { key="dynamite", macro="NPexDyn", label="Dynamite",       words={"dynamite"}, byName=true },
+    { key="bomb",     macro="NPexBomb",     label="Bomb / other",   words={"damage"} },
   }})

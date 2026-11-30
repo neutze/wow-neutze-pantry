@@ -82,13 +82,13 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
     return "#showtooltip\n/use " .. table.concat(parts, "; ") .. backup(best, c.key)
   end,
   cats = {
-    { key="hp",      macro="NPbaHP", old="PantryHP",      label="Health (auto)", tip="Out of combat: best food. In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
-    { key="mp",      macro="NPbaMP", old="PantryMP",      label="Mana (auto)", tip="Out of combat: best drink. In combat: mana gem, else best mana potion.",   words={"pool:mp-never"} },
-    { key="food",    macro="NPbaFood", old="PantryFood",    label="Food only",          words={"pool:food"} },
-    { key="drink",   macro="NPbaDrink", old="PantryDrink",   label="Drink only",         words={"pool:drink"} },
-    { key="hppot",   macro="NPbaHPPot", old="PantryHPPot",   label="Health potion",      words={"pool:hppot"} },
-    { key="mppot",   macro="NPbaMPPot", old="PantryMPPot",   label="Mana potion",        words={"pool:mppot"} },
-    { key="stone",   macro="NPbaStone", old="PantryStone",   label="Healthstone",        words={"pool:stone"} },
-    { key="gem",     macro="NPbaGem", old="PantryGem",     label="Mana gem",           words={"pool:gem"} },
-    { key="bandage", macro="NPbaBandage", old="PantryBandage", label="Bandage",            words={"pool:bandage"} },
+    { key="hp",      macro="NPbaHP",      label="Health (auto)", tip="Out of combat: best food. In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
+    { key="mp",      macro="NPbaMP",      label="Mana (auto)", tip="Out of combat: best drink. In combat: mana gem, else best mana potion.",   words={"pool:mp-never"} },
+    { key="food",    macro="NPbaFood",    label="Food only",          words={"pool:food"} },
+    { key="drink",   macro="NPbaDrink",   label="Drink only",         words={"pool:drink"} },
+    { key="hppot",   macro="NPbaHPPot",   label="Health potion",      words={"pool:hppot"} },
+    { key="mppot",   macro="NPbaMPPot",   label="Mana potion",        words={"pool:mppot"} },
+    { key="stone",   macro="NPbaStone",   label="Healthstone",        words={"pool:stone"} },
+    { key="gem",     macro="NPbaGem",     label="Mana gem",           words={"pool:gem"} },
+    { key="bandage", macro="NPbaBandage", label="Bandage",            words={"pool:bandage"} },
   }})

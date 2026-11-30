@@ -1,4 +1,4 @@
-## Interface: 16001, 11509
+## Interface: 16001
 ## Title: Neutze's Runes
 ## Notes: Demonic Rune and Dark Rune button (NPruMana). Part of Neutze's Pantry (needs Neutze's Core). /np
 ## Author: neutze

@@ -1,4 +1,4 @@
-## Interface: 16001, 11509
+## Interface: 16001
 ## Title: Neutze's Ammunition
 ## Notes: Best arrows or bullets for the ranged weapon you have equipped (NPamAuto). Part of Neutze's Pantry (needs Neutze's Core). /np
 ## Author: neutze
