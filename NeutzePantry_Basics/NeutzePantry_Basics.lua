@@ -12,6 +12,10 @@ local function Ingredient(name)
   return name:find("%f[%a]raw%f[%A]") or BF.has(name, "winter squid", "lightning eel", "darkclaw lobster")
 end
 
+-- Icons for the side of an auto macro you have nothing for: Minor Healing / Mana Potion, Tough Hunk of Bread,
+-- Refreshing Spring Water (an item you don't carry still shows its icon).
+local RANK1_HP, RANK1_MP, BREAD, WATER = 118, 2455, 4540, 159
+
 local function item(best, key) return best[key] and ("item:" .. best[key].id) end
 -- A macro can't be changed in combat. When your best potion runs out mid-fight, a second /use line still drinks the
 -- other potion you carry (they share one cooldown, so never both). Returns that extra line or "".
@@ -57,8 +61,12 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
       local extra = item(best, combatKey[1]) and "" or backup(best, combatKey[2], "combat")   -- a stone: no second line
       local rest = item(best, eat)
       if fight and rest then return "#showtooltip\n/use [combat] " .. fight .. "; " .. rest .. extra end
-      if rest then return "#showtooltip\n/use [nocombat] " .. rest, c.key == "hp" and "hppot" or "mppot" end   -- rank 1 potion icon
-      if fight then return "#showtooltip\n/use [combat] " .. fight .. extra, eat end
+      -- Only one side: the other side's icon comes from the #showtooltip line, not from the macro's own icon. The
+      -- client shows the item a #showtooltip names only while the macro keeps the "?" icon, so a potion icon set on
+      -- the macro covered the drink you have (Johannes, 2026-11-30: "has mana pot instead of water").
+      -- The real item comes first: Core reads the first item: in a body as the item the macro uses.
+      if rest then return "#showtooltip [nocombat] " .. rest .. "; item:" .. (c.key == "hp" and RANK1_HP or RANK1_MP) .. "\n/use [nocombat] " .. rest end
+      if fight then return "#showtooltip [combat] " .. fight .. "; item:" .. (c.key == "hp" and BREAD or WATER) .. "\n/use [combat] " .. fight .. extra end
       return "#showtooltip\n/use [combat] item:3371", eat
     end
     local parts = {}
