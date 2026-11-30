@@ -1,28 +1,55 @@
-package-as: Neutze
+# Neutze's Pantry: one CurseForge project. Built by .github/workflows/release.yml with packager -m.
+package-as: NeutzePantry-Consumables
 
 move-folders:
-  Neutze/NeutzePantry: NeutzePantry
-  Neutze/NeutzePantry_Basics: NeutzePantry_Basics
-  Neutze/NeutzePantry_WellFed: NeutzePantry_WellFed
-  Neutze/NeutzePantry_Elixirs: NeutzePantry_Elixirs
-  Neutze/NeutzePantry_Flasks: NeutzePantry_Flasks
-  Neutze/NeutzePantry_Potions: NeutzePantry_Potions
-  Neutze/NeutzePantry_Dynamite: NeutzePantry_Dynamite
-  Neutze/NeutzePantry_Alchemy: NeutzePantry_Alchemy
-  Neutze/NeutzePantry_Protection: NeutzePantry_Protection
-  Neutze/NeutzePantry_Scrolls: NeutzePantry_Scrolls
-  Neutze/NeutzePantry_Juju: NeutzePantry_Juju
-  Neutze/NeutzePantry_Runes: NeutzePantry_Runes
-  Neutze/NeutzePantry_WeaponBuffs: NeutzePantry_WeaponBuffs
-  Neutze/NeutzePantry_Ammo: NeutzePantry_Ammo
-  Neutze/NeutzePantry_PetFood: NeutzePantry_PetFood
-  Neutze/NeutzePantry_Alerts: NeutzePantry_Alerts
+  NeutzePantry-Consumables/NeutzePantry_Alchemy: NeutzePantry_Alchemy
+  NeutzePantry-Consumables/NeutzePantry_Ammo: NeutzePantry_Ammo
+  NeutzePantry-Consumables/NeutzePantry_Basics: NeutzePantry_Basics
+  NeutzePantry-Consumables/NeutzePantry_Dynamite: NeutzePantry_Dynamite
+  NeutzePantry-Consumables/NeutzePantry_Elixirs: NeutzePantry_Elixirs
+  NeutzePantry-Consumables/NeutzePantry_Flasks: NeutzePantry_Flasks
+  NeutzePantry-Consumables/NeutzePantry_Juju: NeutzePantry_Juju
+  NeutzePantry-Consumables/NeutzePantry_PetFood: NeutzePantry_PetFood
+  NeutzePantry-Consumables/NeutzePantry_Potions: NeutzePantry_Potions
+  NeutzePantry-Consumables/NeutzePantry_Protection: NeutzePantry_Protection
+  NeutzePantry-Consumables/NeutzePantry_Runes: NeutzePantry_Runes
+  NeutzePantry-Consumables/NeutzePantry_Scrolls: NeutzePantry_Scrolls
+  NeutzePantry-Consumables/NeutzePantry_WeaponBuffs: NeutzePantry_WeaponBuffs
+  NeutzePantry-Consumables/NeutzePantry_WellFed: NeutzePantry_WellFed
 
 ignore:
   - README.md
   - .github
   - screenshots
   - art
+  - NeutzePantry_Alchemy/README.md
+  - NeutzePantry_Alchemy/art
+  - NeutzePantry_Ammo/README.md
+  - NeutzePantry_Ammo/art
+  - NeutzePantry_Basics/README.md
+  - NeutzePantry_Basics/art
+  - NeutzePantry_Dynamite/README.md
+  - NeutzePantry_Dynamite/art
+  - NeutzePantry_Elixirs/README.md
+  - NeutzePantry_Elixirs/art
+  - NeutzePantry_Flasks/README.md
+  - NeutzePantry_Flasks/art
+  - NeutzePantry_Juju/README.md
+  - NeutzePantry_Juju/art
+  - NeutzePantry_PetFood/README.md
+  - NeutzePantry_PetFood/art
+  - NeutzePantry_Potions/README.md
+  - NeutzePantry_Potions/art
+  - NeutzePantry_Protection/README.md
+  - NeutzePantry_Protection/art
+  - NeutzePantry_Runes/README.md
+  - NeutzePantry_Runes/art
+  - NeutzePantry_Scrolls/README.md
+  - NeutzePantry_Scrolls/art
+  - NeutzePantry_WeaponBuffs/README.md
+  - NeutzePantry_WeaponBuffs/art
+  - NeutzePantry_WellFed/README.md
+  - NeutzePantry_WellFed/art
 
 manual-changelog:
   filename: CHANGELOG.md

@@ -7,7 +7,6 @@ name: Release
 #   Secrets   tab: CF_API_KEY            = a CurseForge API token
 #                  (create one at https://authors.curseforge.com/#/settings/api-tokens)
 #   Variables tab: CURSEFORGE_PROJECT_ID = the Project ID shown on the CurseForge project page
-#                  (optional here: Pantry falls back to its project 1834708)
 # If either is missing, the zip still goes to GitHub and the run shows a warning.
 on:
   push:

@@ -1,5 +1,6 @@
 -- Ammunition: the best arrows or bullets for the ranged weapon you have equipped.
 local BF = NeutzePantry
+local GetItemInfo = BF.API.GetItemInfo
 local RANGED_SLOT = 18
 
 -- "arrow", "bullet" or nil, from the equipped ranged weapon's type.

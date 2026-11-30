@@ -6,7 +6,23 @@ local function pool(tag, text, conjured)
   return "pool:" .. tag .. " " .. text .. (conjured and (" " .. CONJURED) or "")
 end
 
+-- Raw fish is a cooking ingredient, never the food the macro eats (Johannes, 2026-11-29), even when you can eat it.
+-- Names come in lower case. Pet food still uses it.
+local function Ingredient(name)
+  return name:find("%f[%a]raw%f[%A]") or BF.has(name, "winter squid", "lightning eel", "darkclaw lobster")
+end
+
 local function item(best, key) return best[key] and ("item:" .. best[key].id) end
+-- A macro can't be changed in combat. When your best potion runs out mid-fight, a second /use line still drinks the
+-- other potion you carry (they share one cooldown, so never both). Returns that extra line or "".
+local POTS = { hppot = true, mppot = true }
+local function backup(best, key, cond)
+  local e = POTS[key] and best[key]
+  if e and e.loId and e.loId ~= e.id then   -- the second line's "Item is not ready yet" is wiped right away
+    return "\n/use " .. (cond and ("[" .. cond .. "] ") or "") .. "item:" .. e.loId .. "\n/run UIErrorsFrame:Clear()"
+  end
+  return ""
+end
 
 BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food, drink, potions, stones", noun="item", order=70, useMax=true,
   classify = function(name, text, use, deals)
@@ -21,33 +37,45 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
       return nil
     end
     if text:find("remain seated", 1, true) or text:find("must remain seated", 1, true) then
-      if use:find("health", 1, true) then return pool("food", use, conjured) end
+      if use:find("health", 1, true) then
+        if Ingredient(name) then return nil end
+        return pool("food", use, conjured)
+      end
       if use:find("mana", 1, true) then return pool("drink", use, conjured) end
     end
   end,
   body = function(c, best)
+    -- No Hearthstone any more (Johannes, 2026-11-28). The auto macros say which "empty" icon fits; Core sets it as
+    -- the macro's own icon, which the button shows whenever no line of the macro applies:
+    --  * no potion / stone / gem: the food runs out of combat only, so in combat the button shows a Minor Healing / Mana Potion;
+    --  * no food / drink: the potion runs in combat only, so out of combat it shows the Well Fed / drink icon;
+    --  * neither: the Well Fed / drink icon, and in combat the empty vial (an item you don't carry still shows).
+    if c.key == "hp" or c.key == "mp" then
+      local combatKey = c.key == "hp" and { "stone", "hppot" } or { "gem", "mppot" }
+      local eat = c.key == "hp" and "food" or "drink"
+      local fight = item(best, combatKey[1]) or item(best, combatKey[2])
+      local extra = item(best, combatKey[1]) and "" or backup(best, combatKey[2], "combat")   -- a stone: no second line
+      local rest = item(best, eat)
+      if fight and rest then return "#showtooltip\n/use [combat] " .. fight .. "; " .. rest .. extra end
+      if rest then return "#showtooltip\n/use [nocombat] " .. rest, c.key == "hp" and "hppot" or "mppot" end   -- rank 1 potion icon
+      if fight then return "#showtooltip\n/use [combat] " .. fight .. extra, eat end
+      return "#showtooltip\n/use [combat] item:3371", eat
+    end
     local parts = {}
     local function add(cond, key) local i = item(best, key); if i then parts[#parts+1] = (cond and ("[" .. cond .. "] ") or "") .. i; return true end end
-    local HEARTH = "item:6948"   -- like Buffet: no food/drink left -> Hearthstone
-    if c.key == "hp" then
-      if not add("combat", "stone") then add("combat", "hppot") end   -- healthstone first, then health potion
-      if not add(nil, "food") then parts[#parts+1] = HEARTH end
-    elseif c.key == "mp" then
-      if not add("combat", "gem") then add("combat", "mppot") end     -- mana gem first, then mana potion
-      if not add(nil, "drink") then parts[#parts+1] = HEARTH end
-    elseif c.key == "food" or c.key == "drink" then
-      if not add(nil, c.key) then parts[#parts+1] = HEARTH end
+    if c.key == "food" or c.key == "drink" then
+      add(nil, c.key)
     elseif c.key == "bandage" then
       local i = item(best, "bandage"); if i then return "#showtooltip\n/use [@player] " .. i end
     else
       add(nil, c.key)
     end
     if #parts == 0 then return nil end
-    return "#showtooltip\n/use " .. table.concat(parts, "; ")
+    return "#showtooltip\n/use " .. table.concat(parts, "; ") .. backup(best, c.key)
   end,
   cats = {
-    { key="hp",      macro="NPbaHP", old="PantryHP",      label="Health (auto)", tip="Out of combat: best food (Hearthstone if none). In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
-    { key="mp",      macro="NPbaMP", old="PantryMP",      label="Mana (auto)", tip="Out of combat: best drink (Hearthstone if none). In combat: mana gem, else best mana potion.",   words={"pool:mp-never"} },
+    { key="hp",      macro="NPbaHP", old="PantryHP",      label="Health (auto)", tip="Out of combat: best food. In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
+    { key="mp",      macro="NPbaMP", old="PantryMP",      label="Mana (auto)", tip="Out of combat: best drink. In combat: mana gem, else best mana potion.",   words={"pool:mp-never"} },
     { key="food",    macro="NPbaFood", old="PantryFood",    label="Food only",          words={"pool:food"} },
     { key="drink",   macro="NPbaDrink", old="PantryDrink",   label="Drink only",         words={"pool:drink"} },
     { key="hppot",   macro="NPbaHPPot", old="PantryHPPot",   label="Health potion",      words={"pool:hppot"} },
