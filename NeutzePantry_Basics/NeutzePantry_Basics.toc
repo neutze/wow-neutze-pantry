@@ -1,4 +1,4 @@
-## Interface: 16001, 11509
+## Interface: 16001
 ## Title: Neutze's Basics
 ## Notes: Buffet-style basics: best food, drink, potions, healthstone, mana gem and bandage (NPbaHP, NPbaMP, ...). Part of Neutze's Pantry (needs Neutze's Core). /pantry
 ## Author: neutze

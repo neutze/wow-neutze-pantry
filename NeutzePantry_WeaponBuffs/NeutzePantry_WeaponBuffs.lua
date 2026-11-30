@@ -48,7 +48,7 @@ BF.WeaponAutoPick = AutoPick
 
 -- Confirms "Replace the current enchantment?" when a buff is already on the weapon, and nothing else: it used to be
 -- "/click StaticPopup1Button1", which pressed Accept on whatever popup was first on screen (review, 2026-11-29).
-local CONFIRM = '\n/run local p=StaticPopup_FindVisible and StaticPopup_FindVisible("REPLACE_ENCHANT") if p then _G[p:GetName().."Button1"]:Click() end'
+local CONFIRM = '\n/run local p=StaticPopup_FindVisible and StaticPopup_FindVisible("REPLACE_ENCHANT") local b=p and(p.button1 or _G[p:GetName().."Button1"])if b then b:Click()end'
 BF.RegisterSection({ page="Weapon Buffs", display=6.5, kind="weapon", title="Weapon buffs (left-click: main hand, right-click: off hand)", noun="weapon buff", order=15,
   classify = function(name, text, use, deals)
     if use == "" then return nil end
@@ -69,17 +69,17 @@ BF.RegisterSection({ page="Weapon Buffs", display=6.5, kind="weapon", title="Wea
     return b and ("#showtooltip\n/use item:" .. b.id .. "\n/use [btn:2] 17; 16" .. CONFIRM)
   end,
   cats = {
-    { key="auto",      macro="NPwbAuto", old="WeaponAuto",     label="Auto (spec + weapon)", tip="Casters: wizard oil (healers: mana oil). Others: weightstone on maces and staves, sharpening stone on edged weapons, Elemental stone if you have neither. Left-click main hand, right-click off hand.", words={"wb:auto-never"} },
-    { key="sharp",     macro="NPwbSharp", old="WeaponSharpen",  label="Sharpening stone", words={"wb:sharp "} },
-    { key="sharpcrit", macro="NPwbElem", old="WeaponCrit",     label="Elemental stone",  words={"wb:sharpcrit "} },
-    { key="weight",    macro="NPwbWeight", old="WeaponWeight",   label="Weightstone",      words={"wb:weight "} },
-    { key="wizard",    macro="NPwbWizard", old="WeaponWizard",   label="Wizard oil",       words={"wb:wizard "} },
-    { key="manaoil",   macro="NPwbManaOil", old="WeaponManaOil",  label="Mana oil",         words={"wb:manaoil "} },
-    { key="undead",    macro="NPwbUndead", old="WeaponUndead",   label="Vs. undead",       words={"wb:undead "} },
-    { key="proc",      macro="NPwbProcOil", old="WeaponProcOil",  label="Frost/Shadow oil", words={"wb:proc "} },
-    { key="instant",   macro="NPwbInstant", old="PoisonInstant",  label="Instant poison",   words={"wb:instant "} },
-    { key="deadly",    macro="NPwbDeadly", old="PoisonDeadly",   label="Deadly poison",    words={"wb:deadly "} },
-    { key="wound",     macro="NPwbWound", old="PoisonWound",    label="Wound poison",     words={"wb:wound "} },
-    { key="crippling", macro="NPwbCrip", old="PoisonCrippling",label="Crippling poison", words={"wb:crippling "} },
-    { key="mind",      macro="NPwbMind", old="PoisonMindNumb", label="Mind-numbing poison", words={"wb:mind "} },
+    { key="auto",      macro="NPwbAuto",     label="Auto (spec + weapon)", tip="Casters: wizard oil (healers: mana oil). Others: weightstone on maces and staves, sharpening stone on edged weapons, Elemental stone if you have neither. Left-click main hand, right-click off hand.", words={"wb:auto-never"} },
+    { key="sharp",     macro="NPwbSharp",  label="Sharpening stone", words={"wb:sharp "} },
+    { key="sharpcrit", macro="NPwbElem",     label="Elemental stone",  words={"wb:sharpcrit "} },
+    { key="weight",    macro="NPwbWeight",   label="Weightstone",      words={"wb:weight "} },
+    { key="wizard",    macro="NPwbWizard",   label="Wizard oil",       words={"wb:wizard "} },
+    { key="manaoil",   macro="NPwbManaOil",  label="Mana oil",         words={"wb:manaoil "} },
+    { key="undead",    macro="NPwbUndead",   label="Vs. undead",       words={"wb:undead "} },
+    { key="proc",      macro="NPwbProcOil",  label="Frost/Shadow oil", words={"wb:proc "} },
+    { key="instant",   macro="NPwbInstant",  label="Instant poison",   words={"wb:instant "} },
+    { key="deadly",    macro="NPwbDeadly",   label="Deadly poison",    words={"wb:deadly "} },
+    { key="wound",     macro="NPwbWound",    label="Wound poison",     words={"wb:wound "} },
+    { key="crippling", macro="NPwbCrip",label="Crippling poison", words={"wb:crippling "} },
+    { key="mind",      macro="NPwbMind", label="Mind-numbing poison", words={"wb:mind "} },
   }})

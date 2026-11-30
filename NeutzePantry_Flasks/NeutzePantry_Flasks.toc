@@ -1,4 +1,4 @@
-## Interface: 16001, 11509
+## Interface: 16001
 ## Title: Neutze's Flasks
 ## Notes: Flask buttons per stat (NPflHP, NPflSP, ...). Part of Neutze's Pantry (needs Neutze's Core). /pantry
 ## Author: neutze

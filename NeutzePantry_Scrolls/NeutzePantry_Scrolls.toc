@@ -1,4 +1,4 @@
-## Interface: 16001, 11509
+## Interface: 16001
 ## Title: Neutze's Scrolls
 ## Notes: Scroll buttons per stat (ScrollAgility, ScrollProtection, ...), sorted for your spec. Part of Neutze's Pantry (needs Neutze's Core). /np
 ## Author: neutze

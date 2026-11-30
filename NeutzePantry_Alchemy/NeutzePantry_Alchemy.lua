@@ -4,5 +4,5 @@ BF.RegisterSection({ page="Alchemy Bombs", display=7, kind="alchdmg", title="Alc
     if deals and BF.has(name, "flask", "oil of", "alchemist", "vial", "concoction") then return use end
   end,
   cats = {
-    { key="dmg", macro="NPalDmg", old="AlchemyDamage", label="Alchemy Damage", words={"damage"} },
+    { key="dmg", macro="NPalDmg", label="Alchemy Damage", words={"damage"} },
   }})

@@ -26,7 +26,7 @@ local function DB()
   NeutzePantryCharDB = NeutzePantryCharDB or {}
   local d = NeutzePantryCharDB.petfood
   if not d then
-    d = { buy = true, stacks = 1, food = "", happy = true, diet = {} }
+    d = { buy = false, stacks = 1, food = "", happy = false, diet = {} }   -- quiet and no gold spent until switched on
     NeutzePantryCharDB.petfood = d
   end
   d.diet = d.diet or {}
