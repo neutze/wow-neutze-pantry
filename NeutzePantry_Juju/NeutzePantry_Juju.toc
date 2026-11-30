@@ -1,7 +1,7 @@
 ## Interface: 16001, 11509
 ## Title: Neutze's Juju & Zanza
 ## Notes: Juju, Zanza and Blasted Lands buff buttons per stat, sorted for your spec. Part of Neutze's Pantry (needs Neutze's Core). /np
-## Author: Johannes (written with Claude)
+## Author: neutze
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Misc_MonsterScales_11
 ## Category: Neutze's

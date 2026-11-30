@@ -1,7 +1,7 @@
 ## Interface: 16001, 11509
 ## Title: Neutze's Protection Potions
 ## Notes: Fire, Frost, Nature, Shadow, Arcane and Holy Protection potion buttons, strongest first. Part of Neutze's Pantry (needs Neutze's Core). /np
-## Author: Johannes (written with Claude)
+## Author: neutze
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Potion_24
 ## Category: Neutze's

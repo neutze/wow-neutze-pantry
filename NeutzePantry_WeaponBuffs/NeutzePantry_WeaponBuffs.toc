@@ -1,7 +1,7 @@
 ## Interface: 16001, 11509
 ## Title: Neutze's Weapon Buffs
 ## Notes: Sharpening stones, weightstones, wizard and mana oils, rogue poisons: left-click main hand, right-click off hand. Part of Neutze's Pantry (needs Neutze's Core). /np
-## Author: Johannes (written with Claude)
+## Author: neutze
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Stone_SharpeningStone_05
 ## Category: Neutze's

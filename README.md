@@ -72,5 +72,9 @@ By hand: download the zips you want from [Releases](https://github.com/neutze/wo
 
 Bugs and ideas: [GitHub issues](https://github.com/neutze/wow-neutze-pantry/issues).
 
+## Feedback and wishes
+
+Feedback, ideas and wishes are very welcome. Leave a comment on the add-on's CurseForge page or open an issue on GitHub; every one is read and helps make the next version better.
+
 ## License
 MIT

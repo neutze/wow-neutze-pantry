@@ -1,7 +1,7 @@
 ## Interface: 16001, 11509
 ## Title: Neutze's Alchemy Bombs
 ## Notes: Alchemy damage item button (NPalDmg), best tier first. Part of Neutze's Pantry (needs Neutze's Core). /pantry
-## Author: Johannes (written with Claude)
+## Author: neutze
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Misc_Bomb_08
 ## Category: Neutze's
