@@ -2,7 +2,7 @@
 ## Title: Neutze's Dynamite
 ## Notes: Engineering explosive buttons (NPexDyn, NPexStun, NPexBomb), best tier first. Part of Neutze's Pantry (needs Neutze's Core). /pantry
 ## Author: neutze
-## Version: 0.2.0
+## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Misc_Bomb_05
 ## Category: Neutze's
 ## Group: NeutzePantry
