@@ -75,6 +75,8 @@ move-folders:
   NeutzePantry-Consumables/NeutzePantry_WellFed: NeutzePantry_WellFed
 
 ignore:
+  - CHANGELOG.md
+  - LICENSE
   - README.md
   - .github
   - screenshots
