@@ -1,13 +1,14 @@
 name: Release
 
-# Creating a GitHub release with a new tag like v0.0.2 (or pushing such a tag)
-# builds the add-on zip, attaches it to the GitHub release and uploads it to CurseForge.
+# Pushing a tag like v0.1.1 builds the one Neutze zip and uploads it to CurseForge project 1834708
+# (Neutze's Pantry), and attaches it to the GitHub release. The zip holds every public Neutze add-on:
+# this repo's Pantry modules plus, as .pkgmeta externals, the latest tag of each other add-on repo.
+# This is the only repo that uploads to CurseForge; the others make GitHub zips only.
 #
 # One-time setup, in this repo's Settings > Secrets and variables > Actions:
-#   Secrets   tab: CF_API_KEY            = a CurseForge API token
+#   Secrets   tab: CF_API_KEY = a CurseForge API token
 #                  (create one at https://authors.curseforge.com/#/settings/api-tokens)
-#   Variables tab: CURSEFORGE_PROJECT_ID = the Project ID shown on the CurseForge project page
-# If either is missing, the zip still goes to GitHub and the run shows a warning.
+# If it is missing, the zip still goes to GitHub and the run shows a warning.
 on:
   push:
     tags:
