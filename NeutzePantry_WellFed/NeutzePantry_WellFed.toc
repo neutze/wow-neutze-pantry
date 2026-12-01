@@ -2,7 +2,7 @@
 ## Title: Neutze's Well Fed
 ## Notes: Buff food per stat with a fallback to your other Well Fed food (NPwfSta, NPwfBest, NPwfFish, ...). Part of Neutze's Pantry (needs Neutze's Core). /np
 ## Author: neutze
-## Version: 0.1.0
+## Version: 0.2.0
 ## IconTexture: Interface\Icons\INV_Misc_Food_14
 ## Category: Neutze's
 ## Group: NeutzePantry
