@@ -1,5 +1,23 @@
 -- Basics: Buffet-style macros for normal food/drink, potions, healthstone, mana gem and bandage.
 local BF = NeutzePantry
+-- Translations: the texts this module shows, by their English wording; a language without an entry shows English.
+local L = setmetatable({}, { __index = function(_, k) return k end })
+if GetLocale() == "deDE" then
+  L["Basics"] = "Grundlagen"
+  L["Basics: food, drink, potions, stones"] = "Grundlagen: Essen, Trinken, Tränke, Steine"
+  L["item"] = "Gegenstand"
+  L["Health (auto)"] = "Gesundheit (auto)"
+  L["Out of combat: best food. In combat: Healthstone, else best health potion."] = "Außerhalb des Kampfes: bestes Essen. Im Kampf: Gesundheitsstein, sonst bester Heiltrank."
+  L["Mana (auto)"] = "Mana (auto)"
+  L["Out of combat: best drink. In combat: mana gem, else best mana potion."] = "Außerhalb des Kampfes: bestes Getränk. Im Kampf: Manaedelstein, sonst bester Manatrank."
+  L["Food only"] = "Nur Essen"
+  L["Drink only"] = "Nur Trinken"
+  L["Health potion"] = "Heiltrank"
+  L["Mana potion"] = "Manatrank"
+  L["Healthstone"] = "Gesundheitsstein"
+  L["Mana gem"] = "Manaedelstein"
+  L["Bandage"] = "Verband"
+end
 local CONJURED = 1000000   -- conjured food/water wins over bought food, like Buffet
 
 local function pool(tag, text, conjured)
@@ -28,7 +46,7 @@ local function backup(best, key, cond)
   return ""
 end
 
-BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food, drink, potions, stones", noun="item", order=70, useMax=true,
+BF.RegisterSection({ page=L["Basics"], display=1, kind="basic", title=L["Basics: food, drink, potions, stones"], noun=L["item"], order=70, useMax=true,
   classify = function(name, text, use, deals)
     if use == "" then return nil end
     local conjured = text:find("conjured item", 1, true)
@@ -82,13 +100,13 @@ BF.RegisterSection({ page="Basics", display=1, kind="basic", title="Basics: food
     return "#showtooltip\n/use " .. table.concat(parts, "; ") .. backup(best, c.key)
   end,
   cats = {
-    { key="hp",      macro="NPbaHP",      label="Health (auto)", tip="Out of combat: best food. In combat: Healthstone, else best health potion.",  words={"pool:hp-never"} },
-    { key="mp",      macro="NPbaMP",      label="Mana (auto)", tip="Out of combat: best drink. In combat: mana gem, else best mana potion.",   words={"pool:mp-never"} },
-    { key="food",    macro="NPbaFood",    label="Food only",          words={"pool:food"} },
-    { key="drink",   macro="NPbaDrink",   label="Drink only",         words={"pool:drink"} },
-    { key="hppot",   macro="NPbaHPPot",   label="Health potion",      words={"pool:hppot"} },
-    { key="mppot",   macro="NPbaMPPot",   label="Mana potion",        words={"pool:mppot"} },
-    { key="stone",   macro="NPbaStone",   label="Healthstone",        words={"pool:stone"} },
-    { key="gem",     macro="NPbaGem",     label="Mana gem",           words={"pool:gem"} },
-    { key="bandage", macro="NPbaBandage", label="Bandage",            words={"pool:bandage"} },
+    { key="hp",      macro="NPbaHP",      label=L["Health (auto)"], tip=L["Out of combat: best food. In combat: Healthstone, else best health potion."],  words={"pool:hp-never"} },
+    { key="mp",      macro="NPbaMP",      label=L["Mana (auto)"], tip=L["Out of combat: best drink. In combat: mana gem, else best mana potion."],   words={"pool:mp-never"} },
+    { key="food",    macro="NPbaFood",    label=L["Food only"],          words={"pool:food"} },
+    { key="drink",   macro="NPbaDrink",   label=L["Drink only"],         words={"pool:drink"} },
+    { key="hppot",   macro="NPbaHPPot",   label=L["Health potion"],      words={"pool:hppot"} },
+    { key="mppot",   macro="NPbaMPPot",   label=L["Mana potion"],        words={"pool:mppot"} },
+    { key="stone",   macro="NPbaStone",   label=L["Healthstone"],        words={"pool:stone"} },
+    { key="gem",     macro="NPbaGem",     label=L["Mana gem"],           words={"pool:gem"} },
+    { key="bandage", macro="NPbaBandage", label=L["Bandage"],            words={"pool:bandage"} },
   }})

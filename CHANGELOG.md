@@ -1,8 +1,10 @@
 # Changelog
 
 ## v0.2.0 — 2026-12-01
+- New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
+- New: Juju, Zanza and Blasted Lands items are recognized by item ID, weapon buffs and ammunition pick by weapon type ID, and pet food reads the German diet names, so all of it works on a German client (with Neutze's Core's German word list).
 - New: icons in the options; every page below **Neutze's** shows its add-on's icon (Neutze's Core v0.2.0).
-- New versions in this download: Neutze's Core v0.2.0, Neutze's Glow v0.1.2, Neutze's Restock v0.1.1, Neutze's Best Buys v0.1.1, Neutze's Self Buffs v0.1.1, Neutze's Debuffs v0.1.1, Neutze's Cooldowns v0.1.1, Neutze's Repair v0.1.1, Neutze's Junk v0.1.1, Neutze's Hush v0.1.1, Neutze's Cursor Fix v0.1.1, Neutze's Companion v0.1.1, Neutze's Stable v0.1.1.
+- New versions in this download: Neutze's Core v0.2.0, Neutze's Glow v0.2.0, Neutze's Restock v0.2.0, Neutze's Best Buys v0.2.0, Neutze's Self Buffs v0.2.0, Neutze's Debuffs v0.2.0, Neutze's Cooldowns v0.2.0, Neutze's Repair v0.2.0, Neutze's Junk v0.2.0, Neutze's Hush v0.2.0, Neutze's Cursor Fix v0.2.0, Neutze's Companion v0.2.0, Neutze's Stable v0.2.0.
 - Fixed: code comments cleaned up; nothing changes in the game.
 
 ## v0.1.1 — 2026-12-01

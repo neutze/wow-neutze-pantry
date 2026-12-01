@@ -1,6 +1,38 @@
 -- Pet Food (hunters): one Feed Pet macro that always feeds the right food for your pet's diet; with Neutze's
 -- Restock the vendor keeps N stacks of it in your bags. Per character: NeutzePantryCharDB.petfood.
 local BF = NeutzePantry
+-- Translations: the texts this module shows, by their English wording; a language without an entry shows English.
+local L = setmetatable({}, { __index = function(_, k) return k end })
+if GetLocale() == "deDE" then
+  L["Pet Food"] = "Tierfutter"
+  L["pet food"] = "Tierfutter"
+  L["Feed Pet"] = "Tier füttern"
+  L["Casts Feed Pet on the best food for your pet's diet (or the food you picked below)."] = "Wirkt Tier füttern mit dem besten Futter für die Ernährung deines Tieres (oder dem Futter, das du unten gewählt hast)."
+  L["Pet food"] = "Tierfutter"
+  L["Always use this food (name or item ID; empty = the best food for your pet's diet):"] = "Immer dieses Futter benutzen (Name oder Gegenstands-ID; leer = das beste Futter für die Ernährung deines Tieres):"
+  L["meat"] = "Fleisch"
+  L["fish"] = "Fisch"
+  L["bread"] = "Brot"
+  L["fruit"] = "Obst"
+  L["fungus"] = "Pilze"
+  L["cheese"] = "Käse"
+  L["your pet is unhappy"] = "dein Tier ist unglücklich"
+  L["your pet is only content"] = "dein Tier ist nur zufrieden"
+  L["feed it (NPpfFeed: %s)."] = "füttere es (NPpfFeed: %s)."
+  L["feed it, but you have no pet food."] = "füttere es, aber du hast kein Tierfutter."
+  L["item %d"] = "Gegenstand %d"
+  L["Your pet eats: %s."] = "Dein Tier frisst: %s."
+  L["Call your pet once so I learn what it eats."] = "Ruf dein Tier einmal, damit ich lerne, was es frisst."
+  L["Neutze's Restock buys it at vendors (set the stacks on its page)."] = "Neutze's Restock kauft es bei Händlern (die Stapel stellst du auf seiner Seite ein)."
+  L["Install Neutze's Restock to buy it at vendors."] = "Installiere Neutze's Restock, um es bei Händlern zu kaufen."
+  L["Tell me in chat when my pet is not happy"] = "Im Chat melden, wenn mein Tier nicht glücklich ist"
+  L["Using %s."] = "Benutze %s."
+  L["None of \"%s\" in your bags yet; the vendor buys it if it sells it."] = "Noch kein \"%s\" in deinen Taschen; der Händler kauft es, wenn er es verkauft."
+  L["No pet food in your bags yet."] = "Noch kein Tierfutter in deinen Taschen."
+  L["Using %s, %d in your bags."] = "Benutze %s, %d in deinen Taschen."
+  L["NPpfFeed uses %s (%d in bags)."] = "NPpfFeed benutzt %s (%d in den Taschen)."
+  L["No pet food in your bags."] = "Kein Tierfutter in deinen Taschen."
+end
 local GetItemInfo, GetItemCount = BF.API.GetItemInfo, BF.API.GetItemCount
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
 local P = BF.Print
@@ -59,6 +91,14 @@ local function IsChosen(id, want)
   return name and name:lower() == want
 end
 
+-- Feed Pet by its name in the game's language (spell 6991); an English client keeps the English name.
+local FEED = "Feed Pet"
+if GetLocale() ~= "enUS" and GetLocale() ~= "enGB" then
+  local ok, n = pcall(BF.API.GetSpellInfo, 6991)
+  if ok and type(n) == "string" and n ~= "" then FEED = n end
+end
+local function ItemName(id) return (GetItemInfo(id)) or L["item %d"]:format(id) end
+
 local function ItemLevel(id)
   local lvl = select(4, GetItemInfo(id))
   return lvl or ((INFO[id] and INFO[id].req or 1) + 10)
@@ -96,24 +136,24 @@ local function BestInBags()
   return pick, total
 end
 
-local SEC = { page = "Pet Food", display = 6.3, kind = "petfood", title = "Pet Food", noun = "pet food", order = 76 }
+local SEC = { page = L["Pet Food"], display = 6.3, kind = "petfood", title = L["Pet Food"], noun = L["pet food"], order = 76 }
 SEC.cats = {
-  { key = "feed", macro = "NPpfFeed", label = "Feed Pet",
-    tip = "Casts Feed Pet on the best food for your pet's diet (or the food you picked below)." },
+  { key = "feed", macro = "NPpfFeed", label = L["Feed Pet"],
+    tip = L["Casts Feed Pet on the best food for your pet's diet (or the food you picked below)."] },
 }
 SEC.body = function(c, best)
   local pick, total = BestInBags()
   if not pick then return end
   -- Alerts reads this: stock border, "last one" warning and the shopping list
   best.feed = { id = pick.id, v = 0, loId = pick.id, loV = 0, n = total }
-  return "#showtooltip Feed Pet\n/cast Feed Pet\n/use item:" .. pick.id
+  return "#showtooltip " .. FEED .. "\n/cast " .. FEED .. "\n/use item:" .. pick.id
 end
 
 -- ---------- vendor ----------
 -- Neutze's Restock does the buying (one place for every vendor purchase); this tells it what your pet eats.
 BF.restockProviders = BF.restockProviders or {}
 table.insert(BF.restockProviders, {
-  key = "petfood", label = "Pet food",
+  key = "petfood", label = L["Pet food"],
   on = function() return DB().buy end,
   stacks = function() return DB().stacks or 0 end,
   set = function(on, stacks) local d = DB(); if on ~= nil then d.buy = on end; if stacks then d.stacks = stacks end end,
@@ -138,8 +178,8 @@ local function CheckHappy()
   if h < 3 and not InCombatLockdown() and (h < lastHappy or GetTime() - lastWarn > 300) then
     lastWarn = GetTime()
     local pick = BestInBags()
-    P("|cffffd100your pet is " .. (h == 1 and "unhappy" or "only content") .. "|r: feed it"
-      .. (pick and (" (NPpfFeed: " .. ((GetItemInfo(pick.id)) or ("item " .. pick.id)) .. ")") or ", but you have no pet food") .. ".")
+    P("|cffffd100" .. (h == 1 and L["your pet is unhappy"] or L["your pet is only content"]) .. "|r: "
+      .. (pick and L["feed it (NPpfFeed: %s)."]:format(ItemName(pick.id)) or L["feed it, but you have no pet food."]))
   end
   lastHappy = h
 end
@@ -170,9 +210,9 @@ end
 
 local function DietText()
   local t = {}
-  for k in pairs(Diet()) do t[#t + 1] = k end
+  for k in pairs(Diet()) do t[#t + 1] = L[k] end
   table.sort(t)
-  return #t > 0 and ("Your pet eats: " .. table.concat(t, ", ") .. ".") or "Call your pet once so I learn what it eats."
+  return #t > 0 and L["Your pet eats: %s."]:format(table.concat(t, ", ")) or L["Call your pet once so I learn what it eats."]
 end
 
 SEC.extraUI = function(p, anchor)
@@ -182,24 +222,24 @@ SEC.extraUI = function(p, anchor)
   diet:SetText(DietText())
   local buy = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   buy:SetPoint("TOPLEFT", diet, "BOTTOMLEFT", 0, -8)
-  buy:SetText(BF.restockPage and "Neutze's Restock buys it at vendors (set the stacks on its page)." or "Install Neutze's Restock to buy it at vendors.")
-  local happy = Check(p, buy, -4, "Tell me in chat when my pet is not happy",
+  buy:SetText(BF.restockPage and L["Neutze's Restock buys it at vendors (set the stacks on its page)."] or L["Install Neutze's Restock to buy it at vendors."])
+  local happy = Check(p, buy, -4, L["Tell me in chat when my pet is not happy"],
     function() return d.happy end, function(v) d.happy = v end)
   local status = BF.FieldRow(p, happy, {
-    label = "Always use this food (name or item ID; empty = the best food for your pet's diet):",
+    label = L["Always use this food (name or item ID; empty = the best food for your pet's diet):"],
     get = function() return d.food end,
     set = function(text)
       d.food = text or ""
       BF.Update()
       local pick = BestInBags()
       if d.food:match("%S") then
-        return pick and ("Using " .. ((GetItemInfo(pick.id)) or d.food) .. ".") or ("None of \"" .. d.food .. "\" in your bags yet; the vendor buys it if it sells it.")
+        return pick and L["Using %s."]:format((GetItemInfo(pick.id)) or d.food) or L["None of \"%s\" in your bags yet; the vendor buys it if it sells it."]:format(d.food)
       end
-      return pick and ("Using " .. ((GetItemInfo(pick.id)) or ("item " .. pick.id)) .. ".") or "No pet food in your bags yet."
+      return pick and L["Using %s."]:format(ItemName(pick.id)) or L["No pet food in your bags yet."]
     end,
     status = function()
       local pick, total = BestInBags()
-      return pick and ("Using " .. ((GetItemInfo(pick.id)) or ("item " .. pick.id)) .. ", " .. total .. " in your bags.") or "No pet food in your bags yet."
+      return pick and L["Using %s, %d in your bags."]:format(ItemName(pick.id), total) or L["No pet food in your bags yet."]
     end,
   })
   BF.AddHeight(20 + 26 + 26 + 70)
@@ -210,5 +250,5 @@ BF.RegisterSection(SEC)
 
 BF.commands.petfood = function()
   local pick, total = BestInBags()
-  P(DietText() .. " " .. (pick and ("NPpfFeed uses " .. ((GetItemInfo(pick.id)) or ("item " .. pick.id)) .. " (" .. total .. " in bags).") or "No pet food in your bags."))
+  P(DietText() .. " " .. (pick and L["NPpfFeed uses %s (%d in bags)."]:format(ItemName(pick.id), total) or L["No pet food in your bags."]))
 end
