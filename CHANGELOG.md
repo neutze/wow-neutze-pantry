@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- New: **one download for every Neutze add-on.** This download now holds Core, the Pantry modules, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk, Hush, Cursor Fix, Companion and Stable, each as its own folder. Switch off the ones you don't want in the AddOns list. Each add-on keeps its own repository.
+
 ## v0.1.0 — 2026-11-30
 - Pet Food: buying and the happiness chat line are off by default.
 - Weapon buff macros: the replace-enchant confirm no longer errors when the popup has no Button1.
@@ -8,7 +11,6 @@
 - Basics: raw fish and other cooking ingredients are never eaten by the food macro.
 - Every Neutze add-on now sits in one group and one category (**Neutze's**) in the AddOns list, and every options page under one **Neutze's** entry.
 - Health and mana potion macros: when your best potion runs out in combat, the macro drinks the other potion you carry (a macro can't be changed in combat; it updates itself when the fight ends).
-- **One download, one repository per add-on.** This download now holds every Neutze add-on as its own folder: Core, the Pantry modules, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk, Hush, Cursor Fix, Companion and Stable. Switch off the ones you don't want in the AddOns list. Each add-on keeps its own repository.
 - Best Buys: "Shopping for" and "Spec" menus at the top. Pick any of your characters (they show once they have logged in with Best Buys) and one of its specs: the list then uses that character's class, professions, bags and targets.
 - Every price shows as gold, silver and copper, each in its coin's colour with its coin icon (Best Buys, Junk, Repair, Restock), never as a bare copper number.
 - New: Neutze's Cursor Fix (`NeutzeCursor`, `/cursor`): brings back a stuck or vanished cursor with a "Fix cursor" key binding (no key set) and by itself after every loading screen.
