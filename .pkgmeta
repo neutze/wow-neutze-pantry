@@ -1,0 +1,115 @@
+# Neutze's Pantry: the one CurseForge project (1834708) for every public Neutze add-on.
+# Built by .github/workflows/release.yml with the BigWigs packager. The zip holds this repo's Pantry modules and,
+# as externals, the latest released tag of each other add-on repo (its main if it has no tag yet), each in its own
+# add-on folder. Neutze's Macros is private and Neutze's Presets never ships, so neither is listed here.
+package-as: NeutzePantry-Consumables
+
+externals:
+  NeutzePantry:
+    url: https://github.com/neutze/wow-neutze-core
+    tag: latest
+  NeutzeGlow:
+    url: https://github.com/neutze/wow-neutze-glow
+    tag: latest
+  NeutzeRestock:
+    url: https://github.com/neutze/wow-neutze-restock
+    tag: latest
+  NeutzeBestBuys:
+    url: https://github.com/neutze/wow-neutze-bestbuys
+    tag: latest
+  NeutzeSelfBuffs:
+    url: https://github.com/neutze/wow-neutze-selfbuffs
+    tag: latest
+  NeutzeDebuffs:
+    url: https://github.com/neutze/wow-neutze-debuffs
+    tag: latest
+  NeutzeCooldowns:
+    url: https://github.com/neutze/wow-neutze-cooldowns
+    tag: latest
+  NeutzeRepair:
+    url: https://github.com/neutze/wow-neutze-repair
+    tag: latest
+  NeutzeJunk:
+    url: https://github.com/neutze/wow-neutze-junk
+    tag: latest
+  NeutzeHush:
+    url: https://github.com/neutze/wow-neutze-hush
+    tag: latest
+  NeutzeCursor:
+    url: https://github.com/neutze/wow-neutze-cursorfix
+    tag: latest
+  NeutzeCompanion:
+    url: https://github.com/neutze/wow-neutze-companion
+    tag: latest
+  NeutzeStable:
+    url: https://github.com/neutze/wow-neutze-stable
+    tag: latest
+
+move-folders:
+  NeutzePantry-Consumables/NeutzePantry: NeutzePantry
+  NeutzePantry-Consumables/NeutzeGlow: NeutzeGlow
+  NeutzePantry-Consumables/NeutzeRestock: NeutzeRestock
+  NeutzePantry-Consumables/NeutzeBestBuys: NeutzeBestBuys
+  NeutzePantry-Consumables/NeutzeSelfBuffs: NeutzeSelfBuffs
+  NeutzePantry-Consumables/NeutzeDebuffs: NeutzeDebuffs
+  NeutzePantry-Consumables/NeutzeCooldowns: NeutzeCooldowns
+  NeutzePantry-Consumables/NeutzeRepair: NeutzeRepair
+  NeutzePantry-Consumables/NeutzeJunk: NeutzeJunk
+  NeutzePantry-Consumables/NeutzeHush: NeutzeHush
+  NeutzePantry-Consumables/NeutzeCursor: NeutzeCursor
+  NeutzePantry-Consumables/NeutzeCompanion: NeutzeCompanion
+  NeutzePantry-Consumables/NeutzeStable: NeutzeStable
+  NeutzePantry-Consumables/NeutzePantry_Alchemy: NeutzePantry_Alchemy
+  NeutzePantry-Consumables/NeutzePantry_Ammo: NeutzePantry_Ammo
+  NeutzePantry-Consumables/NeutzePantry_Basics: NeutzePantry_Basics
+  NeutzePantry-Consumables/NeutzePantry_Dynamite: NeutzePantry_Dynamite
+  NeutzePantry-Consumables/NeutzePantry_Elixirs: NeutzePantry_Elixirs
+  NeutzePantry-Consumables/NeutzePantry_Flasks: NeutzePantry_Flasks
+  NeutzePantry-Consumables/NeutzePantry_Juju: NeutzePantry_Juju
+  NeutzePantry-Consumables/NeutzePantry_PetFood: NeutzePantry_PetFood
+  NeutzePantry-Consumables/NeutzePantry_Potions: NeutzePantry_Potions
+  NeutzePantry-Consumables/NeutzePantry_Protection: NeutzePantry_Protection
+  NeutzePantry-Consumables/NeutzePantry_Runes: NeutzePantry_Runes
+  NeutzePantry-Consumables/NeutzePantry_Scrolls: NeutzePantry_Scrolls
+  NeutzePantry-Consumables/NeutzePantry_WeaponBuffs: NeutzePantry_WeaponBuffs
+  NeutzePantry-Consumables/NeutzePantry_WellFed: NeutzePantry_WellFed
+
+ignore:
+  - CHANGELOG.md
+  - LICENSE
+  - README.md
+  - .github
+  - screenshots
+  - art
+  - NeutzePantry_Alchemy/README.md
+  - NeutzePantry_Alchemy/art
+  - NeutzePantry_Ammo/README.md
+  - NeutzePantry_Ammo/art
+  - NeutzePantry_Basics/README.md
+  - NeutzePantry_Basics/art
+  - NeutzePantry_Dynamite/README.md
+  - NeutzePantry_Dynamite/art
+  - NeutzePantry_Elixirs/README.md
+  - NeutzePantry_Elixirs/art
+  - NeutzePantry_Flasks/README.md
+  - NeutzePantry_Flasks/art
+  - NeutzePantry_Juju/README.md
+  - NeutzePantry_Juju/art
+  - NeutzePantry_PetFood/README.md
+  - NeutzePantry_PetFood/art
+  - NeutzePantry_Potions/README.md
+  - NeutzePantry_Potions/art
+  - NeutzePantry_Protection/README.md
+  - NeutzePantry_Protection/art
+  - NeutzePantry_Runes/README.md
+  - NeutzePantry_Runes/art
+  - NeutzePantry_Scrolls/README.md
+  - NeutzePantry_Scrolls/art
+  - NeutzePantry_WeaponBuffs/README.md
+  - NeutzePantry_WeaponBuffs/art
+  - NeutzePantry_WellFed/README.md
+  - NeutzePantry_WellFed/art
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
