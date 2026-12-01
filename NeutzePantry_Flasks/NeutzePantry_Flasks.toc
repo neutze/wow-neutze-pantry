@@ -2,7 +2,7 @@
 ## Title: Neutze's Flasks
 ## Notes: Flask buttons per stat (NPflHP, NPflSP, ...). Part of Neutze's Pantry (needs Neutze's Core). /pantry
 ## Author: neutze
-## Version: 0.1.0
+## Version: 0.1.1
 ## IconTexture: Interface\Icons\INV_Potion_41
 ## Category: Neutze's
 ## Group: NeutzePantry
