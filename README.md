@@ -25,11 +25,11 @@ Small add-ons for World of Warcraft: Forever, one job each and one repository ea
 
 One macro button per job, always using the **best item in your bags**. Built for World of Warcraft: Forever.
 
-Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has its own page under Neutze's in the options: click a button there to create its macro, then drop it on your bar. When you carry better items, the macro updates itself (out of combat). Every macro uses the empty "?" icon, so the button shows the item it will use.
+Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has its own page under Neutze's in the options: click a button there to create its macro, then drop it on your bar. When you carry better items, the macro updates itself (out of combat). Every macro uses the empty "?" icon, so the button shows the item it will use; when you have none left, it shows an empty icon of that kind (a rank 1 potion, the Well Fed icon, ...).
 
 | Add-on | What you get |
 |---|---|
-| Neutze's Basics | Buffet-style buttons: NPbaHP (food out of combat; healthstone, then health potion in combat; Hearthstone if no food), NPbaMP (drink; mana gem, then mana potion), food only, drink only, potions, healthstone, mana gem, bandage. |
+| Neutze's Basics | Buffet-style buttons: NPbaHP (food out of combat; healthstone, then health potion in combat), NPbaMP (drink; mana gem, then mana potion), food only, drink only, potions, healthstone, mana gem, bandage. |
 | Neutze's Well Fed | Buff food per stat (NPwfSta, NPwfAgi, ...), Mana/Health Regen, Hit, Crit, Fire Breath (Dragonbreath Chili), Speed, Armor; NPwfBest ("Best for my spec": the best food for your class and spec) and NPwfFish. Pick your class spec in `/np` (right under the Basics) (e.g. Shaman: Elemental / Enhancement / Restoration): food, elixir, flask and potion buttons are then sorted best-first for that spec, and "Best for my spec" eats the right food. When a stat runs out it falls back to your other Well Fed food, lowest leftover first, following that per-character priority. |
 | Neutze's Elixirs | Elixirs per stat: NPelAgi, NPelFire, NPelHP, ... |
 | Neutze's Flasks | Flasks per stat: NPflHP, NPflSP, NPflMana, ... |
@@ -46,7 +46,7 @@ Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has
 
 **Macro names** all start with NP and a two-letter module code, so they sort by module in your General tab: ba Basics, wf Well Fed, el Elixirs, fl Flasks, po Battle Potions, pr Protection, sc Scrolls, ju Juju & Zanza, ru Runes, wb Weapon Buffs, am Ammunition, pf Pet Food, ex Explosives, al Alchemy (Companion: NPcoPet, Stable: NPstMount).
 
-Download the one release zip and turn modules on or off in the AddOns list. `/np list` prints what every macro would use.
+Download the one release zip and turn modules on or off in the AddOns list. `/np list` prints what every macro would use, `/np petfood` what your pet eats and which food NPpfFeed uses, and `/np order` sets the order of the module pages (`/np order reset` undoes it).
 Respects Buffet's ignore list if you also run Buffet, but doesn't need it.
 
 Items are recognised from their tooltip text (English client), so new Forever recipes work without an item list.
@@ -64,8 +64,6 @@ By hand: download the zip from [Releases](https://github.com/neutze/wow-neutze-p
 - English game client only: items are recognised by their tooltip text.
 - No ignore list of its own yet; if Buffet is installed, its ignored items are skipped.
 - Macros are only changed out of combat.
-
-Bugs and ideas: [GitHub issues](https://github.com/neutze/wow-neutze-pantry/issues).
 
 ## Feedback and wishes
 
