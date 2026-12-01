@@ -47,7 +47,7 @@ Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has
 **Macro names** all start with NP and a two-letter module code, so they sort by module in your General tab: ba Basics, wf Well Fed, el Elixirs, fl Flasks, po Battle Potions, pr Protection, sc Scrolls, ju Juju & Zanza, ru Runes, wb Weapon Buffs, am Ammunition, pf Pet Food, ex Explosives, al Alchemy (Companion: NPcoPet, Stable: NPstMount).
 
 Download the one release zip and turn modules on or off in the AddOns list. `/np list` prints what every macro would use, `/np petfood` what your pet eats and which food NPpfFeed uses, and `/np order` sets the order of the module pages (`/np order reset` undoes it).
-Respects Buffet's ignore list if you also run Buffet, but doesn't need it.
+`/np ignore` and a Shift-clicked item keeps that item out of every macro (again to take it back). Respects Buffet's ignore list too if you also run Buffet, but doesn't need it.
 
 Items are recognised from their tooltip text (English client), so new Forever recipes work without an item list.
 
@@ -62,7 +62,6 @@ By hand: download the zip from [Releases](https://github.com/neutze/wow-neutze-p
 
 ## Known limits
 - English game client only: items are recognised by their tooltip text.
-- No ignore list of its own yet; if Buffet is installed, its ignored items are skipped.
 - Macros are only changed out of combat.
 
 ## Feedback and wishes
