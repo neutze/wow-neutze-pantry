@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## v0.1.1 — 2026-12-01
+- New versions in this download: Neutze's Glow v0.1.1.
 - Fixed: **one download for every Neutze add-on.** This download now holds Core, the Pantry modules, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk, Hush, Cursor Fix, Companion and Stable, each as its own folder. Switch off the ones you don't want in the AddOns list. Each add-on keeps its own repository.
 
 ## v0.1.0 — 2026-11-30
