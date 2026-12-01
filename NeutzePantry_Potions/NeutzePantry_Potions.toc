@@ -2,7 +2,7 @@
 ## Title: Neutze's Battle Potions
 ## Notes: Short combat potion buttons (NPpoRage, NPpoFree, ...). Part of Neutze's Pantry (needs Neutze's Core). /pantry
 ## Author: neutze
-## Version: 0.2.0
+## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Potion_54
 ## Category: Neutze's
 ## Group: NeutzePantry
