@@ -2,7 +2,7 @@
 
 # wow-neutze-pantry
 
-Small add-ons for World of Warcraft: Forever, one job each and one repository each, so you install only what you need. This repository is **Neutze's Pantry**, the consumable modules. All of them need **Neutze's Core** (folder `NeutzePantry`; the CurseForge app installs it with them). Copy the folders into `World of Warcraft/_forever_/Interface/AddOns/`.
+Small add-ons for World of Warcraft: Forever, one job each and one repository each. They ship together as one download, **Neutze's Pantry** on CurseForge: every add-on below is its own folder in that zip, so you switch off the ones you don't want in the AddOns list. This repository holds the Pantry consumable modules and builds that download. All of them need **Neutze's Core** (folder `NeutzePantry`).
 
 | Add-on | Repository | Its one job |
 |---|---|---|
@@ -18,7 +18,8 @@ Small add-ons for World of Warcraft: Forever, one job each and one repository ea
 | Neutze's Junk | [wow-neutze-junk](https://github.com/neutze/wow-neutze-junk) | Sells grey items (and plain food and drink if you like); destroys the cheapest junk when you ask. |
 | Neutze's Hush | [wow-neutze-hush](https://github.com/neutze/wow-neutze-hush) | Hides red error messages that only repeat what you know. |
 | Neutze's Cursor Fix | [wow-neutze-cursorfix](https://github.com/neutze/wow-neutze-cursorfix) | Brings back a stuck or vanished mouse cursor. |
-| Neutze's Suite | [wow-neutze-suite](https://github.com/neutze/wow-neutze-suite) | Installs all of them in one go. |
+| Neutze's Companion | [wow-neutze-companion](https://github.com/neutze/wow-neutze-companion) | One companion pet per character, always out. |
+| Neutze's Stable | [wow-neutze-stable](https://github.com/neutze/wow-neutze-stable) | One mount per character, on the NPstMount macro. |
 
 ## Neutze's Pantry
 
@@ -54,16 +55,10 @@ Items are recognised from their tooltip text (English client), so new Forever re
 
 ![Flasks, combat potions, explosives and alchemy items](screenshots/potions-explosives.png)
 
-## More from Neutze's
-These need Neutze's Core installed; their options pages sit under Neutze's.
-
-- [Neutze's Companion](https://github.com/neutze/wow-neutze-companion): one pet per character, always out.
-- [Neutze's Stable](https://github.com/neutze/wow-neutze-stable): one mount per character, on the NPstMount macro.
-
 ## Install
-With the CurseForge app: search for **Neutze's** and install it for World of Warcraft: Forever.
+With the CurseForge app: search for **Neutze's Pantry** and install it for World of Warcraft: Forever. It brings every add-on in the table above.
 
-By hand: download the zips you want from [Releases](https://github.com/neutze/wow-neutze-pantry/releases) (always Neutze's Core too) and put their folders into `World of Warcraft/_forever_/Interface/AddOns/`. Turn off the Pantry modules you don't want in the AddOns list.
+By hand: download the zip from [Releases](https://github.com/neutze/wow-neutze-pantry/releases) and put all its folders into `World of Warcraft/_forever_/Interface/AddOns/`. Turn off the add-ons and Pantry modules you don't want in the AddOns list.
 
 ## Known limits
 - English game client only: items are recognised by their tooltip text.
@@ -74,7 +69,7 @@ Bugs and ideas: [GitHub issues](https://github.com/neutze/wow-neutze-pantry/issu
 
 ## Feedback and wishes
 
-Feedback and wishes are welcome. Leave a comment on the add-on's CurseForge page or open an issue on GitHub. I read every one, and they decide what goes into the next version.
+Feedback and wishes are welcome. Leave a comment on the Neutze's Pantry page on CurseForge or open an issue on GitHub. I read every one, and they decide what goes into the next version.
 
 ## License
 MIT
