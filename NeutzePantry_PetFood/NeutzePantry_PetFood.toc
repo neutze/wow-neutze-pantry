@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: Neutze's Pet Food
+## Notes: Hunters: a Feed Pet macro with the right food for your pet's diet (NPpfFeed), and Neutze's Restock keeps you stocked. Part of Neutze's Pantry (needs Neutze's Core). /np
+## Author: neutze
+## Version: 0.2.0
+## IconTexture: Interface\Icons\Ability_Hunter_BeastTraining
+## Category: Neutze's
+## Group: NeutzePantry
+## Dependencies: NeutzePantry
+## X-Part-Of: Neutze's Pantry
+## X-Website: https://github.com/neutze/wow-neutze-pantry
+## X-License: MIT
+
+NeutzePantry_PetFood.lua

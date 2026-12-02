@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Neutze's Companion
+## Notes: Type the companion pet you want on this character; it is summoned again automatically whenever it is missing. /nc
+## Author: neutze
+## Version: 0.2.0
+## IconTexture: Interface\AddOns\NeutzeCompanion\icon
+## Category: Neutze's
+## Group: NeutzePantry
+## Dependencies: NeutzePantry
+## SavedVariablesPerCharacter: NeutzeCompanionDB
+## X-Part-Of: Neutze's
+## X-Website: https://github.com/neutze/wow-neutze-companion
+## X-License: MIT
+
+Locales.lua
+NeutzeCompanion.lua
