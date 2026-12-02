@@ -32,11 +32,17 @@ local function DB()
 end
 
 local function Value(use) local m = 0; for s in (use:gsub(",", "")):gmatch("(%d+)") do m = math.max(m, tonumber(s)) end; return m end
+-- Buff food is never plain: it says "well fed", has a second effect ("also restores 8 mana every 5 seconds",
+-- "also increases your agility") or a buff that lasts minutes ("for 15 min"). Plain food and drink last seconds.
+local function BuffFood(text)
+  return text:find("well fed", 1, true) or text:find("nutritious", 1, true) or text:find("%f[%a]also%f[%A]")
+    or text:find("%d+ min") ~= nil
+end
 -- "food" or "drink" with its strength, for plain food / drinks (you sit to eat or drink, no Well Fed).
 local function Plain(text)
   local p = text:find("use:", 1, true)
   local use = p and text:sub(p) or ""
-  if use == "" or not text:find("remain seated", 1, true) or text:find("well fed", 1, true) then return end
+  if use == "" or not text:find("remain seated", 1, true) or BuffFood(text) then return end
   if use:find("mana", 1, true) then return "drink", Value(use) end
   if use:find("health", 1, true) then return "food", Value(use) end
 end

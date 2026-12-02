@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fixed: buff food is never sold or destroyed as plain food. Food whose tooltip has a second effect ("Also restores 8 Mana every 5 seconds") or a buff that lasts minutes now counts as buff food, not only food that names Well Fed.
+
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: raw fish and cooking ingredients are recognized on a German client (needs Neutze's Core v0.2.0 for the German word list).
