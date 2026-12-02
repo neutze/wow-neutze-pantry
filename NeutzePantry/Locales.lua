@@ -1,0 +1,81 @@
+-- Translations. Every text the player sees is looked up here by its English wording; a language without an entry
+-- shows the English text. To add a language, copy the deDE block, change the locale code and translate the right side.
+-- How items are recognized in other languages is a separate list: BF.TIP_WORDS in NeutzePantry.lua.
+local _, ns = ...
+local L = setmetatable({}, { __index = function(_, k) return k end })
+ns.L = L
+local locale = GetLocale()
+if locale == "deDE" then
+  L["  %s: last %.0f ms, slowest %.0f ms, built %d times, waited %s frames"] = "  %s: zuletzt %.0f ms, langsamste %.0f ms, %d-mal gebaut, %s Frames gewartet"
+  L["%s %s: %d / %d, buy %d%s%s"] = "%s %s: %d / %d, kaufe %d%s%s"
+  L["%s is off because the old folder %s is still in Interface/AddOns. Remove that folder (it is replaced by %s)."] = "%s ist aus, weil der alte Ordner %s noch in Interface/AddOns liegt. Entferne diesen Ordner (%s ersetzt ihn)."
+  L["%s needs a newer Neutze's Core (%d, you have %d). Update Neutze's Core."] = "%s braucht ein neueres Neutze's Core (%d, du hast %d). Aktualisiere Neutze's Core."
+  L["%s spec:"] = "Spezialisierung (%s):"
+  L["(after /reload)"] = "(nach /reload)"
+  L["(using %s meanwhile)"] = "(solange wird %s benutzt)"
+  L["Class"] = "Klasse"
+  L["Click a button to create its macro (General tab) and pick it up. Each macro always uses the best matching item in your bags; hover a button to see which."] = "Klicke auf eine Schaltfläche, um ihr Makro zu erstellen (Reiter Allgemein) und aufzunehmen. Jedes Makro benutzt immer den besten passenden Gegenstand in deinen Taschen; fahre über eine Schaltfläche, um zu sehen, welchen."
+  L["Click to create it in your General macros and pick it up."] = "Klicken, um es in deinen allgemeinen Makros zu erstellen und aufzunehmen."
+  L["Click to pick it up and drop it on a bar."] = "Klicken, um es aufzunehmen und auf eine Leiste zu ziehen."
+  L["Create some Neutze's Pantry macros first (Neutze's Pantry needs to be installed)."] = "Erstelle zuerst ein paar Makros von Neutze's Pantry (Neutze's Pantry muss installiert sein)."
+  L["Food, elixir, flask, potion, scroll and juju buttons are sorted best-first for this spec, \"Best for my spec\" eats the right food, and Weapon Buffs picks wizard oil for casters."] = "Essen, Elixiere, Fläschchen, Tränke, Rollen und Juju sind für diese Spezialisierung nach dem Besten sortiert, \"Bestes für meine Spezialisierung\" isst das richtige Essen und Waffenbuffs nimmt Zauberöl für Zauberwirker."
+  L["Glow"] = "Leuchten"
+  L["No %s %s in your bags"] = "Kein %s (%s) in deinen Taschen"
+  L["No Neutze's Pantry modules are enabled."] = "Kein Modul von Neutze's Pantry ist eingeschaltet."
+  L["Pick your spec here. Every module you have enabled has its own page below Neutze's on the left: click a button there to create its macro (General tab) and drop it on a bar. Turn modules on or off in the AddOns list."] = "Wähle hier deine Spezialisierung. Jedes eingeschaltete Modul hat links unter Neutze's eine eigene Seite: Klicke dort auf eine Schaltfläche, um ihr Makro zu erstellen (Reiter Allgemein), und ziehe es auf eine Leiste. Module schaltest du in der AddOn-Liste ein und aus."
+  L["Quality of life"] = "Komfort"
+  L["Repair, Junk, Hush, Companion, Stable, Cursor Fix"] = "Repair, Junk, Hush, Companion, Stable, Cursor Fix"
+  L["Role: %s"] = "Rolle: %s"
+  L["Self Buffs"] = "Selbstbuffs"
+  L["Show each add-on's icon in the options (after /reload)"] = "Symbol jedes Add-ons in den Optionen zeigen (nach /reload)"
+  L["Small add-ons by Neutze; each one does one thing and can be switched on or off in the AddOns list. Their pages are below this one on the left. /np opens this window."] = "Kleine Add-ons von Neutze; jedes macht eine Sache und lässt sich in der AddOn-Liste ein- und ausschalten. Ihre Seiten stehen links unter dieser. /np öffnet dieses Fenster."
+  L["Sorted best-first for %s (change it on the Neutze's Pantry page)."] = "Für %s nach dem Besten sortiert (ändern auf der Seite Neutze's Pantry)."
+  L["Uses: %s"] = "Benutzt: %s"
+  L["Your modules: %s."] = "Deine Module: %s."
+  L["food, potions, elixirs and the other consumable macros"] = "Essen, Tränke, Elixiere und die anderen Makros für Verbrauchsgüter"
+  L["how your buttons light up: golden when a buff runs out or a spell is ready, a border and a count when stock is low"] = "wie deine Schaltflächen leuchten: golden, wenn ein Buff ausläuft oder ein Zauber bereit ist, ein Rahmen und eine Zahl, wenn der Vorrat knapp ist"
+  L["icons in the options are off after /reload."] = "Symbole in den Optionen sind nach /reload aus."
+  L["icons in the options are on after /reload."] = "Symbole in den Optionen sind nach /reload an."
+  L["item %d"] = "Gegenstand %d"
+  L["last %s (%s)."] = "letzter %s (%s)."
+  L["no %s %s in your bags"] = "kein %s (%s) in deinen Taschen"
+  L["no page built yet: open some options pages first."] = "noch keine Seite gebaut: öffne zuerst ein paar Optionsseiten."
+  L["nothing for %s in your bags"] = "nichts für %s in deinen Taschen"
+  L["opens when you leave combat."] = "öffnet sich, wenn du den Kampf verlässt."
+  L["out of %s (%s)."] = "kein %s mehr (%s)."
+  L["page build times (slowest first):"] = "Bauzeiten der Seiten (langsamste zuerst):"
+  L["page order: %s"] = "Seitenreihenfolge: %s"
+  L["the buffs you put on yourself and the debuffs on your target"] = "die Buffs auf dir selbst und die Debuffs auf deinem Ziel"
+  L["the page \"%s\" could not be built: %s"] = "die Seite \"%s\" konnte nicht gebaut werden: %s"
+  L["type %s for the options (Options > AddOns > Neutze's). Every part has its own page there."] = "tippe %s für die Optionen (Optionen > AddOns > Neutze's). Jeder Teil hat dort seine eigene Seite."
+  L["your General macro tab is full."] = "dein Makroreiter Allgemein ist voll."
+  L["none"] = "keine"
+  L["ignored by the Pantry macros: %s. /np ignore <item> adds or removes one."] = "von den Pantry-Makros ignoriert: %s. /np ignore <Gegenstand> fügt einen hinzu oder nimmt ihn heraus."
+  L["ignore list cleared."] = "Ignorierliste geleert."
+  L["no item \"%s\" found. Shift-click the item into the chat line after /np ignore."] = "kein Gegenstand \"%s\" gefunden. Klicke den Gegenstand mit Umschalt in die Chatzeile hinter /np ignore."
+  L["%s is ignored by the Pantry macros now."] = "%s wird jetzt von den Pantry-Makros ignoriert."
+  L["%s is used by the Pantry macros again."] = "%s wird wieder von den Pantry-Makros benutzt."
+  L["Auctionator is not installed."] = "Auctionator ist nicht installiert."
+  L["nothing to buy."] = "nichts zu kaufen."
+  L["Auctionator said: %s"] = "Auctionator meldet: %s"
+  L["Never used by the macros: %s. Type %s and Shift-click an item to add it (again to take it back)."] = "Nie von den Makros benutzt: %s. Tippe %s und klicke einen Gegenstand mit Umschalt an, um ihn hinzuzufügen (noch einmal nimmt ihn zurück)."
+  L["Also skip what Buffet's ignore list holds (when Buffet is installed)"] = "Auch überspringen, was auf Buffets Ignorierliste steht (wenn Buffet installiert ist)"
+  -- spec names (saved in English; shown through BF.SpecLabel) and roles -- dynamic
+  L["Arms / Fury"] = "Waffen / Furor" -- dynamic
+  L["Protection"] = "Schutz" -- dynamic
+  L["All specs"] = "Alle Spezialisierungen" -- dynamic
+  L["Holy"] = "Heilig" -- dynamic
+  L["Retribution"] = "Vergeltung" -- dynamic
+  L["Elemental"] = "Elementar" -- dynamic
+  L["Enhancement"] = "Verstärkung" -- dynamic
+  L["Restoration"] = "Wiederherstellung" -- dynamic
+  L["Balance"] = "Gleichgewicht" -- dynamic
+  L["Feral (Cat)"] = "Wilder Kampf (Katze)" -- dynamic
+  L["Feral (Bear)"] = "Wilder Kampf (Bär)" -- dynamic
+  L["Holy / Discipline"] = "Heilig / Disziplin" -- dynamic
+  L["Shadow"] = "Schatten" -- dynamic
+  L["Custom"] = "Eigene" -- dynamic
+  L["Tank"] = "Tank" -- dynamic
+  L["Healer"] = "Heiler" -- dynamic
+  L["Damage"] = "Schaden" -- dynamic
+end

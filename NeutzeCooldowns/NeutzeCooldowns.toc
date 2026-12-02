@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Neutze's Cooldowns
+## Notes: Your class cooldowns and your race's ability glow golden on your bar when they are ready (warriors, hunters, shamans and every race; by default only in combat or with an enemy targeted). Needs Neutze's Core and Glow. /np
+## Author: neutze
+## Version: 0.2.0
+## IconTexture: Interface\Icons\Spell_Nature_TimeStop
+## Category: Neutze's
+## Group: NeutzePantry
+## Dependencies: NeutzePantry, NeutzeGlow
+## X-Part-Of: Neutze's
+## X-Website: https://github.com/neutze/wow-neutze-cooldowns
+## X-License: MIT
+
+Locales.lua
+NeutzeCooldowns.lua

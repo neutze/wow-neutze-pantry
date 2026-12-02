@@ -18,7 +18,7 @@ Type `/np`, pick your spec, open a module's page and click a button to create it
 - Well Fed has one button per stat, and NPwfBest eats the right food for your spec. When a stat runs out, it falls back to your other Well Fed food.
 - Elixirs, flasks, battle potions, protection potions, scrolls, Juju and Zanza, runes, weapon buffs, ammunition, pet food, engineering explosives and alchemy bombs each have their own module. Turn off the ones you don't need in the AddOns list.
 
-Items are recognized by their tooltip text, so new Forever recipes work without an item list. That also means it needs the English game client. If Buffet is installed, Pantry skips the items on Buffet's ignore list.
+Items are recognized by their tooltip text, so new Forever recipes work without an item list. That also means it needs an English or German game client. If Buffet is installed, Pantry skips the items on Buffet's ignore list.
 
 Needs Neutze's Core.
 

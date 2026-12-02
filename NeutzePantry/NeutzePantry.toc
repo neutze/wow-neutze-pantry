@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Neutze's Core
+## Notes: The shared base of the Neutze add-ons (Pantry, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk, Hush, Companion, Stable): options window, saved settings, bag scan. Does nothing on its own. /np
+## Author: neutze
+## Version: 0.2.0
+## IconTexture: Interface\AddOns\NeutzePantry\icon
+## Category: Neutze's
+## Group: NeutzePantry
+## OptionalDeps: Buffet
+## SavedVariables: NeutzePantryDB
+## SavedVariablesPerCharacter: NeutzePantryCharDB
+## X-Part-Of: Neutze's
+## X-Website: https://github.com/neutze/wow-neutze-core
+## X-License: MIT
+
+Locales.lua
+NeutzePantry.lua
