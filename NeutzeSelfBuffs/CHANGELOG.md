@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
+
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: buffs, campfire and sleeping bag are found by spell and item ID, so they work in every language; `/np selfbuffs` marks in red any ID whose name differs.

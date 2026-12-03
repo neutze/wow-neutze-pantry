@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- New: Core, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk and Cursor Fix each have their own icon in the AddOns list and the options, in one matching style.
+
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: Juju, Zanza and Blasted Lands items are recognized by item ID, weapon buffs and ammunition pick by weapon type ID, and pet food reads the German diet names, so all of it works on a German client (with Neutze's Core's German word list).
