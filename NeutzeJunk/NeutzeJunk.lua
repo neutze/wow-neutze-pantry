@@ -27,7 +27,7 @@ local function DB()
   if d.trashMore == nil then d.trashMore = false end     -- herbs and vendor trade goods: only when you switch it on
   if d.drinkNoMana == nil then d.drinkNoMana = true end  -- no mana: drinks are junk to destroy
   if d.trashSpices == nil then d.trashSpices = true end
-  if d.noCity == nil then d.noCity = true end           -- never destroy in a capital city (a bank character lives there)
+  if d.noCity == nil then d.noCity = true end           -- never destroy in a capital or a rest area (bank characters)
   d.askOver = d.askOver or 0                              -- copper: ask only above this (0: always; e.g. 1s); Mild Spices may be destroyed
   return d
 end
@@ -227,19 +227,20 @@ ev:SetScript("OnEvent", function(_, e)
 end)
 
 -- ---------- destroy one now ----------
--- Capital cities: a character standing there may be a bank character, so nothing is destroyed there.
+-- Capital cities and rest areas (inns): a character standing there may be a bank character, so nothing is destroyed.
 local CAPITAL_MAPS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
 local CAPITAL_NAMES = { ["stormwind city"] = true, ["sturmwind"] = true, ["ironforge"] = true, ["eisenschmiede"] = true,
   ["darnassus"] = true, ["orgrimmar"] = true, ["thunder bluff"] = true, ["donnerfels"] = true, ["undercity"] = true,
   ["unterstadt"] = true }
 local function InCapital()
+  if IsResting and IsResting() then return true end      -- inns and every other rest area count too
   local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
   if map and CAPITAL_MAPS[map] then return true end
   local zone = GetRealZoneText and GetRealZoneText()
   return zone ~= nil and CAPITAL_NAMES[zone:lower()] == true
 end
 local function CityBlocks()
-  if DB().noCity and InCapital() then P(L["nothing destroyed in a capital city."]); return true end
+  if DB().noCity and InCapital() then P(L["nothing destroyed in a capital city or a rest area."]); return true end
 end
 local Pickup = (C_Container and C_Container.PickupContainerItem) or PickupContainerItem
 -- The next thing to destroy: of all junk (greys, food and drinks, herbs, vendor trade goods), the stack with the
@@ -397,7 +398,7 @@ SEC.custom = function(p, h)
     function() return d.drinkNoMana end, function(v) d.drinkNoMana = v end)
   local m3 = Check(p, m2, 0, -2, L["Mild Spices count as junk to destroy too (other cooking ingredients never)"],
     function() return d.trashSpices end, function(v) d.trashSpices = v end)
-  local m4 = Check(p, m3, 0, -2, L["Never destroy in a capital city (a bank character stays there)"],
+  local m4 = Check(p, m3, 0, -2, L["Never destroy in a capital city or a rest area like an inn (a bank character stays there)"],
     function() return d.noCity end, function(v) d.noCity = v end)
   local e = Check(p, m4, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
   local s12 = Check(p, e, 0, -2, L["Sell at most 12 stacks per visit, the most valuable first (the vendor can buy back 12)"], function() return d.max12 end, function(v) d.max12 = v end)
