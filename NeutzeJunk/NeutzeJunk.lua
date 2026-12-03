@@ -27,6 +27,7 @@ local function DB()
   if d.trashMore == nil then d.trashMore = false end     -- herbs and vendor trade goods: only when you switch it on
   if d.drinkNoMana == nil then d.drinkNoMana = true end  -- no mana: drinks are junk to destroy
   if d.trashSpices == nil then d.trashSpices = true end
+  if d.noCity == nil then d.noCity = true end           -- never destroy in a capital city (a bank character lives there)
   d.askOver = d.askOver or 0                              -- copper: ask only above this (0: always; e.g. 1s); Mild Spices may be destroyed
   return d
 end
@@ -226,6 +227,20 @@ ev:SetScript("OnEvent", function(_, e)
 end)
 
 -- ---------- destroy one now ----------
+-- Capital cities: a character standing there may be a bank character, so nothing is destroyed there.
+local CAPITAL_MAPS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
+local CAPITAL_NAMES = { ["stormwind city"] = true, ["sturmwind"] = true, ["ironforge"] = true, ["eisenschmiede"] = true,
+  ["darnassus"] = true, ["orgrimmar"] = true, ["thunder bluff"] = true, ["donnerfels"] = true, ["undercity"] = true,
+  ["unterstadt"] = true }
+local function InCapital()
+  local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+  if map and CAPITAL_MAPS[map] then return true end
+  local zone = GetRealZoneText and GetRealZoneText()
+  return zone ~= nil and CAPITAL_NAMES[zone:lower()] == true
+end
+local function CityBlocks()
+  if DB().noCity and InCapital() then P(L["nothing destroyed in a capital city."]); return true end
+end
 local Pickup = (C_Container and C_Container.PickupContainerItem) or PickupContainerItem
 -- The next thing to destroy: of all junk (greys, food and drinks, herbs, vendor trade goods), the stack with the
 -- lowest sell value; on a tie the weaker food first.
@@ -243,7 +258,7 @@ end
 
 local function Money(c) return BF.Money(c) end
 local function Destroy(byClick, wantId)
-  if InCombatLockdown() or (CursorHasItem and CursorHasItem()) then return false end
+  if InCombatLockdown() or (CursorHasItem and CursorHasItem()) or CityBlocks() then return false end
   local e = Victim()
   if wantId and e and e.id ~= wantId then          -- bags changed since you confirmed: ask again
     P(L["your bags changed, nothing destroyed. Try again."])
@@ -276,6 +291,7 @@ J.Destroy = Destroy
 -- set (e.g. 1 silver), cheaper stacks go at once; the default 0 always asks.
 local function AskDestroy()
   if InCombatLockdown() then P(L["not in combat."]); return end
+  if CityBlocks() then return end
   local e = Victim()
   if not e then P(L["nothing to destroy: no junk in your bags."]); return end
   local link = select(2, GetItemInfo(e.id)) or BF.ItemName(e.id)
@@ -381,7 +397,9 @@ SEC.custom = function(p, h)
     function() return d.drinkNoMana end, function(v) d.drinkNoMana = v end)
   local m3 = Check(p, m2, 0, -2, L["Mild Spices count as junk to destroy too (other cooking ingredients never)"],
     function() return d.trashSpices end, function(v) d.trashSpices = v end)
-  local e = Check(p, m3, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
+  local m4 = Check(p, m3, 0, -2, L["Never destroy in a capital city (a bank character stays there)"],
+    function() return d.noCity end, function(v) d.noCity = v end)
+  local e = Check(p, m4, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
   local s12 = Check(p, e, 0, -2, L["Sell at most 12 stacks per visit, the most valuable first (the vendor can buy back 12)"], function() return d.max12 end, function(v) d.max12 = v end)
   local lt = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   lt:SetPoint("TOPLEFT", s12, "BOTTOMLEFT", 4, -8)
@@ -392,7 +410,7 @@ SEC.custom = function(p, h)
       .. "\n" .. L["Type %s or %s and Shift-click an item to add it (again to take it off)."]:format("|cffffd100/np junk keep|r", "|cffffd100/np junk sell|r"))
   end
   if BF.ItemListText then lists(); if p.HookScript then p:HookScript("OnShow", lists) end end
-  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 3 * 26 + 30 + 26 + 50
+  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 4 * 26 + 30 + 26 + 50
   return lt
 end
 BF.RegisterSection(SEC)
