@@ -413,7 +413,7 @@ local function LightKind(kind, items, live)
     local macros = {}
     for _, c in ipairs(sec.cats or {}) do if HasMacro(c.macro) then macros[#macros + 1] = c end end
     for _, c in ipairs(macros) do
-      if have[BF.STOCK_KEY[c.key] or c.key] or c.key == "any" or c.key == "auto" then lit[#lit + 1] = c.macro end
+      if have[BF.StockKey and BF.StockKey(sec, c) or c.key] or c.key == "any" or c.key == "auto" then lit[#lit + 1] = c.macro end
     end
     if #lit == 0 then for _, c in ipairs(macros) do lit[#lit + 1] = c.macro end end
   end
