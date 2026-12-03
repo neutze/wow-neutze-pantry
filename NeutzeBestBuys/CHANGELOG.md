@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- New: **Buy up to** on the options page: every row aims for at least this many of its item (a higher "Keep at least" number still wins). 0, the default, keeps the "Keep at least" numbers as before.
+
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: professions and spec labels in German; the item level check also reads a German tooltip.
