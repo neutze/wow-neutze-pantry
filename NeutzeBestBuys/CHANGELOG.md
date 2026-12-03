@@ -3,6 +3,7 @@
 ## Unreleased
 - New: **Buy up to** on the options page: every row aims for at least this many of its item (a higher "Keep at least" number still wins). 0, the default, keeps the "Keep at least" numbers as before.
 - Fixed: the Health elixir and Health flask rows show how many you carry instead of 0 (needs Neutze's Core from the same download).
+- New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.

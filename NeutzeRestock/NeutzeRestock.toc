@@ -3,7 +3,7 @@
 ## Notes: Buys drinks, food, ammunition and pet food at vendors up to the stacks you set, and keeps a shopping list of what your Pantry macros are short of (/np shop). Hold Shift when opening the vendor to skip. Needs Neutze's Core. /np shop
 ## Author: neutze
 ## Version: 0.2.0
-## IconTexture: Interface\Icons\INV_Misc_Bag_10
+## IconTexture: Interface\AddOns\NeutzeRestock\icon
 ## Category: Neutze's
 ## Group: NeutzePantry
 ## Dependencies: NeutzePantry

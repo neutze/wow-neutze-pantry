@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Fixed: the Health elixir and Health flask macros (NPelHP, NPflHP) counted 0 with a full stack in the bags, so their buttons showed "0" and an empty border; they counted Basics' food instead of their own items.
+- New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
 ## v0.2.0 — 2026-12-01
 - New: your own ignore list for the Pantry macros. `/np ignore` and Shift-click an item: no macro uses it (again to take it back); `/np ignore` alone lists them, `/np ignore clear` empties it. The Neutze's Pantry page shows the list, and a switch there turns off using Buffet's ignore list.
