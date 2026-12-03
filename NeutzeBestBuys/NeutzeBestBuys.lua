@@ -210,9 +210,9 @@ SEC.custom = function(p, h)
   local open = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
   open:SetSize(140, 22); open:SetPoint("LEFT", btn, "RIGHT", 8, 0); open:SetText(L["Open the window"])
   open:SetScript("OnClick", function() if B.Show then B.Show() end end)
-  if B.OptionBoxes then B.OptionBoxes(p, open) end
+  local below = B.OptionBoxes and B.OptionBoxes(p, open)
   local body = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  body:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -10)
+  body:SetPoint("TOPLEFT", below or btn, "BOTTOMLEFT", 0, -10)
   body:SetWidth(BF.CONTENT_W()); body:SetJustifyH("LEFT")
   local shownLines = 0
   local function show()                       -- fills the text in place and grows the page; no rebuild
@@ -233,7 +233,7 @@ SEC.custom = function(p, h)
     end) end
   end
   local lines = #B.Lines()
-  SEC.height = 60 + 30 + math.max(1, lines) * 13
+  SEC.height = 60 + 30 + 26 + math.max(1, lines) * 13
   return body
 end
 BF.RegisterSection(SEC)

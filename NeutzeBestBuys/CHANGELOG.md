@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: **Buy up to** on the options page: every row aims for at least this many of its item (a higher "Keep at least" number still wins). 0, the default, keeps the "Keep at least" numbers as before.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
 ## v0.2.0 — 2026-12-01
