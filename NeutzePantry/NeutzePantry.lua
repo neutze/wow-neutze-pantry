@@ -624,6 +624,13 @@ BF.HasMacro = HasMacro
 
 local STOCK_KEY = { hp="food", mp="drink" }    -- Basics auto macros run on food / drink
 BF.STOCK_KEY = STOCK_KEY
+-- The scan entry a macro counts: its own category, except the Basics auto macros (Health / Mana), which count food and
+-- drink. Only for Basics: Elixirs and Flasks have a "hp" category of their own (maximum health), and mapping that to
+-- "food" counted 0 of them with a full stack in the bags.
+local function StockKey(sec, c)
+  return (sec and sec.kind == "basic" and STOCK_KEY[c.key]) or c.key
+end
+BF.StockKey = StockKey
 local warned, firstStock = {}, true            -- macro -> count at the last check (no warning on the first one)
 BF.stock, BF.shopping = {}, {}                 -- macro -> { stock = "low"|"empty"|nil, n }; list of { macro, label, have, want, id }
 
@@ -649,7 +656,7 @@ function BF.UpdateStock(scan)
     for _, c in ipairs(best and sec.cats or {}) do
       local want = BF.Target(sec, c)
       if want > 0 and HasMacro(c.macro) then
-        local key = STOCK_KEY[c.key] or c.key
+        local key = StockKey(sec, c)
         local e = best[key]
         -- have = how many of the item this macro is FOR; a fallback item (other Well Fed food, ...) doesn't count
         local have, kind, fallback = 0, nil, nil
@@ -666,7 +673,7 @@ function BF.UpdateStock(scan)
             if main and main ~= used and API.GetItemCount(main) == 0 and have < want then
               kind, fallback, have = "empty", used, 0
             else d.last[c.macro] = used end
-          elseif used and not STOCK_KEY[c.key] then kind, fallback = "empty", used end   -- eating another stat's food
+          elseif used and StockKey(sec, c) == c.key then kind, fallback = "empty", used end   -- eating another stat's food
         end
         if not kind and have < want then kind = (have == 0) and "empty" or "low" end
         state[c.macro] = { stock = kind, n = have, sec = sec }

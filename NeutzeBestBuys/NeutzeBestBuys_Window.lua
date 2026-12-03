@@ -255,7 +255,7 @@ local function Rows()
       local head = { head = title, folded = d.collapsed[title], n = 0, short = 0 }
       local any = false
       for _, c in ipairs(sec.cats) do
-        local e = r[c.key] or r[BF.STOCK_KEY[c.key] or ""]
+        local e = r[c.key] or r[BF.StockKey and BF.StockKey(sec, c) or ""]
         local best = sec.kind == "potion" and c.key == "any"          -- "Best for my class": picked from the others
         if best then e = PotionPick(sec, r, class, stats) end
         local want = w.want(sec, c)

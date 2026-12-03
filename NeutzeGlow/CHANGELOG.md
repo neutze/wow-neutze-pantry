@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fixed: when an elixir or flask buff runs out, the Health elixir and Health flask macros light up first again when you carry them (needs Neutze's Core from the same download).
+
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: Well Fed, elixir and flask buffs are recognized on a German client.

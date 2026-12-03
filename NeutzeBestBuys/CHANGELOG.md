@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fixed: the Health elixir and Health flask rows show how many you carry instead of 0 (needs Neutze's Core from the same download).
+
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: professions and spec labels in German; the item level check also reads a German tooltip.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fixed: the Health elixir and Health flask macros (NPelHP, NPflHP) counted 0 with a full stack in the bags, so their buttons showed "0" and an empty border; they counted Basics' food instead of their own items.
+
 ## v0.2.0 — 2026-12-01
 - New: your own ignore list for the Pantry macros. `/np ignore` and Shift-click an item: no macro uses it (again to take it back); `/np ignore` alone lists them, `/np ignore clear` empties it. The Neutze's Pantry page shows the list, and a switch there turns off using Buffet's ignore list.
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
