@@ -22,6 +22,7 @@ local function DB()
   if d.all == nil then d.all = false end         -- also rows that don't fit your class and spec
   if d.empty == nil then d.empty = false end     -- also rows with nothing found at your level
   if d.showHidden == nil then d.showHidden = false end   -- also the rows you hid
+  if d.stack == nil then d.stack = 0 end         -- buy up to this many of each item (0: the "keep at least" number)
   d.collapsed = d.collapsed or {}                -- section title -> true: folded up
   d.hidden = d.hidden or {}                      -- character key -> { macro -> true }: rows you hid
   return d
@@ -201,7 +202,11 @@ local function Who()
   local w = { me = me, class = class, spec = spec, stats = stats, rec = rec,
               level = me and UnitLevel("player") or (rec and rec.level) or UnitLevel("player") }
   w.has = function(prof) if me then return HasProfession(prof) end return rec.profs and rec.profs[prof] or false end
-  w.want = function(sec, c) if me then return BF.Target(sec, c) end return rec.targets and rec.targets[c.macro] or 0 end
+  -- how many you want: the "keep at least" number, raised to the "buy up to" stack when that is set
+  w.want = function(sec, c)
+    local t = me and BF.Target(sec, c) or (rec.targets and rec.targets[c.macro]) or 0
+    return math.max(t, tonumber(DB().stack) or 0)
+  end
   w.have = function(c, e)
     if me then
       local st = BF.stock[c.macro]
@@ -1032,6 +1037,25 @@ function B.OptionBoxes(p, anchor)
   a:SetPoint("LEFT", m.label, "RIGHT", 10, 0)
   local all = Check(p, L["Show what doesn't fit my class"], function() return DB().all end, function(v) DB().all = v; Refresh() end)
   all:SetPoint("LEFT", a.label, "RIGHT", 10, 0)
+  -- "Buy up to": every row aims for at least this many; 0 keeps the "keep at least" numbers of Glow and Restock.
+  local lbl = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  lbl:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -128, -10)
+  lbl:SetText(L["Buy up to (0: use \"Keep at least\")"])
+  local box = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
+  box:SetSize(32, 20); box:SetAutoFocus(false); box:SetNumeric(true); box:SetMaxLetters(3)
+  box:SetPoint("LEFT", lbl, "RIGHT", 10, 0)
+  box:SetText(tostring(DB().stack or 0))
+  local function apply(b) local n = tonumber(b:GetText()); if n then DB().stack = n end; b:SetText(tostring(DB().stack or 0)); Refresh() end
+  box:SetScript("OnEnterPressed", function(b) apply(b); b:ClearFocus() end)
+  box:SetScript("OnEditFocusLost", apply)
+  box:SetScript("OnEnter", function(b)
+    GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L["Buy up to"], 1, 1, 1)
+    GameTooltip:AddLine(L["How many of each item the window, the Buy button and To Auctionator aim for. A higher \"Keep at least\" number still wins (arrows). 0: only the \"Keep at least\" numbers."], nil, nil, nil, true)
+    GameTooltip:Show()
+  end)
+  box:SetScript("OnLeave", GameTooltip_Hide)
+  return lbl
 end
 
 -- ---------- events ----------
