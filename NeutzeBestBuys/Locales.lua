@@ -95,6 +95,10 @@ if locale == "deDE" then
   L["Right-click: settings."] = "Rechtsklick: Einstellungen."
   L["Minimap button"] = "Minikartenknopf"
   L["Open with the auction house"] = "Mit dem Auktionshaus öffnen"
+  L["Buy up to (0: use \"Keep at least\")"] = "Kaufen bis (0: \"Mindestens behalten\" nutzen)"
+  L["Buy up to"] = "Kaufen bis"
+  L["How many of each item the window, the Buy button and To Auctionator aim for. A higher \"Keep at least\" number still wins (arrows). 0: only the \"Keep at least\" numbers."] =
+    "Wie viele von jedem Gegenstand das Fenster, der Kaufen-Knopf und An Auctionator anstreben. Eine höhere \"Mindestens behalten\"-Zahl gilt weiter (Pfeile). 0: nur die \"Mindestens behalten\"-Zahlen."
   L["Show what doesn't fit my class"] = "Zeigen, was nicht zu meiner Klasse passt"
   L["To Auctionator"] = "An Auctionator"
   L["Makes Auctionator's shopping list \"Neutze's Best Buys\" from the best item of every row you're short of, with how many you need."] = "Macht aus dem besten Gegenstand jeder Zeile, von der dir etwas fehlt, die Auctionator-Einkaufsliste \"Neutze's Best Buys\", mit der Menge, die du brauchst."
