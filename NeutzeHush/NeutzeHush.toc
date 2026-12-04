@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Neutze's Hush
+## Notes: Hides the red error messages that only repeat what you know ("Not enough mana", "Out of range", "Ability is not ready yet") and keeps the useful ones. Needs Neutze's Core. /hush
+## Author: neutze
+## Version: 0.2.0
+## IconTexture: Interface\AddOns\NeutzeHush\icon
+## Category: Neutze's
+## Group: NeutzePantry
+## Dependencies: NeutzePantry
+## X-Part-Of: Neutze's
+## SavedVariables: NeutzeHushDB
+## X-Website: https://github.com/neutze/wow-neutze-hush
+## X-License: MIT
+
+Locales.lua
+NeutzeHush.lua

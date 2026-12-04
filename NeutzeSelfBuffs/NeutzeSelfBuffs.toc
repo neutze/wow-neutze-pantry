@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Neutze's Self Buffs
+## Notes: Watches the buffs you keep on yourself: Cozy Sleeping Bag, campfire, Battle Shout, Victory Rush, Find Herbs / Minerals / Treasure. With Neutze's Glow the spell or item on your bar glows when one is missing or about to run out. Only what fits your character. Needs Neutze's Core and Glow. /np
+## Author: neutze
+## Version: 0.2.0
+## IconTexture: Interface\AddOns\NeutzeSelfBuffs\icon
+## Category: Neutze's
+## Group: NeutzePantry
+## Dependencies: NeutzePantry, NeutzeGlow
+## X-Part-Of: Neutze's
+## X-Website: https://github.com/neutze/wow-neutze-selfbuffs
+## X-License: MIT
+
+Locales.lua
+NeutzeSelfBuffs.lua
