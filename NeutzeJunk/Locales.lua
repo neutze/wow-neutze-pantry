@@ -11,6 +11,7 @@ if locale == "deDE" then
   L["nothing to destroy: no junk in your bags."] = "nichts zu zerstören: kein Plunder in deinen Taschen."
   L["couldn't destroy %s."] = "konnte %s nicht zerstören."
   L["destroyed %s."] = "%s zerstört."
+  L["%s is on your cursor: click the ground to destroy it (the game asks once more), right-click to keep it."] = "%s hängt am Mauszeiger: klick auf den Boden zum Zerstören (das Spiel fragt noch einmal), Rechtsklick behält es."
   L["(worth %s)"] = "(Wert %s)"
   L["not in combat."] = "nicht im Kampf."
   L["vendor open: %d grey or sell-list stacks, %d food or drink stacks to sell."] = "Händler offen: %d graue oder Verkaufslisten-Stapel, %d Essens- oder Getränkestapel zu verkaufen."

@@ -18,6 +18,7 @@ local function DB()
   NeutzePantryCharDB = NeutzePantryCharDB or {}
   local d = NeutzePantryCharDB.junk
   if not d then d = { grey = true, foodMode = "none", chat = true }; NeutzePantryCharDB.junk = d end
+  if d.fullAsk == nil then d.fullAsk = false end   -- bags full: suggest the cheapest junk with the confirm box
   if d.max12 == nil then d.max12 = true end   -- sell at most 12 stacks per visit: all of them can be bought back
   if not d.foodMode then           -- older settings: food on/off plus "keep the strongest"
     d.foodMode = (not d.food) and "none" or (d.keepBest == false and "all" or "low")
@@ -295,13 +296,14 @@ end
 J.Destroy = Destroy
 -- Destroying by hand (button, /np junk free, its key binding) asks first with Blizzard's confirm box. With a limit
 -- set (e.g. 1 silver), cheaper stacks go at once; the default 0 always asks.
-local function AskDestroy()
+local function AskDestroy(forceBox)
   if InCombatLockdown() then P(L["not in combat."]); return end
   if CityBlocks() then return end
   local e = Victim()
   if not e then P(L["nothing to destroy: no junk in your bags."]); return end
   local link = select(2, GetItemInfo(e.id)) or BF.ItemName(e.id)
-  if not StaticPopupDialogs or (DB().askOver > 0 and e.price * e.count <= DB().askOver) then Destroy(true, e.id); return end
+  if not StaticPopupDialogs then if not forceBox then Destroy(true, e.id) end; return end
+  if (not forceBox and DB().askOver > 0 and e.price * e.count <= DB().askOver) then Destroy(true, e.id); return end
   StaticPopupDialogs.NEUTZEJUNK_DESTROY = StaticPopupDialogs.NEUTZEJUNK_DESTROY or {
     button1 = YES or "Yes", button2 = NO or "No", timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true,
     preferredIndex = 3,
@@ -312,6 +314,33 @@ local function AskDestroy()
   StaticPopup_Show("NEUTZEJUNK_DESTROY", count .. link, nil, e.id)
 end
 J.AskDestroy = AskDestroy
+
+-- Bags full: suggest the cheapest junk stack in the confirm box (a switch, off by default). Nothing goes without your
+-- click on Yes. Not in combat, in a capital or a rest area, or while a vendor, bank, mail or trade window is open;
+-- at most once every 30 seconds.
+local lastAsk = 0
+local function FreeSlots()
+  local get = (C_Container and C_Container.GetContainerNumFreeSlots) or GetContainerNumFreeSlots
+  local n = 0
+  for bag = 0, 4 do
+    local free, family = get(bag)
+    if (family or 0) == 0 then n = n + (free or 0) end           -- only general bags, not quivers or soul bags
+  end
+  return n
+end
+local function FullCheck()
+  local d = DB()
+  if not d.fullAsk or InCombatLockdown() or UnitIsDeadOrGhost("player") then return end
+  if FreeSlots() > 0 or GetTime() - lastAsk < 30 then return end
+  if (MerchantFrame and MerchantFrame:IsShown()) or OtherWindow() then return end
+  if (d.noCity and InCapital()) or (StaticPopup_Visible and StaticPopup_Visible("NEUTZEJUNK_DESTROY")) then return end
+  if not Victim() then return end
+  lastAsk = GetTime()
+  AskDestroy(true)
+end
+local full = CreateFrame("Frame")
+full:RegisterEvent("BAG_UPDATE_DELAYED"); full:RegisterEvent("PLAYER_REGEN_ENABLED")
+full:SetScript("OnEvent", function() C_Timer.After(0.5, FullCheck) end)
 
 function NeutzeJunk_Free() AskDestroy() end   -- key binding (Bindings.xml)
 BINDING_HEADER_NEUTZEJUNK = "Neutze's Junk"
@@ -408,7 +437,9 @@ SEC.custom = function(p, h)
     function() return d.trashSpices end, function(v) d.trashSpices = v end)
   local m4 = Check(p, m3, 0, -2, L["Never destroy in a capital city or a rest area like an inn (a bank character stays there)"],
     function() return d.noCity end, function(v) d.noCity = v end)
-  local e = Check(p, m4, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
+  local m5 = Check(p, m4, 0, -2, L["Bags full: suggest the cheapest junk stack in the confirm box"],
+    function() return d.fullAsk end, function(v) d.fullAsk = v end)
+  local e = Check(p, m5, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
   local s12 = Check(p, e, 0, -2, L["Sell at most 12 stacks per visit, the most valuable first (the vendor can buy back 12)"], function() return d.max12 end, function(v) d.max12 = v end)
   local lt = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   lt:SetPoint("TOPLEFT", s12, "BOTTOMLEFT", 4, -8)
@@ -419,7 +450,7 @@ SEC.custom = function(p, h)
       .. "\n" .. L["Type %s or %s and Shift-click an item to add it (again to take it off)."]:format("|cffffd100/np junk keep|r", "|cffffd100/np junk sell|r"))
   end
   if BF.ItemListText then lists(); if p.HookScript then p:HookScript("OnShow", lists) end end
-  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 4 * 26 + 30 + 26 + 50
+  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 5 * 26 + 30 + 26 + 50
   return lt
 end
 BF.RegisterSection(SEC)

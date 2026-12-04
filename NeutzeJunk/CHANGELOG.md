@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: "Destroy one now" said "couldn't destroy": the game does not let add-ons delete items. Junk now puts the cheapest junk stack on your cursor; click the ground and confirm in the game's own box to destroy it, right-click to keep it.
 - New: when your bags are full, the confirm box suggests the cheapest junk stack (a switch on the Junk page, off by default). Nothing goes without your click, never in combat, a capital or a rest area, at most once every 30 seconds.
 - New: `/np junk debug` says at every vendor how many stacks Junk will sell (again to switch it off).
 - New: nothing is destroyed while you are in a capital city or a rest area such as an inn, where a bank character may stand (a switch on the Junk page, on by default).
