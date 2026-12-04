@@ -204,6 +204,7 @@ local WHEN = {
 }
 local SEC = { group = "glow", display = 92, order = 96, page = L["Cooldowns"], title = L["Cooldowns: glow when ready"] }
 SEC.custom = function(p, h)
+  if BF.SetupButton then BF.SetupButton(p, "cooldowns", h) end
   local d = DB()
   local intro = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
@@ -242,3 +243,24 @@ SEC.custom = function(p, h)
   return n
 end
 BF.RegisterSection(SEC)
+
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "cooldowns", order = 13, title = L["Neutze's Cooldowns"],
+    intro = L["Your class cooldowns and your race's abilities glow golden on your bar when they are ready. You can change it later on its options page."],
+    build = function(ui)
+      local d = DB()
+      ui:Text(L["They glow:"], "GameFontNormalSmall")
+      local when = ui:Radio(WHEN, d.when or "fight")
+      local race = ui:Check(L["Race abilities whenever they are ready"], d.raceAlways)
+      return function() return { when = when(), raceAlways = race() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      if v.when ~= nil then d.when = v.when end
+      if v.raceAlways ~= nil then d.raceAlways = v.raceAlways end
+      if BF.Glow and BF.Glow.Refresh then pcall(BF.Glow.Refresh) end
+    end,
+  })
+end

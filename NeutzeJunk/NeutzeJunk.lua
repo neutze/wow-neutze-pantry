@@ -323,7 +323,7 @@ local MODES = { { "none", L["None"] }, { "low", L["Low: keep the strongest food 
 -- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
 if BF.RegisterSetup then
   BF.RegisterSetup({
-    key = "junk", title = L["Neutze's Junk"],
+    key = "junk", order = 20, title = L["Neutze's Junk"],
     intro = L["What should Junk do as your standard? It sells at every vendor you open; you can change it later on its options page."],
     build = function(ui)
       local d = DB()

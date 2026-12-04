@@ -163,3 +163,23 @@ SlashCmdList.NEUTZECURSOR = function(msg)
     NeutzeCursor_Fix(false)
   end
 end
+
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+local BFs = NeutzePantry
+if BFs and BFs.RegisterSetup then
+  BFs.RegisterSetup({
+    key = "cursor", order = 31, title = L["Neutze's Cursor Fix"],
+    intro = L["Cursor Fix frees a cursor stuck in camera turning: by itself after loading screens, and with /cursor or its key. It can also watch for a stuck cursor all the time."],
+    build = function(ui)
+      local d = DB()
+      local watch = ui:Check(L["Watch for a stuck cursor (camera turning with no mouse button held) and let go by itself"], d.watch)
+      local tell = ui:Check(L["Say in chat when the watch fixed the cursor"], d.tell)
+      return function() return { watch = watch(), tell = tell() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      if v.watch ~= nil then d.watch = v.watch end
+      if v.tell ~= nil then d.tell = v.tell end
+    end,
+  })
+end

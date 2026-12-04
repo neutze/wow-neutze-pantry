@@ -319,7 +319,7 @@ end
 -- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
 if BF.RegisterSetup then
   BF.RegisterSetup({
-    key = "restock", title = L["Neutze's Restock"],
+    key = "restock", order = 22, title = L["Neutze's Restock"],
     intro = L["Should Restock buy anything at vendors as your standard? Tick what to buy and how many stacks to keep; nothing ticked: it never buys. You can change it later on its options page."],
     build = function(ui)
       local get = {}

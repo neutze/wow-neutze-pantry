@@ -1372,7 +1372,10 @@ end
 -- build adds its controls with ui:Check(text, on), ui:Radio(options, value), ui:Number(text, n) and ui:Text(text),
 -- each returning a function that reads the control; collect() returns the values to save (a plain table).
 BF.setups = BF.setups or {}
-function BF.RegisterSetup(s) BF.setups[#BF.setups + 1] = s end
+function BF.RegisterSetup(s)
+  BF.setups[#BF.setups + 1] = s
+  table.sort(BF.setups, function(x, y) return (x.order or 50) < (y.order or 50) end)   -- glows, vendor, the rest
+end
 local setupFrame, setupQueue = nil, {}
 local function SetupDB()
   NeutzePantryDB = NeutzePantryDB or {}; NeutzePantryCharDB = NeutzePantryCharDB or {}
@@ -1423,7 +1426,8 @@ local function BuildSetup(s)
     local fs = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); fs:SetPoint("LEFT", cb, "RIGHT", 2, 0)
     fs:SetWidth(360); fs:SetJustifyH("LEFT"); fs:SetText(text)
     cb:SetChecked(on and true or false); cb:SetScript("OnClick", function() end); BF.Native(cb, fs)
-    place(cb, 26)
+    local th = fs:GetStringHeight() or 12
+    place(cb, math.max(26, th + 12))                  -- a long label wraps onto a second line
     return function() return cb:GetChecked() and true or false end, cb
   end
   function ui:Radio(options, value)                 -- options: { { key, text }, ... }

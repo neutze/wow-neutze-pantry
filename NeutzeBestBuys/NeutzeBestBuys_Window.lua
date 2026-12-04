@@ -1094,3 +1094,24 @@ ev:SetScript("OnEvent", function(_, e)
   elseif e == "AUCTION_HOUSE_CLOSED" then if frame and autoOpened then frame:Hide() end; Undock()
   else Soon() end
 end)
+
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF and BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "bestbuys", order = 23, title = L["Neutze's Best Buys"],
+    intro = L["Best Buys lists the best items for your level to buy at the auction house. You can change it later on its options page."],
+    build = function(ui)
+      local d = DB()
+      local stack = ui:Number(L["Buy up to this many of each item (off: up to my \"keep at least\" number)"], d.stack, 99)
+      local ah = ui:Check(L["Open with the auction house"], d.withAH)
+      local mm = ui:Check(L["Minimap button"], AccountDB().shown ~= false)
+      return function() return { stack = stack(), withAH = ah(), minimap = mm() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      if v.stack ~= nil then d.stack = v.stack end
+      if v.withAH ~= nil then d.withAH = v.withAH end
+      if v.minimap ~= nil then pcall(SetMinimapShown, v.minimap) end
+    end,
+  })
+end

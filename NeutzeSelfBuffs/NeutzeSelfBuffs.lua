@@ -437,6 +437,7 @@ end
 -- ---------- options page ----------
 local SEC = { group = "selfbuffs", display = 8, order = 98, page = L["Self Buffs"], title = L["Self Buffs: sleeping bag, class buffs and tracking"] }
 SEC.custom = function(p, h)
+  if BF.SetupButton then BF.SetupButton(p, "selfbuffs", h) end
   local d = DB()
   local intro = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
@@ -499,3 +500,30 @@ SEC.custom = function(p, h)
   return prev
 end
 BF.RegisterSection(SEC)
+
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "selfbuffs", order = 11, title = L["Neutze's Self Buffs"],
+    intro = L["Your own buffs (shouts, armors, auras, weapon oils) glow when they are missing or run out. You can change each buff later on its options page."],
+    build = function(ui)
+      local d, fight, warn = DB(), true, false
+      for _, b in ipairs(BUFFS) do local s = d[b.key]; if s then fight = FightOnly(b, s); warn = s.warn == true; break end end
+      ui:Text(L["They glow:"], "GameFontNormalSmall")
+      local when = ui:Radio({ { "fight", L["only in combat or with an enemy targeted"] }, { "always", L["Always"] } }, fight and "fight" or "always")
+      local w = ui:Check(L["Also remind me (how: Glow page)"], warn)
+      return function() return { fight = when() == "fight", warn = w() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      for _, b in ipairs(BUFFS) do
+        local s = d[b.key]
+        if s then
+          if v.fight ~= nil then s.fight = v.fight end
+          if v.warn ~= nil then s.warn = v.warn end
+        end
+      end
+      if BF.Glow and BF.Glow.Refresh then pcall(BF.Glow.Refresh) end
+    end,
+  })
+end

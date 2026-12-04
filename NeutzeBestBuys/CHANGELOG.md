@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - New: **Buy up to** on the options page: every row aims for at least this many of its item (a higher "Keep at least" number still wins). 0, the default, keeps the "Keep at least" numbers as before.
 - Fixed: the Health elixir and Health flask rows show how many you carry instead of 0 (needs Neutze's Core from the same download).
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.

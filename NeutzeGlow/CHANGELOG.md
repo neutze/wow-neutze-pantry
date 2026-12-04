@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - Fixed: when an elixir or flask buff runs out, the Health elixir and Health flask macros light up first again when you carry them (needs Neutze's Core from the same download).
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 

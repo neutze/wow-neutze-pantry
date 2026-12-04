@@ -87,7 +87,7 @@ ev:SetScript("OnEvent", function() if not BF.Junk then C_Timer.After(0.1, Repair
 -- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
 if BF.RegisterSetup then
   BF.RegisterSetup({
-    key = "repair", title = L["Neutze's Repair"],
+    key = "repair", order = 21, title = L["Neutze's Repair"],
     intro = L["What should Repair do as your standard? You can change it later on its options page."],
     build = function(ui)
       local d = DB()
