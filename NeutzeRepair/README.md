@@ -1,6 +1,6 @@
 # Neutze's Repair
 
-Repairs your gear automatically at any vendor that can repair, paid from your money, the guild bank, or one then the other (default: the guild bank first, then your money). Hold Shift when opening the vendor to skip. Needs Neutze's Core. /np
+Repairs your gear automatically at any vendor that can repair, paid from your money, the guild bank, or one then the other (default: the guild bank first, then your money). Hold Shift when opening the vendor to skip. With Neutze's Junk installed it repairs after Junk has sold, so the money from the sale can pay for it. Needs Neutze's Core. /np
 
 Needs **Neutze's Core** ([NeutzePantry](https://github.com/neutze/wow-neutze-pantry/tree/main/NeutzePantry)).
 

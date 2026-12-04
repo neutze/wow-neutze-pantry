@@ -25,8 +25,8 @@ local function DB()
   end
   d.trash, d.free = nil, nil                            -- the automatic keep-a-slot-free option is gone
   if d.trashMore == nil then d.trashMore = false end     -- herbs and vendor trade goods: only when you switch it on
-  if d.drinkNoMana == nil then d.drinkNoMana = true end  -- no mana: drinks are junk to destroy
-  if d.trashSpices == nil then d.trashSpices = true end
+  if d.drinkNoMana == nil then d.drinkNoMana = false end -- no mana: drinks are junk to destroy (only when you switch it on)
+  if d.trashSpices == nil then d.trashSpices = false end -- Mild Spices may be destroyed (only when you switch it on)
   d.askOver = d.askOver or 0                              -- copper: ask only above this (0: always; e.g. 1s); Mild Spices may be destroyed
   return d
 end
@@ -216,7 +216,14 @@ ev:RegisterEvent("MERCHANT_SHOW"); ev:RegisterEvent("MERCHANT_CLOSED")
 ev:SetScript("OnEvent", function(_, e)
   if e == "MERCHANT_CLOSED" then selling = false; return end
   pcall(RememberVendor)
-  C_Timer.After(0.1, function() J.Sell(BF.RestockNow) end)   -- Restock waits for us when we are installed
+  -- Repair and Restock wait for us when we are installed: sell first, so the money from the sale pays the repair,
+  -- then repair, then buy.
+  C_Timer.After(0.1, function()
+    J.Sell(function()
+      if BF.RepairNow then BF.RepairNow() end
+      if BF.RestockNow then BF.RestockNow() end
+    end)
+  end)
 end)
 
 -- ---------- destroy one now ----------

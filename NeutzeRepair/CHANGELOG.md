@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: with Neutze's Junk installed, Repair waits until Junk has sold, so a character short of gold is repaired with the money from the sale.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
 ## v0.2.0 — 2026-12-01

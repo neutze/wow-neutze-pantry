@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Fixed: on new characters, "every drink on a character without mana" and "Mild Spices" no longer count as junk to destroy until you switch them on. Characters that used Junk before keep their settings.
+- Fixed: after selling, Junk lets Neutze's Repair go before Neutze's Restock, so the money from the sale can pay the repair.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
 ## v0.2.0 — 2026-12-01

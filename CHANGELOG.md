@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: Junk sells first, then Repair, then Restock, so the money from the sale can pay the repair. On new characters, Junk no longer counts every drink (on a character without mana) or Mild Spices as junk to destroy until you switch them on.
 - New: Core, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk and Cursor Fix each have their own icon in the AddOns list and the options, in one matching style.
 
 ## v0.2.0 — 2026-12-01

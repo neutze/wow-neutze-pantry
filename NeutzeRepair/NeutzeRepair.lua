@@ -1,6 +1,5 @@
 -- Neutze's Repair: repairs all your gear when you open a vendor that can repair.
--- Who pays (per character): your money first, then the guild bank (default: a new player should
--- never spend the guild's gold without choosing to) / guild bank first, then your money /
+-- Who pays (per character): guild bank first, then your money (default) / your money first, then the guild bank /
 -- only your money / only the guild bank. Hold Shift when opening the vendor to skip.
 -- The guild bank pays only where the client has guild bank repairs and your rank may use them; otherwise those
 -- options fall back to what is left (your money, unless you chose "guild bank only").
@@ -80,7 +79,10 @@ BF.Repair = Repair
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("MERCHANT_SHOW")
-ev:SetScript("OnEvent", function() C_Timer.After(0.1, Repair) end)
+-- With Neutze's Junk installed, Junk sells first and then calls BF.RepairNow, so the money from the sale can pay the
+-- repair. Without it, repair right away.
+BF.RepairNow = function() Repair() end
+ev:SetScript("OnEvent", function() if not BF.Junk then C_Timer.After(0.1, Repair) end end)
 
 -- ---------- options page ----------
 local function Check(parent, point, rel, x, y, text, get, set)
