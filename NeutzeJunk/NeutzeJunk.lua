@@ -19,6 +19,7 @@ local function DB()
   local d = NeutzePantryCharDB.junk
   if not d then d = { grey = true, foodMode = "none", chat = true }; NeutzePantryCharDB.junk = d end
   if d.fullAsk == nil then d.fullAsk = false end
+  if d.potions == nil then d.potions = false end  -- "value": spare potions count too (keeps the best of each)
   d.order = d.order or "cheap"   -- what to destroy: "cheap" = cheapest junk; "value" = worth the least of everything   -- bags full: suggest the cheapest junk with the confirm box
   if d.max12 == nil then d.max12 = true end   -- sell at most 12 stacks per visit: all of them can be bought back
   if not d.foodMode then           -- older settings: food on/off plus "keep the strongest"
@@ -273,10 +274,19 @@ local function NotCooking(id)
   local n = BF.Normalize and BF.Normalize(name) or name:lower()
   return not (n:find("%f[%a]raw%f[%A]") or BF.has(n, "spice", "salt", "flour") or KEEP[id] or sub == 8)
 end
+-- A potion you drink at once: "Use: Restores 140 to 180 health." Healing first (Rejuvenation restores both).
+local function Potion(text)
+  local p = text:find("use:", 1, true)
+  local use = p and text:sub(p) or ""
+  if use == "" or text:find("remain seated", 1, true) or text:find("healthstone", 1, true) then return end
+  if use:find("restores %d+ to %d+ health") then return "heal", Value(use) end
+  if use:find("restores %d+ to %d+ mana") then return "manapot", Value(use) end
+end
 local function ValueVictim()
   local keep = Lists()
   local mana = HasMana()
-  local all, eat = {}, { food = {}, drink = {} }
+  local all, eat = {}, { food = {}, drink = {}, heal = {}, manapot = {} }
+  local potions = DB().potions
   for bag = 0, 4 do
     for slot = 1, (BF.GetNumSlots(bag) or 0) do
       local id, quality, count, locked = SlotInfo(bag, slot)
@@ -290,6 +300,7 @@ local function ValueVictim()
           if not Ingredient(id) then
             local _, text = BF.BagText(bag, slot)
             local kind, v = Plain(text or "")
+            if not kind and potions then kind, v = Potion(text or "") end
             if kind then e.kind, e.v = kind, v; table.insert(eat[kind], e) end
           end
         elseif (classID == 2 or classID == 4) and price > 0 and not TOOLS[id] then
@@ -302,7 +313,8 @@ local function ValueVictim()
   end
   for kind, l in pairs(eat) do
     table.sort(l, function(a, b) if a.v ~= b.v then return a.v > b.v end return a.count > b.count end)
-    local first = (kind == "food" or mana) and 2 or 1          -- keep the best stack (drinks: only with mana)
+    -- keep the best stack of food and healing potions; of drinks and mana potions only on a character with mana
+    local first = (kind == "food" or kind == "heal" or mana) and 2 or 1
     for i = first, #l do all[#all + 1] = l[i] end
   end
   table.sort(all, function(a, b)
@@ -497,7 +509,9 @@ SEC.custom = function(p, h)
     function() return d.fullAsk end, function(v) d.fullAsk = v end)
   local m6 = Check(p, m5, 0, -2, L["Destroy what is worth the least of everything: greys, whites, spare food and drink (keeps your best food and drink; Auctionator price when known)"],
     function() return d.order == "value" end, function(v) d.order = v and "value" or "cheap" end)
-  local e = Check(p, m6, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
+  local m7 = Check(p, m6, 0, -2, L["With that: spare potions too (keeps your best healing potion, and your best mana potion with mana)"],
+    function() return d.potions end, function(v) d.potions = v end)
+  local e = Check(p, m7, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
   local s12 = Check(p, e, 0, -2, L["Sell at most 12 stacks per visit, the most valuable first (the vendor can buy back 12)"], function() return d.max12 end, function(v) d.max12 = v end)
   local lt = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   lt:SetPoint("TOPLEFT", s12, "BOTTOMLEFT", 4, -8)
@@ -508,7 +522,7 @@ SEC.custom = function(p, h)
       .. "\n" .. L["Type %s or %s and Shift-click an item to add it (again to take it off)."]:format("|cffffd100/np junk keep|r", "|cffffd100/np junk sell|r"))
   end
   if BF.ItemListText then lists(); if p.HookScript then p:HookScript("OnShow", lists) end end
-  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 6 * 26 + 30 + 26 + 50
+  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 7 * 26 + 30 + 26 + 50
   return lt
 end
 BF.RegisterSection(SEC)
