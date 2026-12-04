@@ -376,9 +376,10 @@ ev:SetScript("OnEvent", function(_, e, unit, _, spellID)
   if BF.Secret(spellID) or not pickKey or not pickSpell or spellID ~= pickSpell then return end
   if e == "UNIT_SPELLCAST_SUCCEEDED" then
     used[pickKey], lastSuccess = GetTime(), GetTime()
-    BF.UpdateSoon(0.3)
   elseif GetTime() - lastSuccess > 1.6 then                       -- refused ("a more powerful spell"), not the GCD
     used[pickKey] = GetTime()
-    BF.UpdateSoon(0.3)
-  end
+  else return end
+  -- In a fight no macro can be edited: the use is only remembered here, and Core rewrites the macro the moment the
+  -- fight ends (PLAYER_REGEN_ENABLED). Out of combat it moves on to the next item right away.
+  if not InCombatLockdown() then BF.UpdateSoon(0.3) end
 end)
