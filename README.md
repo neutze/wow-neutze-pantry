@@ -31,7 +31,7 @@ Type `/np` (or `/pantry`, `/neutze`) and pick your spec. Each enabled module has
 |---|---|
 | Neutze's Basics | Buffet-style buttons: NPbaHP (food out of combat; healthstone, then health potion in combat), NPbaMP (drink; mana gem, then mana potion), food only, drink only, potions, healthstone, mana gem, bandage. |
 | Neutze's Well Fed | Buff food per stat (NPwfSta, NPwfAgi, ...), Mana/Health Regen, Hit, Crit, Fire Breath (Dragonbreath Chili), Speed, Armor; NPwfBest ("Best for my spec": the best food for your class and spec) and NPwfFish. Pick your class spec in `/np` (right under the Basics) (e.g. Shaman: Elemental / Enhancement / Restoration): food, elixir, flask and potion buttons are then sorted best-first for that spec, and "Best for my spec" eats the right food. When a stat runs out it falls back to your other Well Fed food, lowest leftover first, following that per-character priority. |
-| Neutze's Elixirs | Elixirs per stat: NPelAgi, NPelFire, NPelHP, ... |
+| Neutze's Elixirs | Elixirs per stat: NPelAgi, NPelFire, NPelHP, ... Plus **NPelNext** (page "Next Missing Buff"): one button that uses the next elixir, flask, scroll or juju whose buff you are missing, best for your spec first; press it again for the next one. Tick and reorder its list per character. |
 | Neutze's Flasks | Flasks per stat: NPflHP, NPflSP, NPflMana, ... |
 | Neutze's Battle Potions | Short combat potions: NPpoRage, NPpoFree, NPpoSpeed, ... |
 | Neutze's Dynamite | Engineering explosives: NPexDyn, NPexStun (stun bombs), NPexBomb, highest tier first. |

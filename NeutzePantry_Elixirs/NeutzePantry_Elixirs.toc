@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Neutze's Elixirs
-## Notes: Elixir buttons per stat (NPelAgi, NPelFire, ...). Part of Neutze's Pantry (needs Neutze's Core). /pantry
+## Notes: Elixir buttons per stat (NPelAgi, NPelFire, ...) and NPelNext, one button that uses whichever elixir, flask or scroll buff you are missing. Part of Neutze's Pantry (needs Neutze's Core). /pantry
 ## Author: neutze
 ## Version: 0.2.0
 ## IconTexture: Interface\Icons\INV_Potion_32
@@ -12,3 +12,4 @@
 ## X-License: MIT
 
 NeutzePantry_Elixirs.lua
+NeutzePantry_Elixirs_Next.lua

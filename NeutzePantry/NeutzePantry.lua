@@ -1242,7 +1242,7 @@ SlashCmdList.NEUTZEPANTRY = function(msg)
     for _, sec in ipairs(BF.sections) do
       if sec.cats then print("|cff66ccffNeutze's Pantry|r, " .. sec.title .. ":") end
       for _, c in ipairs(sec.cats or {}) do
-        local b = best[sec.kind][c.key]
+        local b = sec.kind and best[sec.kind] and best[sec.kind][c.key]
         if b then print(string.format("  %s: %s (%d)", c.macro, (GetItemInfo(b.id)) or L["item %d"]:format(b.id), b.v)) end
       end
     end
