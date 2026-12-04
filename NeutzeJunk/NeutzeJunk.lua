@@ -18,6 +18,10 @@ local function DB()
   NeutzePantryCharDB = NeutzePantryCharDB or {}
   local d = NeutzePantryCharDB.junk
   if not d then d = { grey = true, foodMode = "none", chat = true }; NeutzePantryCharDB.junk = d end
+  if d.fullAsk == nil then d.fullAsk = false end
+  if d.sellNoMana == nil then d.sellNoMana = false end   -- no mana: sell plain drinks at the vendor too
+  if d.potions == nil then d.potions = false end  -- "value": spare potions count too (keeps the best of each)
+  d.order = d.order or "cheap"   -- what to destroy: "cheap" = cheapest junk; "value" = worth the least of everything   -- bags full: suggest the cheapest junk with the confirm box
   if d.max12 == nil then d.max12 = true end   -- sell at most 12 stacks per visit: all of them can be bought back
   if not d.foodMode then           -- older settings: food on/off plus "keep the strongest"
     d.foodMode = (not d.food) and "none" or (d.keepBest == false and "all" or "low")
@@ -27,16 +31,23 @@ local function DB()
   if d.trashMore == nil then d.trashMore = false end     -- herbs and vendor trade goods: only when you switch it on
   if d.drinkNoMana == nil then d.drinkNoMana = true end  -- no mana: drinks are junk to destroy
   if d.trashSpices == nil then d.trashSpices = true end
+  if d.noCity == nil then d.noCity = true end           -- never destroy in a capital or a rest area (bank characters)
   d.askOver = d.askOver or 0                              -- copper: ask only above this (0: always; e.g. 1s); Mild Spices may be destroyed
   return d
 end
 
 local function Value(use) local m = 0; for s in (use:gsub(",", "")):gmatch("(%d+)") do m = math.max(m, tonumber(s)) end; return m end
+-- Buff food is never plain: it says "well fed", has a second effect ("also restores 8 mana every 5 seconds",
+-- "also increases your agility") or a buff that lasts minutes ("for 15 min"). Plain food and drink last seconds.
+local function BuffFood(text)
+  return text:find("well fed", 1, true) or text:find("nutritious", 1, true) or text:find("%f[%a]also%f[%A]")
+    or text:find("%d+ min") ~= nil
+end
 -- "food" or "drink" with its strength, for plain food / drinks (you sit to eat or drink, no Well Fed).
 local function Plain(text)
   local p = text:find("use:", 1, true)
   local use = p and text:sub(p) or ""
-  if use == "" or not text:find("remain seated", 1, true) or text:find("well fed", 1, true) then return end
+  if use == "" or not text:find("remain seated", 1, true) or BuffFood(text) then return end
   if use:find("mana", 1, true) then return "drink", Value(use) end
   if use:find("health", 1, true) then return "food", Value(use) end
 end
@@ -119,6 +130,7 @@ local function Pick(forTrash)
   local d = DB()
   local greys, plain, extra = {}, {}, {}
   local noMana = forTrash and d.drinkNoMana and not HasMana()
+  local sellDrinks = not forTrash and d.sellNoMana and not HasMana()   -- selling: plain drinks are junk without mana
   local keep, always = Lists()
   for bag = 0, 4 do
     for slot = 1, (BF.GetNumSlots(bag) or 0) do
@@ -135,10 +147,12 @@ local function Pick(forTrash)
             local spare = forTrash and d.trashMore and price > 0 and Spare(id)
             if spare then
               e.kind = spare; extra[#extra + 1] = e
-            elseif (d.foodMode ~= "none" or noMana) and not Ingredient(id) then
+            elseif (d.foodMode ~= "none" or noMana or sellDrinks) and not Ingredient(id) then
               local _, text = BF.BagText(bag, slot)
               local kind, v = Plain(text or "")
-              if kind == "drink" and noMana then
+              if kind == "drink" and sellDrinks then
+                e.kind, e.v = kind, v; greys[#greys + 1] = e
+              elseif kind == "drink" and noMana then
                 e.kind, e.v = kind, v; extra[#extra + 1] = e
               elseif kind and d.foodMode ~= "none" then
                 e.kind, e.v = kind, v; plain[#plain + 1] = e
@@ -216,14 +230,108 @@ ev:RegisterEvent("MERCHANT_SHOW"); ev:RegisterEvent("MERCHANT_CLOSED")
 ev:SetScript("OnEvent", function(_, e)
   if e == "MERCHANT_CLOSED" then selling = false; return end
   pcall(RememberVendor)
+  if DB().debug then                         -- /np junk debug: what Junk sees when the vendor opens
+    local greys, food = Pick(false)
+    P(L["vendor open: %d grey or sell-list stacks, %d food or drink stacks to sell."]:format(#greys, #food)
+      .. (IsShiftKeyDown() and (" " .. L["Shift is held: skipped."]) or ""))
+  end
   C_Timer.After(0.1, function() J.Sell(BF.RestockNow) end)   -- Restock waits for us when we are installed
 end)
 
 -- ---------- destroy one now ----------
+-- Capital cities and rest areas (inns): a character standing there may be a bank character, so nothing is destroyed.
+local CAPITAL_MAPS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
+local CAPITAL_NAMES = { ["stormwind city"] = true, ["sturmwind"] = true, ["ironforge"] = true, ["eisenschmiede"] = true,
+  ["darnassus"] = true, ["orgrimmar"] = true, ["thunder bluff"] = true, ["donnerfels"] = true, ["undercity"] = true,
+  ["unterstadt"] = true }
+local function InCapital()
+  if IsResting and IsResting() then return true end      -- inns and every other rest area count too
+  local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+  if map and CAPITAL_MAPS[map] then return true end
+  local zone = GetRealZoneText and GetRealZoneText()
+  return zone ~= nil and CAPITAL_NAMES[zone:lower()] == true
+end
+local function CityBlocks()
+  if DB().noCity and InCapital() then P(L["nothing destroyed in a capital city or a rest area."]); return true end
+end
 local Pickup = (C_Container and C_Container.PickupContainerItem) or PickupContainerItem
 -- The next thing to destroy: of all junk (greys, food and drinks, herbs, vendor trade goods), the stack with the
 -- lowest sell value; on a tie the weaker food first.
+-- "Worth the least of everything" (order = "value"): greys, white gear, white trade goods (not cooking ingredients)
+-- and spare plain food and drinks. Your best food stack stays, and on a character with mana your best drink stack.
+-- Never: anything green or better, quest items, ammunition, reagents, bags, keys, potions and other consumables,
+-- profession tools, campfire wood and flint, raw fish, Well Fed food, your keep list. A stack is worth its
+-- Auctionator price when Auctionator knows one (or the vendor price if that is higher), times the count.
+local TOOLS = { [2901] = true, [7005] = true, [5956] = true, [6256] = true, [6219] = true, [5060] = true,
+  [6218] = true, [6339] = true, [11130] = true, [11145] = true, [16207] = true, [9149] = true,
+  [6365] = true, [6366] = true, [6367] = true, [12225] = true, [19022] = true, [19970] = true,
+  [4471] = true, [4470] = true }                                     -- campfire: Flint and Tinder, Simple Wood
+local function AHPrice(id)
+  local A = Auctionator and Auctionator.API and Auctionator.API.v1
+  if not (A and A.GetAuctionPriceByItemID) then return end
+  local ok, p = pcall(A.GetAuctionPriceByItemID, "Neutze's Junk", id)
+  if ok and type(p) == "number" then return p end
+end
+local function NotCooking(id)
+  local name, _, _, _, _, _, _, _, _, _, _, _, sub = GetItemInfo(id)
+  if not name then return false end
+  if id == MILD_SPICES then return DB().trashSpices end
+  local n = BF.Normalize and BF.Normalize(name) or name:lower()
+  return not (n:find("%f[%a]raw%f[%A]") or BF.has(n, "spice", "salt", "flour") or KEEP[id] or sub == 8)
+end
+-- A potion you drink at once: "Use: Restores 140 to 180 health." Healing first (Rejuvenation restores both).
+local function Potion(text)
+  local p = text:find("use:", 1, true)
+  local use = p and text:sub(p) or ""
+  if use == "" or text:find("remain seated", 1, true) or text:find("healthstone", 1, true) then return end
+  if use:find("restores %d+ to %d+ health") then return "heal", Value(use) end
+  if use:find("restores %d+ to %d+ mana") then return "manapot", Value(use) end
+end
+local function ValueVictim()
+  local keep = Lists()
+  local mana = HasMana()
+  local all, eat = {}, { food = {}, drink = {}, heal = {}, manapot = {} }
+  local potions = DB().potions
+  for bag = 0, 4 do
+    for slot = 1, (BF.GetNumSlots(bag) or 0) do
+      local id, quality, count, locked = SlotInfo(bag, slot)
+      if id and not locked and not keep[id] and quality and quality <= 1 then
+        local _, _, _, _, _, _, _, _, _, _, price, classID = GetItemInfo(id)
+        price = price or 0
+        local e = { bag = bag, slot = slot, id = id, count = count or 1, price = math.max(price, AHPrice(id) or 0) }
+        if quality == 0 then
+          all[#all + 1] = e
+        elseif classID == 0 then
+          if not Ingredient(id) then
+            local _, text = BF.BagText(bag, slot)
+            local kind, v = Plain(text or "")
+            if not kind and potions then kind, v = Potion(text or "") end
+            if kind then e.kind, e.v = kind, v; table.insert(eat[kind], e) end
+          end
+        elseif (classID == 2 or classID == 4) and price > 0 and not TOOLS[id] then
+          all[#all + 1] = e
+        elseif classID == 7 and price > 0 and not TOOLS[id] and NotCooking(id) then
+          all[#all + 1] = e
+        end
+      end
+    end
+  end
+  for kind, l in pairs(eat) do
+    table.sort(l, function(a, b) if a.v ~= b.v then return a.v > b.v end return a.count > b.count end)
+    -- keep the best stack of food and healing potions; of drinks and mana potions only on a character with mana
+    local first = (kind == "food" or kind == "heal" or mana) and 2 or 1
+    for i = first, #l do all[#all + 1] = l[i] end
+  end
+  table.sort(all, function(a, b)
+    local x, y = a.price * a.count, b.price * b.count
+    if x ~= y then return x < y end
+    return (a.v or 0) < (b.v or 0)
+  end)
+  return all[1]
+end
+
 local function Victim()
+  if DB().order == "value" then return ValueVictim() end
   local greys, food, extra = Pick(true)
   local all = {}
   for _, l in ipairs({ greys, food, extra }) do for _, e in ipairs(l) do all[#all + 1] = e end end
@@ -237,7 +345,7 @@ end
 
 local function Money(c) return BF.Money(c) end
 local function Destroy(byClick, wantId)
-  if InCombatLockdown() or (CursorHasItem and CursorHasItem()) then return false end
+  if InCombatLockdown() or (CursorHasItem and CursorHasItem()) or CityBlocks() then return false end
   local e = Victim()
   if wantId and e and e.id ~= wantId then          -- bags changed since you confirmed: ask again
     P(L["your bags changed, nothing destroyed. Try again."])
@@ -248,32 +356,27 @@ local function Destroy(byClick, wantId)
     return false
   end
   local link = select(2, GetItemInfo(e.id)) or BF.ItemName(e.id)
+  -- The game does not let add-ons delete items (DeleteCursorItem is protected), so Junk puts the stack on your
+  -- cursor and the game's own delete box does the rest: click the ground, then confirm. Right-click keeps it.
   ClearCursor()
   Pickup(e.bag, e.slot)
-  local ok = CursorHasItem and CursorHasItem()
-  if ok then
-    local kind, id = GetCursorInfo()
-    ok = kind == "item" and id == e.id          -- only ever delete what we picked up
-    if ok then ok = pcall(DeleteCursorItem) end
-  end
-  if CursorHasItem and CursorHasItem() then ClearCursor(); ok = false end   -- still on the cursor: it wasn't deleted
-  if ok and SlotInfo(e.bag, e.slot) == e.id and not (SlotInfo(e.bag, e.slot) == nil) then
-    -- the item is back in its slot: deleting is blocked for add-ons on this client
-    ok = false
-  end
-  if not ok then P(L["couldn't destroy %s."]:format(link)); return false end
-  if DB().chat then P(L["destroyed %s."]:format((e.count > 1 and (e.count .. "x ") or "") .. link .. (e.price > 0 and (" " .. L["(worth %s)"]:format(Money(e.price * e.count))) or ""))) end
+  local kind, id = GetCursorInfo()
+  if kind ~= "item" or id ~= e.id then ClearCursor(); P(L["couldn't destroy %s."]:format(link)); return false end
+  P(L["%s is on your cursor: click the ground to destroy it (the game asks once more), right-click to keep it."]:format(
+    (e.count > 1 and (e.count .. "x ") or "") .. link .. (e.price > 0 and (" " .. L["(worth %s)"]:format(Money(e.price * e.count))) or "")))
   return true
 end
 J.Destroy = Destroy
 -- Destroying by hand (button, /np junk free, its key binding) asks first with Blizzard's confirm box. With a limit
 -- set (e.g. 1 silver), cheaper stacks go at once; the default 0 always asks.
-local function AskDestroy()
+local function AskDestroy(forceBox)
   if InCombatLockdown() then P(L["not in combat."]); return end
+  if CityBlocks() then return end
   local e = Victim()
   if not e then P(L["nothing to destroy: no junk in your bags."]); return end
   local link = select(2, GetItemInfo(e.id)) or BF.ItemName(e.id)
-  if not StaticPopupDialogs or (DB().askOver > 0 and e.price * e.count <= DB().askOver) then Destroy(true, e.id); return end
+  if not StaticPopupDialogs then if not forceBox then Destroy(true, e.id) end; return end
+  if (not forceBox and DB().askOver > 0 and e.price * e.count <= DB().askOver) then Destroy(true, e.id); return end
   StaticPopupDialogs.NEUTZEJUNK_DESTROY = StaticPopupDialogs.NEUTZEJUNK_DESTROY or {
     button1 = YES or "Yes", button2 = NO or "No", timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true,
     preferredIndex = 3,
@@ -284,6 +387,33 @@ local function AskDestroy()
   StaticPopup_Show("NEUTZEJUNK_DESTROY", count .. link, nil, e.id)
 end
 J.AskDestroy = AskDestroy
+
+-- Bags full: suggest the cheapest junk stack in the confirm box (a switch, off by default). Nothing goes without your
+-- click on Yes. Not in combat, in a capital or a rest area, or while a vendor, bank, mail or trade window is open;
+-- at most once every 30 seconds.
+local lastAsk = 0
+local function FreeSlots()
+  local get = (C_Container and C_Container.GetContainerNumFreeSlots) or GetContainerNumFreeSlots
+  local n = 0
+  for bag = 0, 4 do
+    local free, family = get(bag)
+    if (family or 0) == 0 then n = n + (free or 0) end           -- only general bags, not quivers or soul bags
+  end
+  return n
+end
+local function FullCheck()
+  local d = DB()
+  if not d.fullAsk or InCombatLockdown() or UnitIsDeadOrGhost("player") then return end
+  if FreeSlots() > 0 or GetTime() - lastAsk < 30 then return end
+  if (MerchantFrame and MerchantFrame:IsShown()) or OtherWindow() then return end
+  if (d.noCity and InCapital()) or (StaticPopup_Visible and StaticPopup_Visible("NEUTZEJUNK_DESTROY")) then return end
+  if not Victim() then return end
+  lastAsk = GetTime()
+  AskDestroy(true)
+end
+local full = CreateFrame("Frame")
+full:RegisterEvent("BAG_UPDATE_DELAYED"); full:RegisterEvent("PLAYER_REGEN_ENABLED")
+full:SetScript("OnEvent", function() C_Timer.After(0.5, FullCheck) end)
 
 function NeutzeJunk_Free() AskDestroy() end   -- key binding (Bindings.xml)
 BINDING_HEADER_NEUTZEJUNK = "Neutze's Junk"
@@ -307,6 +437,9 @@ BF.commands.junk = function(rest)
   rest = rest or ""
   local word, text = rest:match("^(%S*)%s*(.-)$")
   if word == "keep" or word == "sell" then ListCommand(word, text)
+  elseif word == "debug" then
+    DB().debug = not DB().debug or nil
+    P(DB().debug and L["debug on: says at every vendor what it will sell."] or L["debug off."])
   elseif word == "lists" then ListCommand("keep", ""); ListCommand("sell", "")
   elseif rest:find("free") then AskDestroy()
   else BF.Open() end
@@ -335,8 +468,10 @@ SEC.custom = function(p, h)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")
   intro:SetText(L["What counts as junk (sold at a vendor, and destroyed first when your bags are full):"])
   local a = Check(p, intro, 0, -6, L["Grey items"], function() return d.grey end, function(v) d.grey = v end)
+  local a2 = Check(p, a, 0, -2, L["On a character without mana, sell plain drinks too"],
+    function() return d.sellNoMana end, function(v) d.sellNoMana = v end)
   local ft = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  ft:SetPoint("TOPLEFT", a, "BOTTOMLEFT", 4, -6); ft:SetText(L["Plain food and drinks (never Well Fed food):"])
+  ft:SetPoint("TOPLEFT", a2, "BOTTOMLEFT", 4, -6); ft:SetText(L["Plain food and drinks (never Well Fed food):"])
   local radios, prev = {}, ft
   for i, m in ipairs(MODES) do
     local r = CreateFrame("CheckButton", nil, p, "UIRadioButtonTemplate")
@@ -375,7 +510,15 @@ SEC.custom = function(p, h)
     function() return d.drinkNoMana end, function(v) d.drinkNoMana = v end)
   local m3 = Check(p, m2, 0, -2, L["Mild Spices count as junk to destroy too (other cooking ingredients never)"],
     function() return d.trashSpices end, function(v) d.trashSpices = v end)
-  local e = Check(p, m3, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
+  local m4 = Check(p, m3, 0, -2, L["Never destroy in a capital city or a rest area like an inn (a bank character stays there)"],
+    function() return d.noCity end, function(v) d.noCity = v end)
+  local m5 = Check(p, m4, 0, -2, L["Bags full: suggest the cheapest junk stack in the confirm box"],
+    function() return d.fullAsk end, function(v) d.fullAsk = v end)
+  local m6 = Check(p, m5, 0, -2, L["Destroy what is worth the least of everything: greys, whites, spare food and drink (keeps your best food and drink; Auctionator price when known)"],
+    function() return d.order == "value" end, function(v) d.order = v and "value" or "cheap" end)
+  local m7 = Check(p, m6, 0, -2, L["With that: spare potions too (keeps your best healing potion, and your best mana potion with mana)"],
+    function() return d.potions end, function(v) d.potions = v end)
+  local e = Check(p, m7, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
   local s12 = Check(p, e, 0, -2, L["Sell at most 12 stacks per visit, the most valuable first (the vendor can buy back 12)"], function() return d.max12 end, function(v) d.max12 = v end)
   local lt = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   lt:SetPoint("TOPLEFT", s12, "BOTTOMLEFT", 4, -8)
@@ -386,7 +529,7 @@ SEC.custom = function(p, h)
       .. "\n" .. L["Type %s or %s and Shift-click an item to add it (again to take it off)."]:format("|cffffd100/np junk keep|r", "|cffffd100/np junk sell|r"))
   end
   if BF.ItemListText then lists(); if p.HookScript then p:HookScript("OnShow", lists) end end
-  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 3 * 26 + 30 + 26 + 50
+  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 8 * 26 + 30 + 26 + 50
   return lt
 end
 BF.RegisterSection(SEC)
