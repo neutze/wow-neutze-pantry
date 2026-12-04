@@ -223,6 +223,11 @@ ev:RegisterEvent("MERCHANT_SHOW"); ev:RegisterEvent("MERCHANT_CLOSED")
 ev:SetScript("OnEvent", function(_, e)
   if e == "MERCHANT_CLOSED" then selling = false; return end
   pcall(RememberVendor)
+  if DB().debug then                         -- /np junk debug: what Junk sees when the vendor opens
+    local greys, food = Pick(false)
+    P(L["vendor open: %d grey or sell-list stacks, %d food or drink stacks to sell."]:format(#greys, #food)
+      .. (IsShiftKeyDown() and (" " .. L["Shift is held: skipped."]) or ""))
+  end
   C_Timer.After(0.1, function() J.Sell(BF.RestockNow) end)   -- Restock waits for us when we are installed
 end)
 
@@ -330,6 +335,9 @@ BF.commands.junk = function(rest)
   rest = rest or ""
   local word, text = rest:match("^(%S*)%s*(.-)$")
   if word == "keep" or word == "sell" then ListCommand(word, text)
+  elseif word == "debug" then
+    DB().debug = not DB().debug or nil
+    P(DB().debug and L["debug on: says at every vendor what it will sell."] or L["debug off."])
   elseif word == "lists" then ListCommand("keep", ""); ListCommand("sell", "")
   elseif rest:find("free") then AskDestroy()
   else BF.Open() end

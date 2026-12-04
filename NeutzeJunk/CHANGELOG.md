@@ -3,6 +3,7 @@
 ## Unreleased
 - New: nothing is destroyed while you are in a capital city or a rest area such as an inn, where a bank character may stand (a switch on the Junk page, on by default).
 - Fixed: buff food is never sold or destroyed as plain food. Food whose tooltip has a second effect ("Also restores 8 Mana every 5 seconds") or a buff that lasts minutes now counts as buff food, not only food that names Well Fed.
+- New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
