@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: Elixirs has a **Next Missing Buff** button (`NPelNext`). Each press uses the next elixir, flask, scroll or juju in your bags whose buff you don't have, best for your spec first, until every buff is up. Its page lets you tick and reorder the list per character, use items again shortly before their buff runs out, and turn the Glow and the chat line on or off.
 - Fixed: Cursor Fix's stuck-cursor watch now also lets go of a cursor stuck after switching away from the game with a mouse button down (`/cursor held <seconds>`, 20 by default, 0 switches it off).
 - New: Core, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk and Cursor Fix each have their own icon in the AddOns list and the options, in one matching style.
 
