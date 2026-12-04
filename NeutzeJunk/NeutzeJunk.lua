@@ -29,8 +29,8 @@ local function DB()
   end
   d.trash, d.free = nil, nil                            -- the automatic keep-a-slot-free option is gone
   if d.trashMore == nil then d.trashMore = false end     -- herbs and vendor trade goods: only when you switch it on
-  if d.drinkNoMana == nil then d.drinkNoMana = true end  -- no mana: drinks are junk to destroy
-  if d.trashSpices == nil then d.trashSpices = true end
+  if d.drinkNoMana == nil then d.drinkNoMana = false end -- no mana: drinks are junk to destroy (only when you switch it on)
+  if d.trashSpices == nil then d.trashSpices = false end -- Mild Spices may be destroyed (only when you switch it on)
   if d.noCity == nil then d.noCity = true end           -- never destroy in a capital or a rest area (bank characters)
   d.askOver = d.askOver or 0                              -- copper: ask only above this (0: always; e.g. 1s); Mild Spices may be destroyed
   return d
@@ -235,7 +235,14 @@ ev:SetScript("OnEvent", function(_, e)
     P(L["vendor open: %d grey or sell-list stacks, %d food or drink stacks to sell."]:format(#greys, #food)
       .. (IsShiftKeyDown() and (" " .. L["Shift is held: skipped."]) or ""))
   end
-  C_Timer.After(0.1, function() J.Sell(BF.RestockNow) end)   -- Restock waits for us when we are installed
+  -- Repair and Restock wait for us when we are installed: sell first, so the money from the sale pays the repair,
+  -- then repair, then buy.
+  C_Timer.After(0.1, function()
+    J.Sell(function()
+      if BF.RepairNow then BF.RepairNow() end
+      if BF.RestockNow then BF.RestockNow() end
+    end)
+  end)
 end)
 
 -- ---------- destroy one now ----------
@@ -445,6 +452,28 @@ BF.commands.junk = function(rest)
   else BF.Open() end
 end
 
+local MODES = { { "none", L["None"] }, { "low", L["Low: keep the strongest food and drink"] }, { "all", L["All"] } }
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "junk", order = 20, title = L["Neutze's Junk"],
+    intro = L["What should Junk do as your standard? It sells at every vendor you open; you can change it later on its options page."],
+    build = function(ui)
+      local d = DB()
+      local grey = ui:Check(L["Sell grey items at every vendor"], d.grey)
+      ui:Text(L["Plain food and drinks (never Well Fed food):"], "GameFontNormalSmall")
+      local food = ui:Radio(MODES, d.foodMode)
+      local ask = ui:Check(L["Always ask with a confirm box before destroying junk"], d.askOver == 0)
+      local chat = ui:Check(L["Say in chat what it sold or destroyed"], d.chat)
+      return function() return { grey = grey(), foodMode = food(), askOver = ask() and 0 or 100, chat = chat() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      for _, k in ipairs({ "grey", "foodMode", "askOver", "chat" }) do if v[k] ~= nil then d[k] = v[k] end end
+    end,
+  })
+end
+
 -- ---------- options page ----------
 local function Check(parent, rel, x, y, text, get, set)
   local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
@@ -460,13 +489,13 @@ local function Check(parent, rel, x, y, text, get, set)
 end
 
 local SEC = { group = "qol", display = 93, order = 97, page = L["Junk"], title = L["Junk: sell at the vendor, destroy the cheapest"] }
-local MODES = { { "none", L["None"] }, { "low", L["Low: keep the strongest food and drink"] }, { "all", L["All"] } }
 SEC.custom = function(p, h)
   local d = DB()
   local intro = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")
   intro:SetText(L["What counts as junk (sold at a vendor, and destroyed first when your bags are full):"])
+  if BF.SetupButton then BF.SetupButton(p, "junk", h) end
   local a = Check(p, intro, 0, -6, L["Grey items"], function() return d.grey end, function(v) d.grey = v end)
   local a2 = Check(p, a, 0, -2, L["On a character without mana, sell plain drinks too"],
     function() return d.sellNoMana end, function(v) d.sellNoMana = v end)

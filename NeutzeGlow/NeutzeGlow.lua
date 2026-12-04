@@ -582,6 +582,7 @@ end
 
 local SEC = { group = "glow", display = 90, order = 95, page = L["Glow"], title = L["Glow: buffs, ready spells and stock"] }
 SEC.custom = function(p, h)
+  if BF.SetupButton then BF.SetupButton(p, "glow", h) end
   local d = DB()
   local height = 0
   if not BF.HasPantry() and #A.buffChecks == 0 then
@@ -664,3 +665,25 @@ SEC.custom = function(p, h)
   return n
 end
 BF.RegisterSection(SEC)
+
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "glow", order = 10, title = L["Neutze's Glow"],
+    intro = L["How should Glow remind you when a buff runs out or an item is used up? You can change it later on its options page."],
+    build = function(ui)
+      local d = DB()
+      local chat = ui:Check(L["Chat message"], d.chat)
+      local screen = ui:Check(L["On screen"], d.screen)
+      local sound = ui:Check(L["Sound"], d.sound)
+      local resting = ui:Check(L["Also in cities and inns"], d.resting)
+      local count = ui:Check(L["Show how many are left on the button (with the stock border)"], d.count ~= false)
+      return function() return { chat = chat(), screen = screen(), sound = sound(), resting = resting(), count = count() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      for _, k in ipairs({ "chat", "screen", "sound", "resting", "count" }) do if v[k] ~= nil then d[k] = v[k] end end
+      if BF.Glow and BF.Glow.Refresh then pcall(BF.Glow.Refresh) end
+    end,
+  })
+end

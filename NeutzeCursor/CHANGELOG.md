@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - Fixed: the stuck-cursor watch missed a cursor stuck after switching away from the game while a mouse button was down (the game then still believes the button is held). With the watch on, such a camera turn now lets go after 20 seconds; `/cursor held <seconds>` changes that, `/cursor held 0` switches it off.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 

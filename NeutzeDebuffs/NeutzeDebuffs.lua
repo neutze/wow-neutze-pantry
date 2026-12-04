@@ -248,6 +248,7 @@ end
 -- ---------- options page ----------
 local SEC = { group = "selfbuffs", display = 9, order = 99, page = L["Debuffs"], title = L["Debuffs on your target"] }
 SEC.custom = function(p, h)
+  if BF.SetupButton then BF.SetupButton(p, "debuffs", h) end
   local d = DB()
   local intro = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
@@ -288,3 +289,18 @@ SEC.custom = function(p, h)
   return prev
 end
 BF.RegisterSection(SEC)
+
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "debuffs", order = 12, title = L["Neutze's Debuffs"],
+    intro = L["Your debuffs (Sunder Armor, Thunder Clap, Demoralizing Shout, ...) glow when your target lacks them. You can change it later on its options page."],
+    build = function(ui)
+      local d = DB()
+      ui:Text(L["They glow on:"], "GameFontNormalSmall")
+      local t = ui:Radio({ { "elite", L["elites, bosses and players"] }, { "all", L["every enemy"] } }, d.targets == "all" and "all" or "elite")
+      return function() return { targets = t() } end
+    end,
+    apply = function(v) if v.targets then DB().targets = v.targets end; if BF.Glow and BF.Glow.Refresh then pcall(BF.Glow.Refresh) end end,
+  })
+end

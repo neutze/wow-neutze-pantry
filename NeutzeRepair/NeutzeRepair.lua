@@ -1,6 +1,5 @@
 -- Neutze's Repair: repairs all your gear when you open a vendor that can repair.
--- Who pays (per character): your money first, then the guild bank (default: a new player should
--- never spend the guild's gold without choosing to) / guild bank first, then your money /
+-- Who pays (per character): guild bank first, then your money (default) / your money first, then the guild bank /
 -- only your money / only the guild bank. Hold Shift when opening the vendor to skip.
 -- The guild bank pays only where the client has guild bank repairs and your rank may use them; otherwise those
 -- options fall back to what is left (your money, unless you chose "guild bank only").
@@ -80,7 +79,32 @@ BF.Repair = Repair
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("MERCHANT_SHOW")
-ev:SetScript("OnEvent", function() C_Timer.After(0.1, Repair) end)
+-- With Neutze's Junk installed, Junk sells first and then calls BF.RepairNow, so the money from the sale can pay the
+-- repair. Without it, repair right away.
+BF.RepairNow = function() Repair() end
+ev:SetScript("OnEvent", function() if not BF.Junk then C_Timer.After(0.1, Repair) end end)
+
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "repair", order = 21, title = L["Neutze's Repair"],
+    intro = L["What should Repair do as your standard? You can change it later on its options page."],
+    build = function(ui)
+      local d = DB()
+      local on = ui:Check(L["Repair all my gear at every vendor that can repair"], d.on)
+      ui:Text(L["Who pays:"], "GameFontNormalSmall")
+      local opts = {}
+      for _, m in ipairs(MODES) do opts[#opts + 1] = { m.key, m.label } end
+      local mode = ui:Radio(opts, d.mode)
+      local chat = ui:Check(L["Say in chat what it cost"], d.chat)
+      return function() return { on = on(), mode = mode(), chat = chat() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      for _, k in ipairs({ "on", "mode", "chat" }) do if v[k] ~= nil then d[k] = v[k] end end
+    end,
+  })
+end
 
 -- ---------- options page ----------
 local function Check(parent, point, rel, x, y, text, get, set)
@@ -99,6 +123,7 @@ end
 local SEC = { group = "qol", display = 92, order = 96, page = L["Repair"], title = L["Repair: fix your gear at the vendor"] }
 SEC.custom = function(p, h)
   local d = DB()
+  if BF.SetupButton then BF.SetupButton(p, "repair", h) end
   local on = Check(p, "BOTTOMLEFT", h, 0, -6, L["Repair automatically when I open a vendor that can repair (hold Shift to skip)"],
     function() return d.on end, function(v) d.on = v end)
   local chat = Check(p, "BOTTOMLEFT", on, 0, -2, L["Say in chat what it cost"], function() return d.chat end, function(v) d.chat = v end)

@@ -306,3 +306,23 @@ SlashCmdList.NEUTZECOMPANION = function(msg)
   end
   OpenPanel()
 end
+
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+local BFs = NeutzePantry
+if BFs and BFs.RegisterSetup then
+  BFs.RegisterSetup({
+    key = "companion", order = 30, title = L["Neutze's Companion"],
+    intro = L["Companion keeps your chosen pet out. Which pet is set per character on its options page."],
+    build = function(ui)
+      local d = DB()
+      local st = ui:Check(L["Put the pet away while stealthed or feigning death"], d.dismissStealth)
+      local inst = ui:Check(L["Pause in dungeons, raids and battlegrounds"], d.pauseInstances)
+      return function() return { dismissStealth = st(), pauseInstances = inst() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      if v.dismissStealth ~= nil then d.dismissStealth = v.dismissStealth end
+      if v.pauseInstances ~= nil then d.pauseInstances = v.pauseInstances end
+    end,
+  })
+end

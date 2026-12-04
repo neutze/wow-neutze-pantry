@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
 ## v0.2.0 — 2026-12-01

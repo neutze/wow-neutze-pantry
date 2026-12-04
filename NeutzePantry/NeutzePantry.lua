@@ -1362,10 +1362,172 @@ local function RegisterAll()
   end
   C_Timer.After(5, nextPage)
 end
+-- ---------- first-run setup ----------
+-- An add-on that changes what happens at a vendor (Junk, Repair, Restock) asks once, in its own small window, what
+-- your standard is. Your answer is account-wide (NeutzePantryDB.setup[key]) and every character takes it over at its
+-- next login (NeutzePantryCharDB.setupSeen[key]); a character keeps any later change on its options page until you
+-- save a new standard. "Later" asks again at the next login. Each options page has a button to open it again, and
+-- /np setup <name> does too.
+-- An add-on registers: { key, title, intro, build = function(ui) ... return collect end, apply = function(values) }.
+-- build adds its controls with ui:Check(text, on), ui:Radio(options, value), ui:Number(text, n) and ui:Text(text),
+-- each returning a function that reads the control; collect() returns the values to save (a plain table).
+BF.setups = BF.setups or {}
+function BF.RegisterSetup(s)
+  BF.setups[#BF.setups + 1] = s
+  table.sort(BF.setups, function(x, y) return (x.order or 50) < (y.order or 50) end)   -- glows, vendor, the rest
+end
+local setupFrame, setupQueue = nil, {}
+local function SetupDB()
+  NeutzePantryDB = NeutzePantryDB or {}; NeutzePantryCharDB = NeutzePantryCharDB or {}
+  NeutzePantryDB.setup = NeutzePantryDB.setup or {}
+  NeutzePantryCharDB.setupSeen = NeutzePantryCharDB.setupSeen or {}
+  return NeutzePantryDB.setup, NeutzePantryCharDB.setupSeen
+end
+local function Copy(t) local c = {}; for k, v in pairs(t) do c[k] = type(v) == "table" and Copy(v) or v end; return c end
+local function SetupFor(key) for _, s in ipairs(BF.setups) do if s.key == key then return s end end end
+local ShowNextSetup
+local function BuildSetup(s)
+  local f = setupFrame
+  if not f then
+    f = CreateFrame("Frame", "NeutzeSetupFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    f:SetSize(440, 200); f:SetPoint("CENTER", 0, 80); f:SetFrameStrata("DIALOG")
+    f:EnableMouse(true); f:SetMovable(true); f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    if f.SetBackdrop then
+      f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+        tile = true, tileSize = 32, edgeSize = 32, insets = { left = 11, right = 12, top = 12, bottom = 11 } })
+    end
+    f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"); f.title:SetPoint("TOP", 0, -18)
+    f.save = CreateFrame("Button", nil, f, "UIPanelButtonTemplate"); f.save:SetSize(170, 24); f.save:SetPoint("BOTTOMRIGHT", -20, 18)
+    f.later = CreateFrame("Button", nil, f, "UIPanelButtonTemplate"); f.later:SetSize(100, 24); f.later:SetPoint("RIGHT", f.save, "LEFT", -8, 0)
+    f.save:SetText(L["Save as my standard"]); f.later:SetText(L["Later"])
+    f.later:SetScript("OnClick", function() f:Hide() end)
+    -- Closing it any way (Later, Escape, Save) shows the next waiting window.
+    f:SetScript("OnHide", function() if f.body then f.body:Hide() end; C_Timer.After(0, ShowNextSetup) end)
+    tinsert(UISpecialFrames, "NeutzeSetupFrame")          -- Escape closes it, like "Later"
+    setupFrame = f
+  end
+  if f.body then f.body:Hide() end
+  local body = CreateFrame("Frame", nil, f); body:SetPoint("TOPLEFT", 24, -46); body:SetSize(392, 10)
+  f.body = body
+  f.title:SetText(s.title)
+  local y = 0
+  local ui = {}
+  local function place(region, h) region:SetPoint("TOPLEFT", body, "TOPLEFT", 0, -y); y = y + h end
+  function ui:Text(text, font)
+    local fs = body:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
+    fs:SetWidth(392); fs:SetJustifyH("LEFT"); fs:SetText(text)
+    place(fs, (fs:GetStringHeight() or 12) + 8)
+    return fs
+  end
+  function ui:Check(text, on)
+    local cb = CreateFrame("CheckButton", nil, body, "UICheckButtonTemplate"); cb:SetSize(24, 24)
+    if type(cb.text) == "table" and cb.text.SetText then cb.text:SetText("") end
+    local fs = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); fs:SetPoint("LEFT", cb, "RIGHT", 2, 0)
+    fs:SetWidth(360); fs:SetJustifyH("LEFT"); fs:SetText(text)
+    cb:SetChecked(on and true or false); cb:SetScript("OnClick", function() end); BF.Native(cb, fs)
+    local th = fs:GetStringHeight() or 12
+    place(cb, math.max(26, th + 12))                  -- a long label wraps onto a second line
+    return function() return cb:GetChecked() and true or false end, cb
+  end
+  function ui:Radio(options, value)                 -- options: { { key, text }, ... }
+    local radios, chosen = {}, value
+    for i, o in ipairs(options) do
+      local r = CreateFrame("CheckButton", nil, body, "UIRadioButtonTemplate"); r:SetSize(16, 16)
+      local fs = body:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); fs:SetPoint("LEFT", r, "RIGHT", 4, 0); fs:SetText(o[2])
+      r:SetChecked(o[1] == chosen)
+      r:SetScript("OnClick", function() chosen = o[1]; for j, x in ipairs(radios) do x:SetChecked(options[j][1] == chosen) end end)
+      BF.Native(r, fs)
+      r:SetPoint("TOPLEFT", body, "TOPLEFT", 6, -y); y = y + 20
+      radios[i] = r
+    end
+    y = y + 4
+    return function() return chosen end
+  end
+  function ui:Number(text, n, max)
+    local get, cb = ui:Check(text, n and n > 0)
+    local box = CreateFrame("EditBox", nil, body, "InputBoxTemplate")
+    box:SetSize(32, 20); box:SetAutoFocus(false); box:SetNumeric(true); box:SetMaxLetters(2)
+    box:SetPoint("LEFT", cb, "LEFT", 220, 0); box:SetText(tostring((n and n > 0) and n or 1))
+    box:SetScript("OnEnterPressed", function(b) b:ClearFocus() end)
+    return function()
+      local v = math.min(tonumber(box:GetText()) or 0, max or 99)
+      return get() and v > 0 and v or 0
+    end
+  end
+  if s.intro then ui:Text(s.intro) end
+  local collect = s.build(ui)
+  body:SetHeight(y)
+  f:SetHeight(y + 46 + 56)
+  f.save:SetScript("OnClick", function()
+    local std, seen = SetupDB()
+    local values = collect()
+    values.v = ((std[s.key] and std[s.key].v) or 0) + 1
+    std[s.key] = values
+    pcall(s.apply, Copy(values))
+    seen[s.key] = values.v
+    BF.Printer("Neutze's")(L["%s: saved as your standard. Your other characters take it over at their next login."]:format(s.title))
+    f:Hide()
+  end)
+  f:Show()
+end
+ShowNextSetup = function()
+  if setupFrame and setupFrame:IsShown() then return end
+  local s = table.remove(setupQueue, 1)
+  if not s then return end
+  if InCombatLockdown() then table.insert(setupQueue, 1, s); C_Timer.After(5, ShowNextSetup); return end
+  local ok, err = pcall(BuildSetup, s)
+  if not ok then BF.Print("setup " .. tostring(s.key) .. ": " .. tostring(err)); ShowNextSetup() end
+end
+function BF.OpenSetup(key)
+  local s = SetupFor(key)
+  if not s then return false end
+  if setupFrame and setupFrame:IsShown() then setupFrame:Hide() end
+  table.insert(setupQueue, 1, s); ShowNextSetup()
+  return true
+end
+-- At login (after private presets have run): take over a newer standard; ask for a missing one.
+local function CheckSetups()
+  local std, seen = SetupDB()
+  for _, s in ipairs(BF.setups) do
+    local v = std[s.key]
+    if v == nil then
+      if not NeutzePantryDB.setupOff then setupQueue[#setupQueue + 1] = s end   -- /np setup off: never ask
+    elseif seen[s.key] ~= v.v then
+      pcall(s.apply, Copy(v)); seen[s.key] = v.v
+    end
+  end
+  ShowNextSetup()
+end
+BF.commands = BF.commands or {}
+BF.commands.setup = function(rest)
+  rest = (rest or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+  NeutzePantryDB = NeutzePantryDB or {}
+  if rest == "off" or rest == "on" then
+    NeutzePantryDB.setupOff = rest == "off" or nil
+    BF.Print(rest == "off" and L["setup windows won't open by themselves."] or L["setup windows open again when a standard is missing."])
+    return
+  end
+  if rest ~= "" and BF.OpenSetup(rest) then return end
+  local names = {}
+  for _, s in ipairs(BF.setups) do names[#names + 1] = s.key end
+  if rest == "" and #BF.setups > 0 then for i = #BF.setups, 1, -1 do table.insert(setupQueue, 1, BF.setups[i]) end; ShowNextSetup(); return end
+  BF.Print("/np setup " .. table.concat(names, " | ") .. " | off | on")
+end
+-- A button for an options page that opens this add-on's setup window again.
+-- It sits at the right end of the page's title line (`rel`: the line under the title, which spans the page).
+function BF.SetupButton(parent, key, rel)
+  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  b:SetSize(140, 22); b:SetPoint("BOTTOMRIGHT", rel, "TOPRIGHT", 0, 4); b:SetText(L["Setup window"])
+  b:SetScript("OnClick", function() BF.OpenSetup(key) end)
+  return b
+end
+
 local login = CreateFrame("Frame")
 login:RegisterEvent("PLAYER_LOGIN")
 login:SetScript("OnEvent", function()
   RegisterAll()
+  C_Timer.After(4, CheckSetups)
   -- First login with any Neutze add-on: one line that says where everything is (shown once per account).
   NeutzePantryDB = NeutzePantryDB or {}
   if not NeutzePantryDB.welcomed then

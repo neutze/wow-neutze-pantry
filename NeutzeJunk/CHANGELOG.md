@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- New: Junk, Repair and Restock each ask once, in their own small window, what your standard is (what Junk sells and whether destroying asks first; whether Repair runs and who pays; what Restock buys, or nothing). The answer counts for the whole account: every character takes it over at its next login. Each options page has a Setup window button; /np setup opens them again, /np setup off stops them asking.
+- Fixed: on new characters, "every drink on a character without mana" and "Mild Spices" no longer count as junk to destroy until you switch them on. Characters that used Junk before keep their settings.
+- Fixed: after selling, Junk lets Neutze's Repair go before Neutze's Restock, so the money from the sale can pay the repair.
 - New: on a character without mana, plain drinks can be sold at the vendor too (a switch on the Junk page, off by default).
 - New: with "worth the least of everything", a switch for spare potions: only your best healing potion stays, and your best mana potion on a character with mana. Elixirs, flasks, scrolls and other consumables are never destroyed.
 - New: the README shows in a chart how Junk picks what to destroy.

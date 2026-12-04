@@ -18,7 +18,7 @@ flowchart TD
     C --> D{"On your keep list, green or better, a quest item, ammunition, a reagent, a bag, a profession tool, campfire wood or flint, raw fish, a cooking ingredient or Well Fed food?"}
     D -- yes --> K["Never destroyed"]
     D -- no --> E{"Which way of choosing is on?"}
-    E -- "Cheapest junk (default)" --> F["Candidates: greys, the plain food and drinks you chose to sell, and with their switches herbs and vendor trade goods, and drinks on a character without mana"]
+    E -- "Cheapest junk (default)" --> F["Candidates: greys, the plain food and drinks you chose to sell, and with their switches herbs and vendor trade goods, and drinks on a character without mana or Mild Spices (both off by default)"]
     E -- "Worth the least of everything" --> G["Candidates: greys, white gear, white trade goods, spare plain food and drink"]
     G --> H["Keep your best food stack, and your best drink stack if you use mana"]
     H --> I{"Spare potions switched on?"}
