@@ -18,9 +18,6 @@ local function DB()
   NeutzePantryCharDB = NeutzePantryCharDB or {}
   local d = NeutzePantryCharDB.junk
   if not d then d = { grey = true, foodMode = "none", chat = true }; NeutzePantryCharDB.junk = d end
-  if d.grey == nil then d.grey = true end
-  if d.chat == nil then d.chat = true end
-  if d.askNever == nil then d.askNever = false end   -- by hand: destroy at once, no confirm box (off: always ask)
   if d.max12 == nil then d.max12 = true end   -- sell at most 12 stacks per visit: all of them can be bought back
   if not d.foodMode then           -- older settings: food on/off plus "keep the strongest"
     d.foodMode = (not d.food) and "none" or (d.keepBest == false and "all" or "low")
@@ -304,7 +301,7 @@ local function AskDestroy()
   local e = Victim()
   if not e then P(L["nothing to destroy: no junk in your bags."]); return end
   local link = select(2, GetItemInfo(e.id)) or BF.ItemName(e.id)
-  if not StaticPopupDialogs or DB().askNever or (DB().askOver > 0 and e.price * e.count <= DB().askOver) then Destroy(true, e.id); return end
+  if not StaticPopupDialogs or (DB().askOver > 0 and e.price * e.count <= DB().askOver) then Destroy(true, e.id); return end
   StaticPopupDialogs.NEUTZEJUNK_DESTROY = StaticPopupDialogs.NEUTZEJUNK_DESTROY or {
     button1 = YES or "Yes", button2 = NO or "No", timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true,
     preferredIndex = 3,
@@ -403,9 +400,7 @@ SEC.custom = function(p, h)
   box:SetScript("OnEditFocusLost", apply)
   local sv = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   sv:SetPoint("LEFT", box, "RIGHT", 4, 0); sv:SetText(L["silver (0: always ask)"])
-  local an = Check(p, al, 0, -6, L["Never ask: destroy at once when you press it (still only by hand)"],
-    function() return d.askNever end, function(v) d.askNever = v end)
-  local m1 = Check(p, an, 0, -4, L["Also herbs and trade goods a vendor sells (vials, thread, flux), when they are the cheapest stack"],
+  local m1 = Check(p, al, 0, -10, L["Also herbs and trade goods a vendor sells (vials, thread, flux), when they are the cheapest stack"],
     function() return d.trashMore end, function(v) d.trashMore = v end)
   local m2 = Check(p, m1, 0, -2, L["On a character without mana, drinks are junk to destroy (whatever you chose for food)"],
     function() return d.drinkNoMana end, function(v) d.drinkNoMana = v end)
@@ -424,7 +419,7 @@ SEC.custom = function(p, h)
       .. "\n" .. L["Type %s or %s and Shift-click an item to add it (again to take it off)."]:format("|cffffd100/np junk keep|r", "|cffffd100/np junk sell|r"))
   end
   if BF.ItemListText then lists(); if p.HookScript then p:HookScript("OnShow", lists) end end
-  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 5 * 26 + 30 + 26 + 50
+  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 4 * 26 + 30 + 26 + 50
   return lt
 end
 BF.RegisterSection(SEC)

@@ -1,7 +1,6 @@
 # Changelog
 
 ## Unreleased
-- New: "Never ask" switch on the Junk page: "Destroy one now", `/np junk free` and its key destroy at once, without the confirm box (off by default; still only when you press it).
 - New: `/np junk debug` says at every vendor how many stacks Junk will sell (again to switch it off).
 - New: nothing is destroyed while you are in a capital city or a rest area such as an inn, where a bank character may stand (a switch on the Junk page, on by default).
 - Fixed: buff food is never sold or destroyed as plain food. Food whose tooltip has a second effect ("Also restores 8 Mana every 5 seconds") or a buff that lasts minutes now counts as buff food, not only food that names Well Fed.
