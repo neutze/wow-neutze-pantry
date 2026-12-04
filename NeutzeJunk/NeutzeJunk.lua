@@ -256,11 +256,12 @@ local Pickup = (C_Container and C_Container.PickupContainerItem) or PickupContai
 -- "Worth the least of everything" (order = "value"): greys, white gear, white trade goods (not cooking ingredients)
 -- and spare plain food and drinks. Your best food stack stays, and on a character with mana your best drink stack.
 -- Never: anything green or better, quest items, ammunition, reagents, bags, keys, potions and other consumables,
--- profession tools, raw fish, Well Fed food, your keep list. A stack is worth its Auctionator price when Auctionator
--- knows one (or the vendor price if that is higher), times the count.
+-- profession tools, campfire wood and flint, raw fish, Well Fed food, your keep list. A stack is worth its
+-- Auctionator price when Auctionator knows one (or the vendor price if that is higher), times the count.
 local TOOLS = { [2901] = true, [7005] = true, [5956] = true, [6256] = true, [6219] = true, [5060] = true,
   [6218] = true, [6339] = true, [11130] = true, [11145] = true, [16207] = true, [9149] = true,
-  [6365] = true, [6366] = true, [6367] = true, [12225] = true, [19022] = true, [19970] = true }
+  [6365] = true, [6366] = true, [6367] = true, [12225] = true, [19022] = true, [19970] = true,
+  [4471] = true, [4470] = true }                                     -- campfire: Flint and Tinder, Simple Wood
 local function AHPrice(id)
   local A = Auctionator and Auctionator.API and Auctionator.API.v1
   if not (A and A.GetAuctionPriceByItemID) then return end
@@ -305,7 +306,7 @@ local function ValueVictim()
           end
         elseif (classID == 2 or classID == 4) and price > 0 and not TOOLS[id] then
           all[#all + 1] = e
-        elseif classID == 7 and price > 0 and NotCooking(id) then
+        elseif classID == 7 and price > 0 and not TOOLS[id] and NotCooking(id) then
           all[#all + 1] = e
         end
       end

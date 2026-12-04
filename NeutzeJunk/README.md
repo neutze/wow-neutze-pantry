@@ -15,7 +15,7 @@ flowchart TD
     A["You press Destroy one now, or your bags are full"] --> B{"In combat, a capital city or a rest area?"}
     B -- yes --> X["Nothing is destroyed"]
     B -- no --> C["Look at every stack in your bags"]
-    C --> D{"On your keep list, green or better, a quest item, ammunition, a reagent, a bag, a profession tool, raw fish, a cooking ingredient or Well Fed food?"}
+    C --> D{"On your keep list, green or better, a quest item, ammunition, a reagent, a bag, a profession tool, campfire wood or flint, raw fish, a cooking ingredient or Well Fed food?"}
     D -- yes --> K["Never destroyed"]
     D -- no --> E{"Which way of choosing is on?"}
     E -- "Cheapest junk (default)" --> F["Candidates: greys, the plain food and drinks you chose to sell, and with their switches herbs and vendor trade goods, and drinks on a character without mana"]
