@@ -1,10 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
-
-## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: debuffs are found by spell ID, so they work in every language; `/np debuffs` marks in red any ID whose name differs.
 - New: every class. Hunters: Hunter's Mark (Serpent Sting off by default). Druids: Faerie Fire and Demoralizing Roar (Moonfire, Insect Swarm off). Priests: Shadow Word: Pain (Vampiric Embrace off). Warlocks: Corruption and Curse of Agony (Immolate, Curse of the Elements off). Off by default: shaman Flame Shock, paladin Judgement, rogue Expose Armor, mage Fire Vulnerability (Scorch stacks). Tested in the game on Warrior, Hunter and Shaman only so far; please report anything odd on the other classes.

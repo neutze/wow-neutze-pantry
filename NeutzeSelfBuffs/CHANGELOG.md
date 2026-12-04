@@ -1,10 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
-
-## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: buffs, campfire and sleeping bag are found by spell and item ID, so they work in every language; `/np selfbuffs` marks in red any ID whose name differs.
 - New: every class's own buffs. Hunters: Aspect (any aspect counts) and Trueshot Aura. Shamans: Lightning or Water Shield. Priests: Inner Fire and Fortitude. Mages: Frost, Ice or Mage Armor and Arcane Intellect. Warlocks: Demon Skin or Armor. Druids: Mark of the Wild and Thorns (off by default). Paladins: a Blessing and an aura. Each has its own box and glows only in combat or with an enemy targeted by default. Tested in the game on Warrior, Hunter and Shaman only so far; please report anything odd on the other classes.

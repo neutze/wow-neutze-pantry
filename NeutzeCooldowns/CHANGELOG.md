@@ -1,10 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
-
-## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: spells are found by spell ID, so they work in every language; `/np cooldowns` marks in red any ID whose name differs from the expected spell.
 - New: every class. Rogues: Adrenaline Rush, Blade Flurry, Cold Blood, Preparation, Evasion, Kick while your target casts, Riposte when usable. Mages: Arcane Power, Presence of Mind, Combustion, Cold Snap, Evocation, Counterspell. Priests: Power Infusion, Inner Focus, Desperate Prayer, Silence. Warlocks: Amplify Curse, Fel Domination. Druids: Innervate, Nature's Swiftness, Barkskin, Frenzied Regeneration, Bash. Paladins: Divine Favor, Lay on Hands, Holy Shield, Repentance, Hammer of Justice, Hammer of Wrath when usable. Escapes and crowd control (Sprint, Vanish, Ice Block, Divine Shield, ...) have their boxes off by default. Tested in the game on Warrior, Hunter and Shaman only so far; please report anything odd on the other classes.

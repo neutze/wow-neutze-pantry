@@ -1,12 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - New: **Buy up to** on the options page: every row aims for at least this many of its item (a higher "Keep at least" number still wins). 0, the default, keeps the "Keep at least" numbers as before.
 - Fixed: the Health elixir and Health flask rows show how many you carry instead of 0 (needs Neutze's Core from the same download).
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
-
-## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: professions and spec labels in German; the item level check also reads a German tooltip.
 - New: **To Auctionator** button in the shopping window (and `/np best ah`): the best item of every row you're short of, with how many you need, becomes Auctionator's shopping list "Neutze's Best Buys". Shown only with Auctionator installed. Needs Neutze's Core from the same download.

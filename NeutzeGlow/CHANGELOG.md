@@ -1,11 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
 - Fixed: when an elixir or flask buff runs out, the Health elixir and Health flask macros light up first again when you carry them (needs Neutze's Core from the same download).
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
-
-## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: Well Fed, elixir and flask buffs are recognized on a German client.
 - New: glows on ElvUI bars and every other bar built on LibActionButton too (a switch on the Glow page, on by default).

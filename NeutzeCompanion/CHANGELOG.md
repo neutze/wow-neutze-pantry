@@ -1,9 +1,7 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: a setup window asks once (account-wide) what your standard is; /np setup opens it again.
-
-## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: eating and drinking are recognized in every language (the game's own names of Food and Drink).
 - Fixed: the NPcoPet macro can be created when you have 18 or more character macros (WoW Forever allows 30).

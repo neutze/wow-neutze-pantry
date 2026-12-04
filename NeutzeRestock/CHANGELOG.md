@@ -1,10 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: Junk, Repair and Restock each ask once, in their own small window, what your standard is (what Junk sells and whether destroying asks first; whether Repair runs and who pays; what Restock buys, or nothing). The answer counts for the whole account: every character takes it over at its next login. Each options page has a Setup window button; /np setup opens them again, /np setup off stops them asking.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
-
-## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - Fixed: hunters with ammunition and pet food both on: ammunition that goes into the quiver no longer counts against the normal bag slots, so pet food is still bought when the bags have room.
 - Fixed: with drinks, food and ammunition all on, each no longer counts the same free bag slots; it buys only what fits.

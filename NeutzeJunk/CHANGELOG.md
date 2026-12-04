@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: Junk, Repair and Restock each ask once, in their own small window, what your standard is (what Junk sells and whether destroying asks first; whether Repair runs and who pays; what Restock buys, or nothing). The answer counts for the whole account: every character takes it over at its next login. Each options page has a Setup window button; /np setup opens them again, /np setup off stops them asking.
 - Fixed: on new characters, "every drink on a character without mana" and "Mild Spices" no longer count as junk to destroy until you switch them on. Characters that used Junk before keep their settings.
 - Fixed: after selling, Junk lets Neutze's Repair go before Neutze's Restock, so the money from the sale can pay the repair.
@@ -14,8 +14,6 @@
 - New: nothing is destroyed while you are in a capital city or a rest area such as an inn, where a bank character may stand (a switch on the Junk page, on by default).
 - Fixed: buff food is never sold or destroyed as plain food. Food whose tooltip has a second effect ("Also restores 8 Mana every 5 seconds") or a buff that lasts minutes now counts as buff food, not only food that names Well Fed.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
-
-## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: raw fish and cooking ingredients are recognized on a German client (needs Neutze's Core v0.2.0 for the German word list).
 - New: your own lists. `/np junk keep` and a Shift-clicked item: never sold or destroyed, even a grey. `/np junk sell` and an item: always sold at a vendor (only sold, never destroyed for being on the list). Again to take it off; `/np junk lists` shows both, and so does the Junk page.

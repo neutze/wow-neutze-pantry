@@ -1,13 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-04
 - New: setup windows also for Glow, Self Buffs, Debuffs, Cooldowns, Best Buys, Companion and Cursor Fix, each with only the few choices that matter (how reminders reach you, when things glow, which enemies, Best Buys amounts, pet and cursor behaviour). They come one after the other in a fixed order: glows, vendor, the rest.
 - New: Junk, Repair and Restock each ask once, in their own small window, what your standard is (what Junk sells and whether destroying asks first; whether Repair runs and who pays; what Restock buys, or nothing). The answer counts for the whole account: every character takes it over at its next login. Each options page has a Setup window button; /np setup opens them again, /np setup off stops them asking.
 - Fixed: `/np list` no longer stops on a page that has no item category of its own (Next Missing Buff).
 - Fixed: the Health elixir and Health flask macros (NPelHP, NPflHP) counted 0 with a full stack in the bags, so their buttons showed "0" and an empty border; they counted Basics' food instead of their own items.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
-
-## v0.2.0 — 2026-12-01
 - New: your own ignore list for the Pantry macros. `/np ignore` and Shift-click an item: no macro uses it (again to take it back); `/np ignore` alone lists them, `/np ignore clear` empties it. The Neutze's Pantry page shows the list, and a switch there turns off using Buffet's ignore list.
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - New: items are recognized on a German client too. Tooltips and item names are read through a German word list (`BF.TIP_WORDS`), so the Pantry macros, Glow, Restock, Best Buys and Junk find the same items as on an English client.
