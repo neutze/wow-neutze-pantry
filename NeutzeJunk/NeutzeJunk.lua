@@ -18,7 +18,8 @@ local function DB()
   NeutzePantryCharDB = NeutzePantryCharDB or {}
   local d = NeutzePantryCharDB.junk
   if not d then d = { grey = true, foodMode = "none", chat = true }; NeutzePantryCharDB.junk = d end
-  if d.fullAsk == nil then d.fullAsk = false end   -- bags full: suggest the cheapest junk with the confirm box
+  if d.fullAsk == nil then d.fullAsk = false end
+  d.order = d.order or "cheap"   -- what to destroy: "cheap" = cheapest junk; "value" = worth the least of everything   -- bags full: suggest the cheapest junk with the confirm box
   if d.max12 == nil then d.max12 = true end   -- sell at most 12 stacks per visit: all of them can be bought back
   if not d.foodMode then           -- older settings: food on/off plus "keep the strongest"
     d.foodMode = (not d.food) and "none" or (d.keepBest == false and "all" or "low")
@@ -251,7 +252,69 @@ end
 local Pickup = (C_Container and C_Container.PickupContainerItem) or PickupContainerItem
 -- The next thing to destroy: of all junk (greys, food and drinks, herbs, vendor trade goods), the stack with the
 -- lowest sell value; on a tie the weaker food first.
+-- "Worth the least of everything" (order = "value"): greys, white gear, white trade goods (not cooking ingredients)
+-- and spare plain food and drinks. Your best food stack stays, and on a character with mana your best drink stack.
+-- Never: anything green or better, quest items, ammunition, reagents, bags, keys, potions and other consumables,
+-- profession tools, raw fish, Well Fed food, your keep list. A stack is worth its Auctionator price when Auctionator
+-- knows one (or the vendor price if that is higher), times the count.
+local TOOLS = { [2901] = true, [7005] = true, [5956] = true, [6256] = true, [6219] = true, [5060] = true,
+  [6218] = true, [6339] = true, [11130] = true, [11145] = true, [16207] = true, [9149] = true,
+  [6365] = true, [6366] = true, [6367] = true, [12225] = true, [19022] = true, [19970] = true }
+local function AHPrice(id)
+  local A = Auctionator and Auctionator.API and Auctionator.API.v1
+  if not (A and A.GetAuctionPriceByItemID) then return end
+  local ok, p = pcall(A.GetAuctionPriceByItemID, "Neutze's Junk", id)
+  if ok and type(p) == "number" then return p end
+end
+local function NotCooking(id)
+  local name, _, _, _, _, _, _, _, _, _, _, _, sub = GetItemInfo(id)
+  if not name then return false end
+  if id == MILD_SPICES then return DB().trashSpices end
+  local n = BF.Normalize and BF.Normalize(name) or name:lower()
+  return not (n:find("%f[%a]raw%f[%A]") or BF.has(n, "spice", "salt", "flour") or KEEP[id] or sub == 8)
+end
+local function ValueVictim()
+  local keep = Lists()
+  local mana = HasMana()
+  local all, eat = {}, { food = {}, drink = {} }
+  for bag = 0, 4 do
+    for slot = 1, (BF.GetNumSlots(bag) or 0) do
+      local id, quality, count, locked = SlotInfo(bag, slot)
+      if id and not locked and not keep[id] and quality and quality <= 1 then
+        local _, _, _, _, _, _, _, _, _, _, price, classID = GetItemInfo(id)
+        price = price or 0
+        local e = { bag = bag, slot = slot, id = id, count = count or 1, price = math.max(price, AHPrice(id) or 0) }
+        if quality == 0 then
+          all[#all + 1] = e
+        elseif classID == 0 then
+          if not Ingredient(id) then
+            local _, text = BF.BagText(bag, slot)
+            local kind, v = Plain(text or "")
+            if kind then e.kind, e.v = kind, v; table.insert(eat[kind], e) end
+          end
+        elseif (classID == 2 or classID == 4) and price > 0 and not TOOLS[id] then
+          all[#all + 1] = e
+        elseif classID == 7 and price > 0 and NotCooking(id) then
+          all[#all + 1] = e
+        end
+      end
+    end
+  end
+  for kind, l in pairs(eat) do
+    table.sort(l, function(a, b) if a.v ~= b.v then return a.v > b.v end return a.count > b.count end)
+    local first = (kind == "food" or mana) and 2 or 1          -- keep the best stack (drinks: only with mana)
+    for i = first, #l do all[#all + 1] = l[i] end
+  end
+  table.sort(all, function(a, b)
+    local x, y = a.price * a.count, b.price * b.count
+    if x ~= y then return x < y end
+    return (a.v or 0) < (b.v or 0)
+  end)
+  return all[1]
+end
+
 local function Victim()
+  if DB().order == "value" then return ValueVictim() end
   local greys, food, extra = Pick(true)
   local all = {}
   for _, l in ipairs({ greys, food, extra }) do for _, e in ipairs(l) do all[#all + 1] = e end end
@@ -432,7 +495,9 @@ SEC.custom = function(p, h)
     function() return d.noCity end, function(v) d.noCity = v end)
   local m5 = Check(p, m4, 0, -2, L["Bags full: suggest the cheapest junk stack in the confirm box"],
     function() return d.fullAsk end, function(v) d.fullAsk = v end)
-  local e = Check(p, m5, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
+  local m6 = Check(p, m5, 0, -2, L["Destroy what is worth the least of everything: greys, whites, spare food and drink (keeps your best food and drink; Auctionator price when known)"],
+    function() return d.order == "value" end, function(v) d.order = v and "value" or "cheap" end)
+  local e = Check(p, m6, -26, -8, L["Say in chat what it sold or destroyed"], function() return d.chat end, function(v) d.chat = v end)
   local s12 = Check(p, e, 0, -2, L["Sell at most 12 stacks per visit, the most valuable first (the vendor can buy back 12)"], function() return d.max12 end, function(v) d.max12 = v end)
   local lt = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   lt:SetPoint("TOPLEFT", s12, "BOTTOMLEFT", 4, -8)
@@ -443,7 +508,7 @@ SEC.custom = function(p, h)
       .. "\n" .. L["Type %s or %s and Shift-click an item to add it (again to take it off)."]:format("|cffffd100/np junk keep|r", "|cffffd100/np junk sell|r"))
   end
   if BF.ItemListText then lists(); if p.HookScript then p:HookScript("OnShow", lists) end end
-  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 5 * 26 + 30 + 26 + 50
+  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 6 * 26 + 30 + 26 + 50
   return lt
 end
 BF.RegisterSection(SEC)

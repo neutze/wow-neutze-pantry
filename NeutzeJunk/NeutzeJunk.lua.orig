@@ -276,21 +276,14 @@ local function Destroy(byClick, wantId)
     return false
   end
   local link = select(2, GetItemInfo(e.id)) or BF.ItemName(e.id)
+  -- The game does not let add-ons delete items (DeleteCursorItem is protected), so Junk puts the stack on your
+  -- cursor and the game's own delete box does the rest: click the ground, then confirm. Right-click keeps it.
   ClearCursor()
   Pickup(e.bag, e.slot)
-  local ok = CursorHasItem and CursorHasItem()
-  if ok then
-    local kind, id = GetCursorInfo()
-    ok = kind == "item" and id == e.id          -- only ever delete what we picked up
-    if ok then ok = pcall(DeleteCursorItem) end
-  end
-  if CursorHasItem and CursorHasItem() then ClearCursor(); ok = false end   -- still on the cursor: it wasn't deleted
-  if ok and SlotInfo(e.bag, e.slot) == e.id and not (SlotInfo(e.bag, e.slot) == nil) then
-    -- the item is back in its slot: deleting is blocked for add-ons on this client
-    ok = false
-  end
-  if not ok then P(L["couldn't destroy %s."]:format(link)); return false end
-  if DB().chat then P(L["destroyed %s."]:format((e.count > 1 and (e.count .. "x ") or "") .. link .. (e.price > 0 and (" " .. L["(worth %s)"]:format(Money(e.price * e.count))) or ""))) end
+  local kind, id = GetCursorInfo()
+  if kind ~= "item" or id ~= e.id then ClearCursor(); P(L["couldn't destroy %s."]:format(link)); return false end
+  P(L["%s is on your cursor: click the ground to destroy it (the game asks once more), right-click to keep it."]:format(
+    (e.count > 1 and (e.count .. "x ") or "") .. link .. (e.price > 0 and (" " .. L["(worth %s)"]:format(Money(e.price * e.count))) or "")))
   return true
 end
 J.Destroy = Destroy
