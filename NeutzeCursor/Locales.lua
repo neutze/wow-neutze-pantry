@@ -19,6 +19,8 @@ if locale == "deDE" then
   L["off"] = "aus"
   L["%s %s."] = "%s %s."
   L["the watch lets go after %s s."] = "die Überwachung löst nach %s s."
+  L["a camera turn with a button held lets go after %s s."] = "eine Kameradrehung mit gedrückter Taste wird nach %s s gelöst."
+  L["a camera turn with a button held is never ended by the watch."] = "eine Kameradrehung mit gedrückter Taste wird von der Überwachung nie beendet."
   L["/cursor fixes the cursor now. Switches: /cursor auto (after loading screens, %s), /cursor cinematic (%s), /cursor watch (stuck-cursor watch, %s, lets go after %s s; /cursor delay <s>), /cursor tell (%s). Key: Key Bindings > AddOns > Neutze's Cursor Fix."] =
     "/cursor repariert den Mauszeiger sofort. Schalter: /cursor auto (nach Ladebildschirmen, %s), /cursor cinematic (%s), /cursor watch (Überwachung, %s, löst nach %s s; /cursor delay <s>), /cursor tell (%s). Taste: Tastaturbelegung > AddOns > Neutze's Cursor Fix."
 end
