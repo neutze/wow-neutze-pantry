@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fixed: the Health and Mana macros (NPbaHP, NPbaMP) and Food only / Drink only got no red border when you had no food or drink left. Their "keep at least" default is now 1: red when none is left, still no orange border while some is left.
+
 ## v0.2.0 — 2026-12-04
 - New: setup windows also for Glow, Self Buffs, Debuffs, Cooldowns, Best Buys, Companion and Cursor Fix, each with only the few choices that matter (how reminders reach you, when things glow, which enemies, Best Buys amounts, pet and cursor behaviour). They come one after the other in a fixed order: glows, vendor, the rest.
 - New: Junk, Repair and Restock each ask once, in their own small window, what your standard is (what Junk sells and whether destroying asks first; whether Repair runs and who pays; what Restock buys, or nothing). The answer counts for the whole account: every character takes it over at its next login. Each options page has a Setup window button; /np setup opens them again, /np setup off stops them asking.
