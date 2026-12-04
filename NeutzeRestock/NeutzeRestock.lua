@@ -316,6 +316,31 @@ BF.commands.shop = function(arg)
   for _, l in ipairs(lines) do print("  " .. l) end
 end
 
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "restock", title = L["Neutze's Restock"],
+    intro = L["Should Restock buy anything at vendors as your standard? Tick what to buy and how many stacks to keep; nothing ticked: it never buys. You can change it later on its options page."],
+    build = function(ui)
+      local get = {}
+      for _, r in ipairs(Providers()) do
+        get[r.key] = ui:Number(r.label .. " (" .. L["stacks"] .. ")", r.on() and r.stacks() or 0, r.ammo and 30 or 10)
+      end
+      return function()
+        local v = {}
+        for k, g in pairs(get) do local n = g(); v[k] = { on = n > 0, stacks = n > 0 and n or nil } end
+        return v
+      end
+    end,
+    apply = function(v)
+      for _, r in ipairs(Providers()) do
+        local x = v[r.key]
+        if type(x) == "table" then r.set(x.on, x.stacks) end
+      end
+    end,
+  })
+end
+
 -- ---------- options page ----------
 local function Check(parent, anchor, x, y, text, get, set)
   local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
@@ -349,6 +374,7 @@ end
 local SEC = { display = 92, order = 96, page = L["Restock"], title = L["Restock: vendor buying and shopping list"] }
 SEC.custom = function(p, h)
   local height = 0
+  if BF.SetupButton then BF.SetupButton(p, "restock", h) end
   local v = Note(p, h, -6, L["At a vendor, keep this many stacks of the best one you can use (hold Shift when you open the vendor to skip):"], "GameFontNormalSmall")
   local list, prev = Providers(), v
   for i, r in ipairs(list) do

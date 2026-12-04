@@ -84,6 +84,28 @@ ev:RegisterEvent("MERCHANT_SHOW")
 BF.RepairNow = function() Repair() end
 ev:SetScript("OnEvent", function() if not BF.Junk then C_Timer.After(0.1, Repair) end end)
 
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "repair", title = L["Neutze's Repair"],
+    intro = L["What should Repair do as your standard? You can change it later on its options page."],
+    build = function(ui)
+      local d = DB()
+      local on = ui:Check(L["Repair all my gear at every vendor that can repair"], d.on)
+      ui:Text(L["Who pays:"], "GameFontNormalSmall")
+      local opts = {}
+      for _, m in ipairs(MODES) do opts[#opts + 1] = { m.key, m.label } end
+      local mode = ui:Radio(opts, d.mode)
+      local chat = ui:Check(L["Say in chat what it cost"], d.chat)
+      return function() return { on = on(), mode = mode(), chat = chat() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      for _, k in ipairs({ "on", "mode", "chat" }) do if v[k] ~= nil then d[k] = v[k] end end
+    end,
+  })
+end
+
 -- ---------- options page ----------
 local function Check(parent, point, rel, x, y, text, get, set)
   local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
@@ -101,6 +123,7 @@ end
 local SEC = { group = "qol", display = 92, order = 96, page = L["Repair"], title = L["Repair: fix your gear at the vendor"] }
 SEC.custom = function(p, h)
   local d = DB()
+  if BF.SetupButton then BF.SetupButton(p, "repair", h) end
   local on = Check(p, "BOTTOMLEFT", h, 0, -6, L["Repair automatically when I open a vendor that can repair (hold Shift to skip)"],
     function() return d.on end, function(v) d.on = v end)
   local chat = Check(p, "BOTTOMLEFT", on, 0, -2, L["Say in chat what it cost"], function() return d.chat end, function(v) d.chat = v end)

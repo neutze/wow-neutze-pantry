@@ -319,6 +319,28 @@ BF.commands.junk = function(rest)
   else BF.Open() end
 end
 
+local MODES = { { "none", L["None"] }, { "low", L["Low: keep the strongest food and drink"] }, { "all", L["All"] } }
+-- ---------- setup window (asked once per account; Core's BF.RegisterSetup) ----------
+if BF.RegisterSetup then
+  BF.RegisterSetup({
+    key = "junk", title = L["Neutze's Junk"],
+    intro = L["What should Junk do as your standard? It sells at every vendor you open; you can change it later on its options page."],
+    build = function(ui)
+      local d = DB()
+      local grey = ui:Check(L["Sell grey items at every vendor"], d.grey)
+      ui:Text(L["Plain food and drinks (never Well Fed food):"], "GameFontNormalSmall")
+      local food = ui:Radio(MODES, d.foodMode)
+      local ask = ui:Check(L["Always ask with a confirm box before destroying junk"], d.askOver == 0)
+      local chat = ui:Check(L["Say in chat what it sold or destroyed"], d.chat)
+      return function() return { grey = grey(), foodMode = food(), askOver = ask() and 0 or 100, chat = chat() } end
+    end,
+    apply = function(v)
+      local d = DB()
+      for _, k in ipairs({ "grey", "foodMode", "askOver", "chat" }) do if v[k] ~= nil then d[k] = v[k] end end
+    end,
+  })
+end
+
 -- ---------- options page ----------
 local function Check(parent, rel, x, y, text, get, set)
   local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
@@ -334,13 +356,13 @@ local function Check(parent, rel, x, y, text, get, set)
 end
 
 local SEC = { group = "qol", display = 93, order = 97, page = L["Junk"], title = L["Junk: sell at the vendor, destroy the cheapest"] }
-local MODES = { { "none", L["None"] }, { "low", L["Low: keep the strongest food and drink"] }, { "all", L["All"] } }
 SEC.custom = function(p, h)
   local d = DB()
   local intro = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")
   intro:SetText(L["What counts as junk (sold at a vendor, and destroyed first when your bags are full):"])
+  if BF.SetupButton then BF.SetupButton(p, "junk", h) end
   local a = Check(p, intro, 0, -6, L["Grey items"], function() return d.grey end, function(v) d.grey = v end)
   local ft = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   ft:SetPoint("TOPLEFT", a, "BOTTOMLEFT", 4, -6); ft:SetText(L["Plain food and drinks (never Well Fed food):"])

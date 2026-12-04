@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: Junk, Repair and Restock each ask once, in their own small window, what your standard is (what Junk sells and whether destroying asks first; whether Repair runs and who pays; what Restock buys, or nothing). The answer counts for the whole account: every character takes it over at its next login. Each options page has a Setup window button; /np setup opens them again, /np setup off stops them asking.
 - Fixed: Junk sells first, then Repair, then Restock, so the money from the sale can pay the repair. On new characters, Junk no longer counts every drink (on a character without mana) or Mild Spices as junk to destroy until you switch them on.
 - Fixed: Cursor Fix's stuck-cursor watch now also lets go of a cursor stuck after switching away from the game with a mouse button down (`/cursor held <seconds>`, 20 by default, 0 switches it off).
 - New: Core, Glow, Restock, Best Buys, Self Buffs, Debuffs, Cooldowns, Repair, Junk and Cursor Fix each have their own icon in the AddOns list and the options, in one matching style.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: Junk, Repair and Restock each ask once, in their own small window, what your standard is (what Junk sells and whether destroying asks first; whether Repair runs and who pays; what Restock buys, or nothing). The answer counts for the whole account: every character takes it over at its next login. Each options page has a Setup window button; /np setup opens them again, /np setup off stops them asking.
 - Fixed: with Neutze's Junk installed, Repair waits until Junk has sold, so a character short of gold is repaired with the money from the sale.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
