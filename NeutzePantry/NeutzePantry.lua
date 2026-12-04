@@ -595,8 +595,9 @@ end)
 -- How many of each Pantry macro's item you carry against a "keep at least" target, for Glow (border and count)
 -- and Restock (shopping list). Per character, in NeutzePantryCharDB.alerts (the name from when this was Alerts).
 local DEFAULT_TARGET = {           -- by section kind, then by category key; 0 = no stock alert
-  -- Food and drink: no stock border by default; set "Keep at least" on the Glow page to get one.
-  basic  = { hp=0, mp=0, food=0, drink=0, hppot=5, mppot=5, stone=1, gem=1, bandage=10 },
+  -- Food and drink: 1, so the button turns red when none is left but never orange while some is left (raise
+  -- "Keep at least" on the Glow page for an orange running-low border; 0 = no border at all).
+  basic  = { hp=1, mp=1, food=1, drink=1, hppot=5, mppot=5, stone=1, gem=1, bandage=10 },
   food   = 10, elixir = 5, flask = 2, ammo = 200, petfood = 10, scroll = 0, rune = 0, juju = 0, protection = 0, weapon = 1,
 }
 function BF.StockDB()
