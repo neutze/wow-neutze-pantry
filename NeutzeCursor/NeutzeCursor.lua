@@ -18,6 +18,9 @@ local DEFAULTS = {
   watch = false,      -- let go of a stuck mouselook (camera turning with no button held)
   watchDelay = 1.0,   -- seconds a stuck mouselook may last before the watch lets go
   tell = false,       -- say in chat when the watch had to fix the cursor
+  heldLimit = 20,     -- seconds of camera turning with a button that looks held before the watch lets go (0 = never).
+                      -- Switching away from the game while a button is down can leave the game believing it is still
+                      -- held; then the cursor stays stuck and only /cursor or a reload frees it (reported 2026-12-04).
 }
 
 local function DB()
@@ -36,6 +39,11 @@ end
 -- game can still believe a button is held, and that must not block it.
 function NeutzeCursor_Fix(auto)
   if auto and AnyButtonDown() then return end
+  if not auto and NeutzeCursorDB then
+    -- What the stuck state looked like when you fixed it by hand: tells whether the watch could have seen it.
+    NeutzeCursorDB.lastFix = { when = date("%Y-%m-%d %H:%M"),
+      mouselook = (IsMouselooking and IsMouselooking()) and true or false, button = AnyButtonDown() }
+  end
   if IsMouselooking and IsMouselooking() then
     MouselookStop()
     return
@@ -65,13 +73,25 @@ end)
 
 -- The watch: mouselook on with no mouse button held is the stuck cursor (the camera follows the mouse and the pointer is
 -- gone). After watchDelay seconds of that it lets go. Checked five times a second, nothing else.
-local stuckSince, elapsed = nil, 0
+local stuckSince, heldSince, elapsed = nil, nil, 0
 ev:SetScript("OnUpdate", function(_, dt)
   elapsed = elapsed + dt
   if elapsed < 0.2 then return end
   elapsed = 0
   local db = NeutzeCursorDB
-  if not (db and db.watch) or not IsMouselooking then stuckSince = nil; return end
+  if not (db and db.watch) or not IsMouselooking then stuckSince, heldSince = nil, nil; return end
+  local limit = tonumber(db.heldLimit) or 0
+  if IsMouselooking() and AnyButtonDown() and limit > 0 then
+    local now = GetTime()
+    heldSince = heldSince or now
+    if now - heldSince >= limit then
+      heldSince = nil
+      MouselookStop()
+      if db.tell then print(PREFIX .. L["the cursor was stuck; fixed it."]) end
+    end
+  else
+    heldSince = nil
+  end
   if IsMouselooking() and not AnyButtonDown() then
     local now = GetTime()
     if not stuckSince then
@@ -127,6 +147,10 @@ SlashCmdList.NEUTZECURSOR = function(msg)
   if cmd == "auto" or cmd == "cinematic" or cmd == "watch" or cmd == "tell" then
     d[cmd] = not d[cmd]
     print(PREFIX .. L["%s %s."]:format(cmd, OnOff(d[cmd])))
+  elseif cmd == "held" and tonumber(arg) then
+    d.heldLimit = math.max(0, math.min(600, tonumber(arg)))
+    print(PREFIX .. (d.heldLimit > 0 and L["a camera turn with a button held lets go after %s s."]:format(d.heldLimit)
+      or L["a camera turn with a button held is never ended by the watch."]))
   elseif cmd == "delay" and tonumber(arg) then
     d.watchDelay = math.max(0.2, math.min(10, tonumber(arg)))
     print(PREFIX .. L["the watch lets go after %s s."]:format(d.watchDelay))
