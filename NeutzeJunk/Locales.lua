@@ -17,6 +17,7 @@ if locale == "deDE" then
   L["Shift is held: skipped."] = "Umschalt gedrückt: übersprungen."
   L["debug on: says at every vendor what it will sell."] = "Debug an: sagt bei jedem Händler, was verkauft wird."
   L["debug off."] = "Debug aus."
+  L["Bags full: suggest the cheapest junk stack in the confirm box"] = "Taschen voll: den billigsten Plunderstapel im Bestätigungsfenster vorschlagen"
   L["nothing destroyed in a capital city or a rest area."] = "in einer Hauptstadt oder einem Erholungsgebiet wird nichts zerstört."
   L["Never destroy in a capital city or a rest area like an inn (a bank character stays there)"] = "In einer Hauptstadt oder einem Erholungsgebiet wie einem Gasthaus nie etwas zerstören (dort steht ein Bankcharakter)"
   L["destroy %s?"] = "%s zerstören?"
