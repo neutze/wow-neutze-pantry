@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: `/np list` no longer stops on a page that has no item category of its own (Next Missing Buff).
 - Fixed: the Health elixir and Health flask macros (NPelHP, NPflHP) counted 0 with a full stack in the bags, so their buttons showed "0" and an empty border; they counted Basics' food instead of their own items.
 - New: its own icon in the AddOns list and next to its page in the options, in the same style as the other Neutze add-ons.
 
