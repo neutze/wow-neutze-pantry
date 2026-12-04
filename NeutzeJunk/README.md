@@ -1,6 +1,6 @@
 # Neutze's Junk
 
-Sells your grey items at any vendor, and plain food and drinks without Well Fed if you like (none by default, all but the strongest, or all). Hold Shift when opening the vendor to skip. At most 12 stacks per visit (a switch), so the vendor can buy back every one.
+Sells your grey items at any vendor, and plain food and drinks without Well Fed if you like (none by default, all but the strongest, or all). On a character without mana it can sell plain drinks too (a switch). Hold Shift when opening the vendor to skip. At most 12 stacks per visit (a switch), so the vendor can buy back every one.
 
 Your lists: `/np junk keep` and a Shift-clicked item is never sold or destroyed; `/np junk sell` and an item is always sold at a vendor. Again to take it off; `/np junk lists` shows both. With Neutze's Restock it sells first and Restock buys after. Needs Neutze's Core. /np
 

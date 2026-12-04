@@ -18,6 +18,7 @@ if locale == "deDE" then
   L["Shift is held: skipped."] = "Umschalt gedrückt: übersprungen."
   L["debug on: says at every vendor what it will sell."] = "Debug an: sagt bei jedem Händler, was verkauft wird."
   L["debug off."] = "Debug aus."
+  L["On a character without mana, sell plain drinks too"] = "Auf einem Charakter ohne Mana auch einfache Getränke verkaufen"
   L["With that: spare potions too (keeps your best healing potion, and your best mana potion with mana)"] = "Dazu: überzählige Tränke (behält deinen besten Heiltrank, mit Mana auch deinen besten Manatrank)"
   L["Destroy what is worth the least of everything: greys, whites, spare food and drink (keeps your best food and drink; Auctionator price when known)"] = "Zerstören, was am wenigsten wert ist: Graues, Weißes, überzähliges Essen und Trinken (behält dein bestes Essen und Trinken; Auctionator-Preis, wenn bekannt)"
   L["Bags full: suggest the cheapest junk stack in the confirm box"] = "Taschen voll: den billigsten Plunderstapel im Bestätigungsfenster vorschlagen"

@@ -19,6 +19,7 @@ local function DB()
   local d = NeutzePantryCharDB.junk
   if not d then d = { grey = true, foodMode = "none", chat = true }; NeutzePantryCharDB.junk = d end
   if d.fullAsk == nil then d.fullAsk = false end
+  if d.sellNoMana == nil then d.sellNoMana = false end   -- no mana: sell plain drinks at the vendor too
   if d.potions == nil then d.potions = false end  -- "value": spare potions count too (keeps the best of each)
   d.order = d.order or "cheap"   -- what to destroy: "cheap" = cheapest junk; "value" = worth the least of everything   -- bags full: suggest the cheapest junk with the confirm box
   if d.max12 == nil then d.max12 = true end   -- sell at most 12 stacks per visit: all of them can be bought back
@@ -129,6 +130,7 @@ local function Pick(forTrash)
   local d = DB()
   local greys, plain, extra = {}, {}, {}
   local noMana = forTrash and d.drinkNoMana and not HasMana()
+  local sellDrinks = not forTrash and d.sellNoMana and not HasMana()   -- selling: plain drinks are junk without mana
   local keep, always = Lists()
   for bag = 0, 4 do
     for slot = 1, (BF.GetNumSlots(bag) or 0) do
@@ -145,10 +147,12 @@ local function Pick(forTrash)
             local spare = forTrash and d.trashMore and price > 0 and Spare(id)
             if spare then
               e.kind = spare; extra[#extra + 1] = e
-            elseif (d.foodMode ~= "none" or noMana) and not Ingredient(id) then
+            elseif (d.foodMode ~= "none" or noMana or sellDrinks) and not Ingredient(id) then
               local _, text = BF.BagText(bag, slot)
               local kind, v = Plain(text or "")
-              if kind == "drink" and noMana then
+              if kind == "drink" and sellDrinks then
+                e.kind, e.v = kind, v; greys[#greys + 1] = e
+              elseif kind == "drink" and noMana then
                 e.kind, e.v = kind, v; extra[#extra + 1] = e
               elseif kind and d.foodMode ~= "none" then
                 e.kind, e.v = kind, v; plain[#plain + 1] = e
@@ -464,8 +468,10 @@ SEC.custom = function(p, h)
   intro:SetWidth(BF.CONTENT_W()); intro:SetJustifyH("LEFT")
   intro:SetText(L["What counts as junk (sold at a vendor, and destroyed first when your bags are full):"])
   local a = Check(p, intro, 0, -6, L["Grey items"], function() return d.grey end, function(v) d.grey = v end)
+  local a2 = Check(p, a, 0, -2, L["On a character without mana, sell plain drinks too"],
+    function() return d.sellNoMana end, function(v) d.sellNoMana = v end)
   local ft = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  ft:SetPoint("TOPLEFT", a, "BOTTOMLEFT", 4, -6); ft:SetText(L["Plain food and drinks (never Well Fed food):"])
+  ft:SetPoint("TOPLEFT", a2, "BOTTOMLEFT", 4, -6); ft:SetText(L["Plain food and drinks (never Well Fed food):"])
   local radios, prev = {}, ft
   for i, m in ipairs(MODES) do
     local r = CreateFrame("CheckButton", nil, p, "UIRadioButtonTemplate")
@@ -523,7 +529,7 @@ SEC.custom = function(p, h)
       .. "\n" .. L["Type %s or %s and Shift-click an item to add it (again to take it off)."]:format("|cffffd100/np junk keep|r", "|cffffd100/np junk sell|r"))
   end
   if BF.ItemListText then lists(); if p.HookScript then p:HookScript("OnShow", lists) end end
-  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 7 * 26 + 30 + 26 + 50
+  SEC.height = 30 + 26 + 20 + #MODES * 22 + 26 + 28 + 30 + 8 * 26 + 30 + 26 + 50
   return lt
 end
 BF.RegisterSection(SEC)

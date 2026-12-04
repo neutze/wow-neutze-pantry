@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New: on a character without mana, plain drinks can be sold at the vendor too (a switch on the Junk page, off by default).
 - New: with "worth the least of everything", a switch for spare potions: only your best healing potion stays, and your best mana potion on a character with mana. Elixirs, flasks, scrolls and other consumables are never destroyed.
 - New: the README shows in a chart how Junk picks what to destroy.
 - New: "Destroy what is worth the least of everything" (a switch on the Junk page, off by default): greys, white gear, white trade goods and spare plain food and drink, by total stack value (the Auctionator price when it knows one, or the vendor price if higher). Your best food stack stays, and your best drink stack on a character with mana. Never green or better, quest items, ammunition, reagents, bags, potions, profession tools, campfire wood and flint, raw fish or Well Fed food.
